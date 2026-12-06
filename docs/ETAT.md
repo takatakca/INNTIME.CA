@@ -1,25 +1,29 @@
-# État du projet inntime.ca — dernier état vérifié
+# État du projet inntime.ca — clone de pppmtl.com
 
-Mis à jour : 2026-12-05 — signé Taktak
+Mis à jour : 2026-12-06 — signé Taktak
 
-## Fait et vérifié
-- Site statique complet dans `site/` (accueil, menu, adresses, mentions légales, 404, sitemap, robots), généré par `scripts/build.mjs` à partir de `data/menu.json` et `data/site.json`. Aucune dépendance, aucun WordPress, aucune base MongoDB.
-- Menu : catalogue maître v3 seulement (19 catégories, 198 fiches), prix copiés tels quels ; livraison = affiche × 1,20 ; Bol Choix du Chef en ligne = affiche × 1,40. `npm test` vérifie ces règles, la présence des données canoniques et l'absence de « 24/7 », de WordPress et de MongoDB.
-- Vérifié : `npm test` OK (198 fiches, 5 pages) ; pages servies en local (200 / 404).
-- Rien n'est déployé : le déploiement Coolify reste BLOQUÉ (ticket Contabo 16240531435). Aucun achat, aucun envoi externe.
+## Méthode
+Copie de la base de code `takatakca/pppmtl` (TanStack Start, Clover, PostgreSQL, i18n fr/en/es), puis changement de : logo, nom (« Pizza Inntime »), textes de marque, menu et données. La plateforme est ramenée à UNE marque (`inntime`, domaine inntime.ca) ; les autres marques de franchise, les pages « marques », « carrières », « franchise », « connect » et « around-the-web » sont retirées.
 
-## Blocages et décisions pour Matt (à trancher avant la mise en ligne)
-1. **Heures NDG** : la fiche Drive « Pizza Inntime - NDG - 6280 Av Somerled » indique 16:00–03:00, la vitrine DoorDash du 2026-12-05 affiche 11:00–22:40, le fichier maître réserve 16:00–03:00 à PPP NDG seulement. Le site applique 11:00–23:00 (brief de l'issue #1). Règle « conflit = on demande » : à confirmer.
-2. **Code postal Hochelaga** : l'issue #1 et le README disent H1W 3E4 ; COMPANY-INFORMATION.md dit H1W 2E6. Le site applique H1W 3E4 (brief). À confirmer.
-3. **Courriel de marque** inntime.ca@gmail.com : « présumé, non confirmé » dans le fichier maître. Affiché tel que dans le brief ; à confirmer.
-4. **Alerte fraude « appel en cours »** : le paquet par marque est détenu par Taktak ; le snippet inntime.ca n'est pas dans le dépôt ni retrouvé dans le Drive. Aucun snippet inventé. Le site actuel n'a ni connexion, ni paiement, ni confirmation de commande (la commande passe par Clover et DoorDash) : rien à protéger pour l'instant. À câbler dès que le snippet est fourni et qu'une page sensible existe.
-5. **Photos officielles** (exports Canva finis, bandeau jaune + titre) : non récupérées ; le menu s'affiche sans photo. Visuels repérés dans le Drive : Canva « 0INNpizza bacon 18 » (DAGS5jMYusE), « 0INN Gateau Red Velvet » (DAGT3QM8EBE). Export à faire avec l'accord de Matt.
-6. **Uber Eats** : aucun lien Uber Eats pour Pizza Inntime trouvé ; seuls Clover (réseau) et DoorDash (magasin 28519423, NDG) sont reliés. DoorDash Saint-Léonard / Hochelaga : pas de lien connu.
-7. **Fiches à vérifier par Matt** (écart avec la règle × 1,20, signalées dans le catalogue) : Poutine Steak, (2) FROMAGE FETA, Gâteau Oréo.
-8. **Catalogue v3, incohérence interne** : l'en-tête annonce 199 fiches, le décompte réel est 198 (Desserts : titre « 17 », 16 fiches). Le site reprend les 198 fiches présentes.
-9. **Nom du magasin DoorDash** : l'URL contient « 24-7 » ; le site ne l'affiche nulle part, seul le lien l'utilise.
+## Vérifié (commandes exécutées le 2026-12-06)
+- `bunx tsc --noEmit` : 0 erreur.
+- `bunx vitest run` : 275 réussis, 14 ignorés (tests PostgreSQL), 0 échec.
+- `NITRO_PRESET=node-server bun run build` : OK ; serveur local sondé avec l'en-tête Host `inntime.ca`.
+- Données canoniques en code et testées : tél. 450-999-4999 ; NDG 6280 av. Somerled ; Saint-Léonard 5839 rue Jean-Talon E ; 11 h–23 h ; aucun « 6284 / O'Crêpe » ; aucun « 16 h–3 h » ; langue par défaut français ; mot « breuvage ».
+- Numéro de commande client : préfixe `INN-`.
 
-## Prochaines étapes
-- Après réponses de Matt : corriger heures / code postal / courriel dans `data/site.json`, puis `npm test` et recommit de `site/`.
-- Ajouter l'anglais (EN) et les photos officielles.
-- Déploiement Coolify (PostgreSQL seulement si une base devient nécessaire) quand le serveur sera restauré.
+## NON fait / blocages (à trancher par Matt — rien d'inventé)
+1. **Logo** : aucun fichier de logo Inntime trouvé dans le Drive. Un logo-texte généré (`src/components/brand/brand-mark.ts`) sert de logo/favicon en attendant l'artwork officiel.
+2. **Photos réelles Inntime** : absentes. Les photos de la devanture et de l'équipe PPP ont été retirées. Les photos de plats restantes (`src/assets/*`, `public/menu/clover/*`) viennent du clone/Clover : leur origine « photos réelles Inntime » n'est pas vérifiée.
+3. **Prix** : les prix du catalogue généré sont ceux du registre Clover (déjà « plateforme » = affiche × 1,20). Le **ramassage × 1,15**, **DUO +2,50 $ (breuvage seulement)**, **TRIO +5 $**, **COMBO +7 $ (plats principaux seulement)** et **Bol Choix du Chef × 1,40** ne sont PAS appliqués par le code : le serveur reprend les prix de Clover. À implémenter ou à régler dans Clover. Écart de noms Clover vs catalogue v3 non rapproché fiche par fiche.
+4. **Heures NDG** : conflit de sources (fiche Drive 16 h–3 h ; DoorDash 11 h–22 h 40). Le site applique 11 h–23 h (directive de Matt).
+5. **Code postal Hochelaga** : H1W 3E4 (issue #1, README) vs H1W 2E6 (COMPANY-INFORMATION.md). Le code applique H1W 3E4. Heures Hochelaga non approuvées : non publiées.
+6. **Courriel de marque** inntime.ca@gmail.com : présumé, non confirmé ; `public/privacy.html` pointe encore vers support@takatak.ca (courriel du groupe).
+7. **Réseaux sociaux, fiche Google, Uber Eats, Skip** : aucun lien confirmé → masqués (valeurs `null`). DoorDash NDG seul lien connu.
+8. **Alerte fraude « appel en cours »** : snippet non fourni, rien inventé.
+9. **Textes** : les pages secondaires du clone (FAQ, aide, légal, rewards) ont subi un renommage automatique PPP → Pizza Inntime ; une relecture humaine texte par texte reste à faire. `/offers` et `/rewards` reprennent la mécanique PPP : les offres/récompenses réelles d'Inntime ne sont pas documentées.
+10. **Déploiement** : non fait (Coolify/Contabo, ticket 16240531435). Aucun achat, aucun envoi externe. Le site n'est donc PAS « LIVE ».
+11. Catalogue v3 : en-tête 199 fiches, 198 réelles (Desserts 16 au lieu de 17).
+
+## Concurrent analysé
+Voir `docs/CONCURRENT.md`.

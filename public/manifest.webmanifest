@@ -1,0 +1,44 @@
+{
+  "name": "Pizza Inntime",
+  "short_name": "Pizza Inntime",
+  "description": "Commandez pizza, poutine et poulet chez Pizza Inntime, Notre-Dame-de-Grâce.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "lang": "fr-CA",
+  "categories": [
+    "food",
+    "shopping"
+  ],
+  "icons": [
+    {
+      "src": "/icons/inntime-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/inntime-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Commander",
+      "url": "/order"
+    },
+    {
+      "name": "Menu complet",
+      "url": "/menu"
+    },
+    {
+      "name": "Offres",
+      "url": "/offers"
+    }
+  ]
+}
