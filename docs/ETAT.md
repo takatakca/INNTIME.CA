@@ -1,6 +1,16 @@
 # État du projet inntime.ca — dernier état vérifié
 
-Mis à jour : 2026-12-05 — signé Taktak
+Mis à jour : 2026-12-06 — vérification GitHub et site public
+
+## Reprise vérifiée du 6 décembre 2026
+
+- La PR nº 2 de `takatakca/INNTIME.CA` a été fusionnée le 6 décembre 2026. Ancienne tête de fusion : `c133fbaf5171525e88aea66b23497c6c96ab2e4f`. GitHub Actions [47653899823](https://github.com/takatakca/INNTIME.CA/actions/runs/47653899823) : **success** ; `npm test` et comparaison des fichiers générés réussis.
+- Commit technique `5c745623304ae1839df068b9929a85442746c1bc` : serveur de prévisualisation HTTP limité à `127.0.0.1` en lancement CLI, normalisation sécurisée des chemins, rejet de requêtes malformées, 11 tests de réponses HTTP en boucle locale intégrés à `npm test`.
+- [GitHub Actions 47661274693](https://github.com/takatakca/INNTIME.CA/actions/runs/47661274693) : **success** sur ce commit, y compris tests HTTP et vérification des artefacts du build. La documentation ci-dessous est publiée ensuite et son propre SHA CI doit être vérifié séparément.
+- **Preuve LIVE distincte :** ouverture publique de `https://inntime.ca/` le 2026-12-06 : boutique WooCommerce de livraison de gâteaux toujours visible (titre « Cakes 1hr Delivery »), et non le site statique Pizza Inntime. **Aucune publication ni commande réalisée**. La destination commerciale `inntime.ca` est également revendiquée par le dépôt privé `takatakca/cake-concierge`, ce qui impose la décision explicite de Matt avant tout remplacement.
+- **Règle Matt :** aucun achat, aucune commande, aucun envoi externe, aucun déploiement ou bascule DNS sans son oui distinct pour l'opération concernée ; ne pas substituer des données simulées aux preuves LIVE. Les vérifications de `npm test` sont locales/CI et ne constituent pas l'acceptation du site en production.
+
+
 
 ## Fait et vérifié
 - Site statique complet dans `site/` (accueil, menu, adresses, mentions légales, 404, sitemap, robots), généré par `scripts/build.mjs` à partir de `data/menu.json` et `data/site.json`. Aucune dépendance, aucun WordPress, aucune base MongoDB.
