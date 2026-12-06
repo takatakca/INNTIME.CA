@@ -19,3 +19,7 @@ Actions 47666086605 et 47666299019 : succès pour build, vérification 198 fiche
 LIVE : inntime.ca est encore une boutique WooCommerce de gâteaux ; cette application Pizza Inntime n'y est pas publiée. Hébergement Coolify/Contabo non vérifié et revendication du domaine concurrente. Aucune transaction ou communication externe.
 
 Analyse compétitive documentée : docs/COMPETITIVE_AUDIT_2026-12-06.md. Textes produits en EN conservés dans la langue officielle du catalogue faute de traduction autorisée.
+
+## Preuve de relève Drive — 2026-12-06
+
+La note technique projet a été créée dans le dossier Google Drive Pizza Inntime et vérifiée : https://docs.google.com/document/d/1Hgc--ppO8g54Zjr04S0GwVY-YxslweU9RBESeIudogE/edit?usp=drivesdk. Le dossier conserve séparément COMPANY-INFORMATION v3 comme référence officielle. Le statut production reste non déployé.

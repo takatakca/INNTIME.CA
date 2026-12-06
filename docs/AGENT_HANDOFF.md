@@ -34,3 +34,9 @@ Concurrent unique audité : Pizza Pizza, https://www.pizzapizza.ca/?ao=1. Compar
 Statut LIVE : inntime.ca affiche encore la boutique de gâteaux WooCommerce, NON ce site Pizza Inntime. Domain collision with private cake-concierge; Coolify/Contabo actual server unverified (historical ticket 16240531435). Aucun achat, message, commande, API payante, déploiement ou bascule DNS effectué.
 
 Prochaine action exacte : lire GitHub HEAD/CI, traiter défauts vérifiés; obtenir choix explicite de Matt sur marque/domaine et oui par item, sauvegarde WooCommerce/restauration, hôte disponible, données commerciales confirmées, liens Clover et DoorDash réels; seulement ensuite déployer et vérifier inntime.ca avant toute mention 100%.
+
+## Relève Google Drive synchronisée — 2026-12-06
+
+Document ajouté dans le dossier Drive privé Pizza Inntime, relu après écriture : https://docs.google.com/document/d/1Hgc--ppO8g54Zjr04S0GwVY-YxslweU9RBESeIudogE/edit?usp=drivesdk
+
+Il contient les SHA et CI vérifiés, l'étude Pizza Pizza, les améliorations code/EN et les blocages LIVE. Le COMPANY-INFORMATION v3 original de Drive n'a pas été modifié. Aucun déploiement ni opération client externe. Vérifier de nouveau main SHA et CI après ce commit documentaire.
