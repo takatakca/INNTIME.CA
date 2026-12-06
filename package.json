@@ -7,8 +7,11 @@
     "extract": "python3 -I scripts/extract-menu.py <chemin-du-catalogue-v3.md>",
     "build": "node scripts/build.mjs",
     "check": "node scripts/check.mjs",
-    "test": "npm run build && npm run check",
-    "serve": "node scripts/serve.mjs"
+    "test": "npm run build && npm run check && npm run smoke",
+    "serve": "node scripts/serve.mjs",
+    "smoke": "node scripts/smoke.mjs"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }
