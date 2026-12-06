@@ -8,3 +8,14 @@ As checked on 2026-12-06: this is the **static Pizza Inntime site** in `takatakc
 - Technical improvement source SHA `5c745623304ae1839df068b9929a85442746c1bc`: path-safe local preview server, 11 read-only loopback HTTP tests included in `npm test`; CI [47661274693](https://github.com/takatakca/INNTIME.CA/actions/runs/47661274693) succeeded.
 - **Production NOT verified / NOT published.** Read-only public `https://inntime.ca/` on 2026-12-06 shows the existing cakes WooCommerce storefront, not Pizza Inntime. Another repository `takatakca/cake-concierge` claims the same domain. No DNS/host/Coolify cutover.
 - Pending commercial data and approvals are in `docs/ETAT.md`. No purchases/orders/emails/messages sent in this session.
+
+
+## 2026-12-06 — site bilingue et fonctions de menu, état réellement vérifié
+
+Fonctions ajoutées au code : affichage de deux prix déjà approuvés par article (ramassage/livraison), favoris anonymes locaux, recherche et impression, cinq pages anglaises tirées des mêmes 198 produits. Source 77f93d2c508a4a20949517121f49713dd5b8cf41 et 1b3c0a676d9eff0f89415e81522e6b707b83fc80.
+
+Actions 47666086605 et 47666299019 : succès pour build, vérification 198 fiches, 16 contrôles HTTP locaux et concordance du dossier site. Ces contrôles ne prouvent PAS une publication LIVE.
+
+LIVE : inntime.ca est encore une boutique WooCommerce de gâteaux ; cette application Pizza Inntime n'y est pas publiée. Hébergement Coolify/Contabo non vérifié et revendication du domaine concurrente. Aucune transaction ou communication externe.
+
+Analyse compétitive documentée : docs/COMPETITIVE_AUDIT_2026-12-06.md. Textes produits en EN conservés dans la langue officielle du catalogue faute de traduction autorisée.

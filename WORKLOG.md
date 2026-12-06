@@ -1,6 +1,6 @@
 # WORKLOG — une ligne par travail, la plus récente en haut
 
-2026-12-06 | ChatGPT GPT-6 | main | active | Compare Pizza Pizza and implement honest pickup/delivery pricing view plus real on-device favorites, without checkout or fabricated inventory | build generated site, run CI, document Drive/GitHub evidence and unresolved owner-only release
+2026-12-06 | ChatGPT GPT-6 | main | done (CI passed, LIVE host blocked) | Added source-priced pickup/delivery selector, anonymous device favorites, search/print and English UI/home/menu/locations/legal/404 on same canonical 198 item catalog. One competitor Pizza Pizza checked on official site | source 77f93d2c and 1b3c0a67; Actions 47666086605 and 47666299019 success; do not deploy until Matt decides competing domain ownership and verifies host/business terms
 
 2026-12-06 | ChatGPT GPT-6 | main | done; CI green / live deploy blocked | Confirmed merge c133fbaf and Actions 47653899823 green; hardened local preview server path handling and added 11 loopback HTTP checks in npm test; verified Actions 47661274693 green at 5c745623; public inntime.ca still old WooCommerce cakes storefront | Documented pending decisions and separate domain claim; no purchases, no orders, no messages, no deployment; next Matt decision on hostname/host plus restore point, then authorized release
 

@@ -33,3 +33,16 @@ Mis à jour : 2026-12-06 — vérification GitHub et site public
 - Après réponses de Matt : corriger heures / code postal / courriel dans `data/site.json`, puis `npm test` et recommit de `site/`.
 - Ajouter l'anglais (EN) et les photos officielles.
 - Déploiement Coolify (PostgreSQL seulement si une base devient nécessaire) quand le serveur sera restauré.
+
+
+## 6 décembre 2026 — améliorations réelles du dépôt, publication non confirmée
+
+Prix de catalogue ramassage/livraison sélectionnables, favoris enregistrés seulement sur appareil, recherche de favoris et impression du menu. Catalogue maître inchangé : 198 fiches / 19 catégories. Source 77f93d2c508a4a20949517121f49713dd5b8cf41. GitHub Actions 47666086605 : success.
+
+Véritable interface EN ajoutée aux cinq pages accueil, menu, adresses, mentions légales et 404, incluant navigation FR/EN et sitemap bilingue. Product names and descriptions remain in official catalogue French, without fabricated translation. Source 1b3c0a676d9eff0f89415e81522e6b707b83fc80. GitHub Actions 47666299019 : success.
+
+Concurrent direct unique examiné : Pizza Pizza (https://www.pizzapizza.ca/?ao=1). Comparatif complet dans docs/COMPETITIVE_AUDIT_2026-12-06.md.
+
+Source Drive vérifiée : dossier Pizza Inntime, COMPANY-INFORMATION v3 et fiches NDG/Hochelaga. Conflits déjà relevés dans ce document maintenus sans inventer de nouvelle donnée.
+
+LIVE NON DÉPLOYÉ : https://inntime.ca affiche toujours une boutique de gâteaux WooCommerce différente du site Pizza Inntime. Le dépôt privé cake-concierge revendique le même domaine. Aucun achat, appel commercial, commande, paiement, message ou changement DNS réalisé.

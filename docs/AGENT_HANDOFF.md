@@ -17,3 +17,20 @@
 **Next exact action:** Verify the Actions result for the latest documentation SHA. Continue only internal safe enhancements. When domain choice, restored host, canonicals and owner approval are recorded, stage and verify the published source on the actual `inntime.ca` host; never treat isolated CI as a live deployment.
 
 **Deployment:** **NOT PUBLISHED / NOT VERIFIED**. No DNS changes.
+
+
+## 2026-12-06 — dernière reprise vérifiée (lire avant toute action)
+
+Branche main, dépôt takatakca/INNTIME.CA. Derniers commits SOURCE : 77f93d2c508a4a20949517121f49713dd5b8cf41 (comparaison de prix, favoris locaux, impression) et 1b3c0a676d9eff0f89415e81522e6b707b83fc80 (générateur EN de cinq pages avec mêmes données canoniques). Ce fichier de relève est mis à jour ensuite : relire HEAD et CI avant toute action.
+
+Fichiers modifiés : scripts/build.mjs, scripts/check.mjs, scripts/smoke.mjs, scripts/menu-client.js, scripts/menu-extra.css, scripts/en-pages.mjs, site/menu.html, site/assets/menu.js, site/assets/style.css, site/sitemap.xml, site/en/* et les pages FR pour le lien EN; puis WORKLOG, README et docs de relève.
+
+VÉRIFICATION RÉELLE : GitHub Actions 47666086605 (SHA 77f93d2c508a4a20949517121f49713dd5b8cf41) et 47666299019 (SHA 1b3c0a676d9eff0f89415e81522e6b707b83fc80) terminées en SUCCESS ; npm test, construction statique, vérification des 198 prix, 16 requêtes HTTP localhost et git diff --exit-code -- site. Nouveau commit docs doit être vérifié séparément.
+
+Google Drive : dossier Pizza Inntime (1DwfrJbrD2RVG1f2uue9T-cF2CNUUlXR8), COMPANY-INFORMATION officiel v3 lu, plus fiches NDG et Hochelaga. Conflits sur heures NDG, H1W 2E6/3E4, courriel, exception de prix et catalogue 198/199, non arbitrés.
+
+Concurrent unique audité : Pizza Pizza, https://www.pizzapizza.ca/?ao=1. Comparatif et limites dans docs/COMPETITIVE_AUDIT_2026-12-06.md. Le code ne crée aucun faux compte, rabais, commande ou tracking.
+
+Statut LIVE : inntime.ca affiche encore la boutique de gâteaux WooCommerce, NON ce site Pizza Inntime. Domain collision with private cake-concierge; Coolify/Contabo actual server unverified (historical ticket 16240531435). Aucun achat, message, commande, API payante, déploiement ou bascule DNS effectué.
+
+Prochaine action exacte : lire GitHub HEAD/CI, traiter défauts vérifiés; obtenir choix explicite de Matt sur marque/domaine et oui par item, sauvegarde WooCommerce/restauration, hôte disponible, données commerciales confirmées, liens Clover et DoorDash réels; seulement ensuite déployer et vérifier inntime.ca avant toute mention 100%.

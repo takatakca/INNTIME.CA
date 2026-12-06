@@ -19,3 +19,10 @@
 ## Site web
 
 Site statique (aucune dépendance, ni WordPress, ni MongoDB) : `npm test` construit `site/` et vérifie les données canoniques et les règles de prix ; `npm run serve` ouvre un aperçu local. Données : `data/site.json` (entreprise) et `data/menu.json` (catalogue maître v3). État, blocages et décisions en attente : [docs/ETAT.md](docs/ETAT.md). Déploiement : bloqué (Coolify, ticket Contabo 16240531435).
+
+
+## Bilinguisme et préférences du menu (code vérifié, pas publié)
+
+Le générateur crée FR et EN avec le même catalogue maître, des vues de prix ramassage/livraison, des favoris sur l'appareil et un menu imprimable. Les noms et descriptions des produits en anglais conservent le texte source tant que leur traduction officielle n'a pas été autorisée.
+
+Voir docs/COMPETITIVE_AUDIT_2026-12-06.md pour la comparaison d'un seul concurrent Pizza Pizza. Actions 47666086605 et 47666299019 ont réussi, mais le domaine public inntime.ca affiche toujours la boutique WooCommerce de gâteaux et ne doit pas être remplacé sans décision de Matt.
