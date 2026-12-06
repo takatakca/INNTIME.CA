@@ -3,6 +3,7 @@
 // Outputs: site/*.html, site/assets/*, sitemap.xml, robots.txt
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { englishPages } from "./en-pages.mjs";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -26,6 +27,7 @@ const nav = (cur) => `
   <nav aria-label="Navigation principale">
     ${[["/", "Accueil"], ["/menu.html", "Menu"], ["/adresses.html", "Adresses"]]
       .map(([h, t]) => `<a href="${h}"${cur === h ? ' aria-current="page"' : ""}>${t}</a>`).join("")}
+    <a href="/en/" lang="en">English</a>
   </nav>
   <a class="btn btn-sm" href="${phoneHref}">${esc(S.phone)}</a>
 </header>`;
@@ -221,3 +223,16 @@ writeFileSync(join(out, "404.html"), readFileSync(join(out, "mentions-legales.ht
 writeFileSync(join(out, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 writeFileSync(join(out, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${S.url.replace(/\/$/, "")}/sitemap.xml\n`);
 console.log(`built ${urls.length} pages, ${menu.categories.reduce((n, c) => n + c.items.length, 0)} menu items -> site/`);
+
+// English UI built from the SAME catalogue; no invented products or prices.
+const english = englishPages(S,menu);
+for (const [relative,html] of Object.entries(english)) {
+  const target = join(out,relative);
+  mkdirSync(dirname(target),{recursive:true});
+  writeFileSync(target,html);
+}
+const mapBefore = readFileSync(join(out,"sitemap.xml"),"utf8");
+const enUrls = Object.keys(english).filter(name => !name.endsWith("404.html"))
+  .map(name => S.url.replace(/\/$/,"") + "/" + (name === "en/index.html" ? "en/" : name));
+writeFileSync(join(out,"sitemap.xml"),mapBefore.replace("</urlset>",
+  enUrls.map(url => "<url><loc>"+url+"</loc></url>").join("\n") + "\n</urlset>"));

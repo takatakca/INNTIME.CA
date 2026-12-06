@@ -17,6 +17,11 @@ for (const c of menu.categories) for (const i of c.items) {
   if (Math.abs(i.pickup * factor - i.delivery) > 0.011 && !KNOWN.has(i.name)) bad(`price rule broken: ${i.name} ${i.pickup} x${factor} != ${i.delivery}`);
 }
 if (n !== 198) bad(`expected 198 items, got ${n}`);
+const enMenu = readFileSync(join(root,"site/en/menu.html"),"utf8");
+if ((enMenu.match(/<article class="item" data-item-key=/g) ?? []).length !== n) bad("English menu item count mismatch");
+if (!enMenu.includes('lang="en-CA"')) bad("English menu lang missing");
+const enMap = readFileSync(join(root,"site/sitemap.xml"),"utf8");
+if (!enMap.includes("/en/menu.html") || !enMap.includes("/en/")) bad("English sitemap incomplete");
 const builtMenu = readFileSync(join(root, "site/menu.html"), "utf8");
 const keys = [...builtMenu.matchAll(/<article class="item" data-item-key="([^"]+)"/g)].map((m) => m[1]);
 if (keys.length !== n || new Set(keys).size !== n) bad("menu favorite keys are missing or duplicated");

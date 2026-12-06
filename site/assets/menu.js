@@ -11,6 +11,7 @@
   let favorites = new Set();
   let onlyFavorites = false;
   let priceMode = "pickup";
+  const isEnglish = document.documentElement.lang.startsWith("en");
 
   // Local-only preference. No account, cookies, telemetry or external API.
   try {
@@ -37,8 +38,10 @@
         favorite.textContent = isFavorite ? "★" : "☆";
         favorite.setAttribute("aria-pressed", String(isFavorite));
         favorite.setAttribute("aria-label",
-          (isFavorite ? "Retirer " : "Ajouter ") + name +
-          (isFavorite ? " des favoris" : " aux favoris"));
+          isEnglish
+            ? (isFavorite ? "Remove " : "Save ") + name + (isFavorite ? " from favorites" : " as a favorite")
+            : (isFavorite ? "Retirer " : "Ajouter ") + name +
+                (isFavorite ? " des favoris" : " aux favoris"));
         item.querySelector(".price-pickup").hidden = priceMode !== "pickup";
         item.querySelector(".price-pickup-caption").hidden = priceMode !== "pickup";
         item.querySelector(".price-delivery").hidden = priceMode !== "delivery";
@@ -52,7 +55,7 @@
       count += inCategory;
     }
     empty.hidden = count !== 0;
-    visible.textContent = count + " plat" + (count === 1 ? "" : "s") + " affiché" + (count === 1 ? "" : "s");
+    visible.textContent = isEnglish ? count + " dish" + (count === 1 ? "" : "es") + " shown" : count + " plat" + (count === 1 ? "" : "s") + " affiché" + (count === 1 ? "" : "s");
     favoritesCount.textContent = String(favorites.size);
     favoritesButton.setAttribute("aria-pressed", String(onlyFavorites));
   }

@@ -25,10 +25,15 @@ try {
   await verify("/assets/style.css", 200, /text\/css/);
   await verify("/sitemap.xml", 200, /application\/xml/);
   await verify("/robots.txt", 200, /text\/plain/);
+  await verify("/en/", 200, /text\/html/, /Pizza Inntime/);
+  await verify("/en/menu.html", 200, /text\/html/, /Menu/);
+  await verify("/en/adresses.html", 200, /text\/html/, /Locations/);
+  await verify("/en/mentions-legales.html", 200, /text\/html/, /Legal information/);
+  await verify("/en/404.html", 200, /text\/html/, /Page not found/);
   await verify("/page-inconnue", 404, /text\/html/);
   await verify("/..%2f..%2fREADME.md", 404, /text\/html/);
   await verify("/%ZZ", 400, /text\/plain/);
-  console.log("OK — 11 localhost HTTP checks; no external requests.");
+  console.log("OK — 16 localhost HTTP checks; no external requests.");
 } finally {
   await new Promise((resolve, reject) => server.close((err) => err ? reject(err) : resolve()));
 }
