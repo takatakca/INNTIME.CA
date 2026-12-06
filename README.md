@@ -15,3 +15,7 @@
 | Nom public | Groupe TAKATAK |
 
 > Information légale : Quadro Holdings Ltée, NEQ 1176760537.
+
+## Site web
+
+Site statique (aucune dépendance, ni WordPress, ni MongoDB) : `npm test` construit `site/` et vérifie les données canoniques et les règles de prix ; `npm run serve` ouvre un aperçu local. Données : `data/site.json` (entreprise) et `data/menu.json` (catalogue maître v3). État, blocages et décisions en attente : [docs/ETAT.md](docs/ETAT.md). Déploiement : bloqué (Coolify, ticket Contabo 16240531435).
