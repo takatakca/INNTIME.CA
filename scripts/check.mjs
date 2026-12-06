@@ -17,6 +17,15 @@ for (const c of menu.categories) for (const i of c.items) {
   if (Math.abs(i.pickup * factor - i.delivery) > 0.011 && !KNOWN.has(i.name)) bad(`price rule broken: ${i.name} ${i.pickup} x${factor} != ${i.delivery}`);
 }
 if (n !== 198) bad(`expected 198 items, got ${n}`);
+const builtMenu = readFileSync(join(root, "site/menu.html"), "utf8");
+const keys = [...builtMenu.matchAll(/<article class="item" data-item-key="([^"]+)"/g)].map((m) => m[1]);
+if (keys.length !== n || new Set(keys).size !== n) bad("menu favorite keys are missing or duplicated");
+for (const control of ['id="favorites-only"', 'id="favorites-count"', 'name="price-mode"', 'id="print-menu"', 'id="visible-count"']) {
+  if (!builtMenu.includes(control)) bad("missing menu control: " + control);
+}
+const menuClient = readFileSync(join(root, "site/assets/menu.js"), "utf8");
+if (!menuClient.includes("localStorage") || !menuClient.includes("priceMode")) bad("menu preferences script missing");
+
 if (menu.categories.length !== 19) bad(`expected 19 categories, got ${menu.categories.length}`);
 const html = readdirSync(join(root, "site")).filter((f) => f.endsWith(".html")).map((f) => [f, readFileSync(join(root, "site", f), "utf8")]);
 const all = html.map(([, h]) => h).join("\n");

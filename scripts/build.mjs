@@ -121,12 +121,9 @@ a{color:var(--red-d)}a:focus-visible,button:focus-visible,input:focus-visible{ou
 .note{background:#fff3c4;border:1px solid #e8cf6a;border-radius:.8rem;padding:.8rem 1rem;margin:1rem 0}
 .foot{background:#1d1a17;color:#eee;padding:2rem 1.25rem;margin-top:3rem}.foot a{color:#ffd23f}.foot-grid{max-width:60rem;margin:auto;display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))}.foot p{margin:.3rem 0}.small{max-width:60rem;margin:1.5rem auto 0;font-size:.85rem;color:#bbb}
 `);
-writeFileSync(join(out, "assets/menu.js"), `(()=>{const q=document.getElementById('q'),secs=[...document.querySelectorAll('[data-cat]')],none=document.getElementById('none');
-const norm=s=>s.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
-q.addEventListener('input',()=>{const t=norm(q.value.trim());let shown=0;
-secs.forEach(sec=>{let n=0;sec.querySelectorAll('.item').forEach(it=>{const ok=!t||norm(it.textContent).includes(t);it.hidden=!ok;if(ok)n++});sec.hidden=n===0;shown+=n});
-none.hidden=shown>0});})();
-`);
+writeFileSync(join(out, "assets/menu.js"), readFileSync(join(root, "scripts/menu-client.js"), "utf8"));
+writeFileSync(join(out, "assets/style.css"), readFileSync(join(out, "assets/style.css"), "utf8") +
+  readFileSync(join(root, "scripts/menu-extra.css"), "utf8"));
 
 // ---------- pages ----------
 const urls = [];
@@ -158,10 +155,11 @@ urls.push(page({
 }));
 
 const menuNav = menu.categories.map((c) => `<a href="#${slug(c.name)}">${esc(c.name)}</a>`).join("");
-const itemHtml = (c, i) => `
-<article class="item">
-  <div><h3>${esc(i.name)}</h3>${i.description ? `<p>${esc(i.description)}</p>` : ""}${i.formats ? `<p class="fmt">Formats (succursale → livraison) : ${esc(i.formats)}</p>` : ""}</div>
-  <div class="price">${i.formats ? "<span>dès</span>" : ""}<b>${money(i.pickup)}</b><span>ramassage</span><span>${money(i.delivery)} livraison</span></div>
+const itemHtml = (c, i, idx) => `
+<article class="item" data-item-key="${slug(c.name)}-${idx + 1}">
+  <div class="item-info"><h3>${esc(i.name)}</h3>${i.description ? `<p>${esc(i.description)}</p>` : ""}${i.formats ? `<p class="fmt">Formats (succursale → livraison) : ${esc(i.formats)}</p>` : ""}</div>
+  <div class="item-actions"><button type="button" class="favorite-toggle" aria-pressed="false" aria-label="Ajouter ${esc(i.name)} aux favoris" title="Ajouter aux favoris">☆</button>
+  <div class="price">${i.formats ? "<span>dès</span>" : ""}<b class="price-pickup">${money(i.pickup)}</b><b class="price-delivery" hidden>${money(i.delivery)}</b><span class="price-pickup-caption">ramassage</span><span class="price-delivery-caption" hidden>livraison — avant frais</span></div></div>
 </article>`;
 urls.push(page({
   file: "menu.html", cur: "/menu.html",
@@ -170,13 +168,22 @@ urls.push(page({
   body: `
 <section class="wrap">
   <h1>Menu</h1>
-  <p class="note">Prix avant taxes. <strong>Ramassage</strong> = prix en succursale. <strong>Livraison</strong> = prix sur DoorDash et Uber Eats. Les Bols Choix du Chef sont offerts en ligne à un prix majoré de 40 %.</p>
+  <p class="note">Prix en dollars canadiens avant taxes et frais. Choisissez le mode ci-dessous pour consulter les <strong>prix du catalogue</strong> ramassage ou livraison. Les prix réellement facturés peuvent varier selon la plateforme et la succursale. Les Bols Choix du Chef ont des prix catalogue en ligne distincts.</p>
   ${orderBlock}
+  <div class="menu-tools" aria-label="Préférences du menu">
+    <fieldset class="mode-selector"><legend>Afficher les prix</legend>
+      <label><input type="radio" name="price-mode" value="pickup" checked> Ramassage</label>
+      <label><input type="radio" name="price-mode" value="delivery"> Livraison</label>
+    </fieldset>
+    <button id="favorites-only" class="menu-tool" type="button" aria-pressed="false">☆ Mes favoris (<span id="favorites-count">0</span>)</button>
+    <button id="print-menu" class="menu-tool" type="button">Imprimer le menu</button>
+  </div>
   <label for="q" class="small" style="color:var(--mute);margin:0">Chercher un plat</label>
   <input id="q" class="search" type="search" placeholder="Ex. : pizza, poutine, combo, trio…" autocomplete="off">
   <nav class="chips" aria-label="Catégories du menu">${menuNav}</nav>
+  <p id="visible-count" role="status" aria-live="polite"></p>
   <p id="none" class="empty" hidden>Aucun plat ne correspond à cette recherche.</p>
-  ${menu.categories.map((c) => `<section id="${slug(c.name)}" data-cat><h2>${esc(c.name)}</h2>${c.items.map((i) => itemHtml(c, i)).join("")}</section>`).join("\n")}
+  ${menu.categories.map((c) => `<section id="${slug(c.name)}" data-cat><h2>${esc(c.name)}</h2>${c.items.map((i, idx) => itemHtml(c, i, idx)).join("")}</section>`).join("\n")}
 </section>`,
 }));
 

@@ -1,0 +1,16 @@
+
+/* Menu controls compare the two existing catalogue prices, not live checkout fees. */
+.menu-tools{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem;margin:1rem 0}
+.mode-selector{display:flex;flex-wrap:wrap;gap:.55rem;border:1px solid var(--line);border-radius:.8rem;padding:.5rem .75rem;background:#fff}
+.mode-selector legend{font-weight:700;font-size:.85rem;padding:0 .25rem}
+.mode-selector label{display:flex;align-items:center;gap:.4rem;cursor:pointer}
+.mode-selector input{accent-color:var(--red)}
+.menu-tool{cursor:pointer;background:#fff;color:var(--red-d);border:1px solid var(--line);border-radius:.75rem;padding:.6rem .9rem;font:inherit;font-weight:650}
+.menu-tool[aria-pressed=true]{background:var(--yellow);border-color:var(--red-d)}
+#visible-count{font-size:.95rem;color:var(--mute);margin:.75rem 0}
+.item-actions{display:flex;align-items:center;gap:.75rem;flex-shrink:0}
+.item-info{min-width:0;overflow-wrap:anywhere}
+.favorite-toggle{cursor:pointer;flex:none;border:1px solid var(--line);background:#fff;color:var(--red-d);width:2.6rem;height:2.6rem;border-radius:50%;font-size:1.5rem;line-height:1}
+.favorite-toggle[aria-pressed=true]{background:var(--yellow)}
+@media(max-width:420px){.item{flex-wrap:wrap}.item-actions{width:100%;justify-content:space-between}.price{text-align:right}}
+@media print{.top,.menu-tools,.search,.chips,.favorite-toggle,#visible-count,.foot,.btn{display:none!important}.item,.item-actions{break-inside:avoid}body{background:#fff}.wrap{max-width:none}.item{padding:.45rem 0}}

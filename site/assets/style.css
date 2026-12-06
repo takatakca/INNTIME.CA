@@ -21,3 +21,19 @@ a{color:var(--red-d)}a:focus-visible,button:focus-visible,input:focus-visible{ou
 .fmt{font-size:.82rem;color:var(--mute)}.empty{padding:1rem;background:#fff;border:1px dashed var(--line);border-radius:.8rem}[hidden]{display:none!important}
 .note{background:#fff3c4;border:1px solid #e8cf6a;border-radius:.8rem;padding:.8rem 1rem;margin:1rem 0}
 .foot{background:#1d1a17;color:#eee;padding:2rem 1.25rem;margin-top:3rem}.foot a{color:#ffd23f}.foot-grid{max-width:60rem;margin:auto;display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))}.foot p{margin:.3rem 0}.small{max-width:60rem;margin:1.5rem auto 0;font-size:.85rem;color:#bbb}
+
+/* Menu controls compare the two existing catalogue prices, not live checkout fees. */
+.menu-tools{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem;margin:1rem 0}
+.mode-selector{display:flex;flex-wrap:wrap;gap:.55rem;border:1px solid var(--line);border-radius:.8rem;padding:.5rem .75rem;background:#fff}
+.mode-selector legend{font-weight:700;font-size:.85rem;padding:0 .25rem}
+.mode-selector label{display:flex;align-items:center;gap:.4rem;cursor:pointer}
+.mode-selector input{accent-color:var(--red)}
+.menu-tool{cursor:pointer;background:#fff;color:var(--red-d);border:1px solid var(--line);border-radius:.75rem;padding:.6rem .9rem;font:inherit;font-weight:650}
+.menu-tool[aria-pressed=true]{background:var(--yellow);border-color:var(--red-d)}
+#visible-count{font-size:.95rem;color:var(--mute);margin:.75rem 0}
+.item-actions{display:flex;align-items:center;gap:.75rem;flex-shrink:0}
+.item-info{min-width:0;overflow-wrap:anywhere}
+.favorite-toggle{cursor:pointer;flex:none;border:1px solid var(--line);background:#fff;color:var(--red-d);width:2.6rem;height:2.6rem;border-radius:50%;font-size:1.5rem;line-height:1}
+.favorite-toggle[aria-pressed=true]{background:var(--yellow)}
+@media(max-width:420px){.item{flex-wrap:wrap}.item-actions{width:100%;justify-content:space-between}.price{text-align:right}}
+@media print{.top,.menu-tools,.search,.chips,.favorite-toggle,#visible-count,.foot,.btn{display:none!important}.item,.item-actions{break-inside:avoid}body{background:#fff}.wrap{max-width:none}.item{padding:.45rem 0}}
