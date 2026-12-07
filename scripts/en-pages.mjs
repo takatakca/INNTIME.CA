@@ -41,7 +41,7 @@ export function englishPages(S,M){
     cat.items.map((i,index)=>
       '<article class="item" data-item-key="'+slug(cat.name)+'-'+(index+1)+'">'+
       '<div class="item-info"><h3>'+esc(i.name)+'</h3>'+(i.description?'<p>'+esc(i.description)+'</p>':"")+
-      (i.formats?'<p class="fmt">Formats (base price → delivery): '+esc(i.formats)+'</p>':"")+'</div>'+
+      (i.formats?'<p class="fmt">Formats (base / DoorDash pickup / delivery): '+esc(i.formats)+'</p>':"")+'</div>'+
       '<div class="item-actions"><button type="button" class="favorite-toggle" aria-pressed="false" aria-label="Save '+esc(i.name)+' as a favorite" title="Add to favorites">☆</button>'+
       '<div class="price">'+(i.formats?'<span>from</span>':"")+
       '<b class="price-pickup">'+cash(i.pickup)+'</b><b class="price-delivery" hidden>'+cash(i.delivery)+'</b>'+
