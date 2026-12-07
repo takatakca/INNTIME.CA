@@ -11,6 +11,13 @@ const out = join(root, "site");
 const menu = JSON.parse(readFileSync(join(root, "data/menu.json"), "utf8"));
 // Keep source v3 intact; derive DoorDash pickup from the original base in cents.
 for (const c of menu.categories) for (const i of c.items) {
+  if (i.formats) {
+    i.formats = i.formats.replace(/(\d+,\d{2})\s*\$\s*→\s*(\d+,\d{2})\s*\$/g, (_, base, delivery) => {
+      const cents = Math.round(Number(base.replace(",", ".")) * 100);
+      const pickup = (Math.round(cents * 115 / 100) / 100).toFixed(2).replace(".", ",");
+      return base + " $ / " + pickup + " $ / " + delivery + " $";
+    });
+  }
   const baseCents = Math.round(i.pickup * 100);
   i.pickup = Math.round(baseCents * 115 / 100) / 100;
   // Preserve documented exceptions pending owner arbitration.
@@ -168,7 +175,7 @@ urls.push(page({
 const menuNav = menu.categories.map((c) => `<a href="#${slug(c.name)}">${esc(c.name)}</a>`).join("");
 const itemHtml = (c, i, idx) => `
 <article class="item" data-item-key="${slug(c.name)}-${idx + 1}">
-  <div class="item-info"><h3>${esc(i.name)}</h3>${i.description ? `<p>${esc(i.description)}</p>` : ""}${i.formats ? `<p class="fmt">Formats (prix de base → livraison) : ${esc(i.formats)}</p>` : ""}</div>
+  <div class="item-info"><h3>${esc(i.name)}</h3>${i.description ? `<p>${esc(i.description)}</p>` : ""}${i.formats ? `<p class="fmt">Formats (base / ramassage DoorDash / livraison) : ${esc(i.formats)}</p>` : ""}</div>
   <div class="item-actions"><button type="button" class="favorite-toggle" aria-pressed="false" aria-label="Ajouter ${esc(i.name)} aux favoris" title="Ajouter aux favoris">☆</button>
   <div class="price">${i.formats ? "<span>dès</span>" : ""}<b class="price-pickup">${money(i.pickup)}</b><b class="price-delivery" hidden>${money(i.delivery)}</b><span class="price-pickup-caption">ramassage DoorDash</span><span class="price-delivery-caption" hidden>livraison — avant frais</span></div></div>
 </article>`;
