@@ -13,6 +13,10 @@ const menu = JSON.parse(readFileSync(join(root, "data/menu.json"), "utf8"));
 for (const c of menu.categories) for (const i of c.items) {
   const baseCents = Math.round(i.pickup * 100);
   i.pickup = Math.round(baseCents * 115 / 100) / 100;
+  // Preserve documented exceptions pending owner arbitration.
+  if (c.name !== "Bol Choix du Chef" && !["Poutine Steak", "Gâteau Oréo", "(2) FROMAGE FETA"].includes(i.name)) {
+    i.delivery = Math.round(baseCents * 120 / 100) / 100;
+  }
 }
 const S = JSON.parse(readFileSync(join(root, "data/site.json"), "utf8"));
 
