@@ -9,6 +9,11 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "site");
 const menu = JSON.parse(readFileSync(join(root, "data/menu.json"), "utf8"));
+// Keep source v3 intact; derive DoorDash pickup from the original base in cents.
+for (const c of menu.categories) for (const i of c.items) {
+  const baseCents = Math.round(i.pickup * 100);
+  i.pickup = Math.round(baseCents * 115 / 100) / 100;
+}
 const S = JSON.parse(readFileSync(join(root, "data/site.json"), "utf8"));
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -152,16 +157,16 @@ urls.push(page({
   </div>
   <h2>Nos adresses</h2>
   <div class="grid">${S.locations.map((l) => `<div class="card"><h3>${esc(l.name)}</h3><p>${esc(addr(l))}</p><p><a href="${phoneHref}">${esc(S.phone)}</a></p></div>`).join("")}</div>
-  <p class="note">Prix en succursale = ramassage. Prix en livraison (plateformes) = prix en succursale + 20 %. Taxes en sus.</p>
+  <p class="note">Ramassage DoorDash = prix de base + 15 %. Livraison = prix de base + 20 %, sauf exceptions du catalogue. Taxes en sus.</p>
 </section>`,
 }));
 
 const menuNav = menu.categories.map((c) => `<a href="#${slug(c.name)}">${esc(c.name)}</a>`).join("");
 const itemHtml = (c, i, idx) => `
 <article class="item" data-item-key="${slug(c.name)}-${idx + 1}">
-  <div class="item-info"><h3>${esc(i.name)}</h3>${i.description ? `<p>${esc(i.description)}</p>` : ""}${i.formats ? `<p class="fmt">Formats (succursale → livraison) : ${esc(i.formats)}</p>` : ""}</div>
+  <div class="item-info"><h3>${esc(i.name)}</h3>${i.description ? `<p>${esc(i.description)}</p>` : ""}${i.formats ? `<p class="fmt">Formats (prix de base → livraison) : ${esc(i.formats)}</p>` : ""}</div>
   <div class="item-actions"><button type="button" class="favorite-toggle" aria-pressed="false" aria-label="Ajouter ${esc(i.name)} aux favoris" title="Ajouter aux favoris">☆</button>
-  <div class="price">${i.formats ? "<span>dès</span>" : ""}<b class="price-pickup">${money(i.pickup)}</b><b class="price-delivery" hidden>${money(i.delivery)}</b><span class="price-pickup-caption">ramassage</span><span class="price-delivery-caption" hidden>livraison — avant frais</span></div></div>
+  <div class="price">${i.formats ? "<span>dès</span>" : ""}<b class="price-pickup">${money(i.pickup)}</b><b class="price-delivery" hidden>${money(i.delivery)}</b><span class="price-pickup-caption">ramassage DoorDash</span><span class="price-delivery-caption" hidden>livraison — avant frais</span></div></div>
 </article>`;
 urls.push(page({
   file: "menu.html", cur: "/menu.html",
