@@ -52,3 +52,6 @@ Run push 47792937572, SHA a0d815741f2884a992259503a70c9713b4fdc43d, job 14653946
 
 ## 2026-12-07 — synchronisation des artefacts
 Les cinq fichiers site/ signalés par le diff CI 47792937572 ont été synchronisés à partir du diff réel, avec vérification du contexte et des nombres de lignes avant écriture : a722fab9, b91d44da, bc611f98, c6539ef8, b0043593. Nouveau run 47801104318 en cours au contrôle. Contrôle git diff --exit-code -- site intact. Prochaine étape : vérifier CI de b0043593 et de la relève, terminer variantes, FR/EN/ES et autres exigences. Pas de fusion avant validation; aucun déploiement ni DNS ni modification boutique de gâteaux. Drive bloqué, aucune demande; Matt non relancé; courriel TERMINÉ non envoyé.
+
+## 2026-12-07 — CI verte et variantes
+CI 47801104318 (b0043593) et 47801132876 (509c80af) SUCCESS confirmées. Catalogue source : 50 fiches avec formats, 103 paires base/livraison analysées, aucune paire non parsée ni écart ×1,20. Commits 47bc838d et b2652c94 ajoutent ramassage ×1,15 aux formats et libellés FR/EN trois canaux. Nouveau rendu non encore synchronisé ni CI vérifiée; ajouter assertions variantes, reconstruire site/ et vérifier CI avant fusion. FR/EN/ES et autres exigences restent ouvertes. Drive bloqué, aucune demande; Matt non relancé; aucun déploiement, DNS, fusion, modification boutique ou courriel TERMINÉ.
