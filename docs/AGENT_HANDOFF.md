@@ -40,3 +40,6 @@ Prochaine action exacte : lire GitHub HEAD/CI, traiter défauts vérifiés; obte
 Document ajouté dans le dossier Drive privé Pizza Inntime, relu après écriture : https://docs.google.com/document/d/1Hgc--ppO8g54Zjr04S0GwVY-YxslweU9RBESeIudogE/edit?usp=drivesdk
 
 Il contient les SHA et CI vérifiés, l'étude Pizza Pizza, les améliorations code/EN et les blocages LIVE. Le COMPANY-INFORMATION v3 original de Drive n'a pas été modifié. Aucun déploiement ni opération client externe. Vérifier de nouveau main SHA et CI après ce commit documentaire.
+
+## 2026-12-07 — reprise isolée
+Branche taktak/pricing-language-20261207. Commits 7c19c176f30b6f965456804c5aa5adb0549b7f4f et 88e338add466ffaf386079fb9619cf778c57c03b : générateur calcule ramassage DoorDash ×1,15 et livraison standard ×1,20 en cents; conserve exceptions Bol et trois fiches documentées. Catalogue source intact. Restent formats, libellés EN, contrôles des prix générés, reconstruction site/, CI, FR/EN/ES, inscription réelle et rabais officiel, aide, Loi 25, photos, mobile. Analyse Pizza Pizza existante. Drive bloqué faute d'autorisation, aucune nouvelle demande. Domaine, Contabo 16240531435, contact Loi 25 et exceptions réservés à Matt. Aucun déploiement, DNS, fusion ou courriel TERMINÉ. Prochaine étape : terminer prix et tests avant sélecteur.
