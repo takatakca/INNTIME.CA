@@ -23,6 +23,22 @@ if (!enMenu.includes('lang="en-CA"')) bad("English menu lang missing");
 const enMap = readFileSync(join(root,"site/sitemap.xml"),"utf8");
 if (!enMap.includes("/en/menu.html") || !enMap.includes("/en/")) bad("English sitemap incomplete");
 const builtMenu = readFileSync(join(root, "site/menu.html"), "utf8");
+// Verify rendered prices for every product in both languages, independently of generator.
+for (const [lang, markup] of [["fr", builtMenu], ["en", enMenu]]) {
+  const rows = [...markup.matchAll(/<article class="item"[^>]*>([\s\S]*?)<\/article>/g)];
+  const items = menu.categories.flatMap(c => c.items.map(i => ({...i, category:c.name})));
+  const cents = v => Math.round(v * 100);
+  const parse = v => cents(Number(v.replace(/[^\d,.]/g, "").replace(",", ".")));
+  for (let k=0;k<items.length;k++) {
+    const i=items[k], row=rows[k]?.[1] || "";
+    const p=row.match(/class="price-pickup">([^<]+)/)?.[1];
+    const d=row.match(/class="price-delivery" hidden>([^<]+)/)?.[1];
+    const base=cents(i.pickup);
+    const expectedDelivery=i.category==="Bol Choix du Chef" || KNOWN.has(i.name) ? cents(i.delivery) : Math.round(base*120/100);
+    if (!p || parse(p)!==Math.round(base*115/100)) bad(`${lang} pickup mismatch: ${i.name}`);
+    if (!d || parse(d)!==expectedDelivery) bad(`${lang} delivery mismatch: ${i.name}`);
+  }
+}
 const keys = [...builtMenu.matchAll(/<article class="item" data-item-key="([^"]+)"/g)].map((m) => m[1]);
 if (keys.length !== n || new Set(keys).size !== n) bad("menu favorite keys are missing or duplicated");
 for (const control of ['id="favorites-only"', 'id="favorites-count"', 'name="price-mode"', 'id="print-menu"', 'id="visible-count"']) {
