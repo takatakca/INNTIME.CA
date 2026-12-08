@@ -79,3 +79,6 @@ CI 48038858549, sync 48038858720, CI 48038891296 SUCCESS. Les cinq HTML ES lus d
 
 ## 2026-12-08 — Chromium vert, inscription amorcée
 CI 48043342553 et 48043369175 SUCCESS; navigateur 48043342716 job 147398037028 SUCCESS, logs PASS desktop 1440x900 et PASS mobile 390x844. Détection ES, changements FR/EN/ES, persistance, 198 articles, 16 HTTP local validés. Commit 392d43e1 ajoute schéma PostgreSQL inscription et jetons hachés, non appliqué ni testé. Restent service serveur, SMTP TLS, vérification email, session sécurisée, popup trilingue et rabais officiel non confirmé. Drive précédemment bloqué; synchronisation à tenter séparément. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
+
+## 2026-12-08 — service inscription et SMTP
+CI 48046855597 et 48046873979 SUCCESS (tests statiques, pas SQL). Drive relève précédente relue et confirmée. c17f229f ajoute service PostgreSQL paramétré, jeton aléatoire haché 30 min et consommation atomique; 3a676bae ajoute adaptateur Nodemailer SMTP TLS 465/587 sans fallback. Modules non raccordés, dépendances et tests intégration à ajouter. Restent limitation de débit, réponse uniforme, session sécurisée, endpoints, popup, rabais non confirmé, aide, Loi25, photos, LIVE. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
