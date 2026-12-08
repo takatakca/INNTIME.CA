@@ -1,0 +1,33 @@
+export function signupHttp({signup,sessions,origin}) {
+  const expectedOrigin=new URL(origin).origin;
+  return async function handle(req,res) {
+    const path=new URL(req.url,expectedOrigin).pathname;
+    if (!["/api/signup","/api/verify","/api/session","/api/logout"].includes(path)) return false;
+    const send=(status,data,headers={})=>{res.writeHead(status,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...headers});res.end(JSON.stringify(data));return true;};
+    const token=(req.headers.cookie||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("__Host-inntime_session="))?.split("=")[1];
+    try {
+      if (path==="/api/session" && req.method==="GET") return send(200,{registered:!!await sessions.identify(token)});
+      if(req.method!=="POST") return send(405,{error:"method"});
+      if(req.headers.origin!==expectedOrigin) return send(403,{error:"origin"});
+      if(!String(req.headers["content-type"]||"").startsWith("application/json")) return send(415,{error:"content type"});
+      if(!await sessions.allow("ip:"+req.socket.remoteAddress,30)) return send(429,{error:"rate limit"});
+      let raw="";
+      for await(const chunk of req){raw+=chunk;if(Buffer.byteLength(raw)>4096)return send(413,{error:"size"});}
+      let body;try{body=JSON.parse(raw);}catch{return send(400,{error:"invalid input"});}
+      if(!body||typeof body!=="object")return send(400,{error:"invalid input"});
+      if(path==="/api/signup"){
+        if(typeof body.email!=="string"||body.email.length>254||!["fr","en","es"].includes(body.locale)||!/^\S+@\S+\.\S+$/.test(body.email.trim()))return send(400,{error:"invalid input"});
+        if(!await sessions.allow("email:"+body.email.trim().toLowerCase(),5))return send(429,{error:"rate limit"});
+        await signup.register(body.email,body.locale);
+        return send(202,{accepted:true});
+      }
+      if(path==="/api/verify"){
+        const id=await signup.verify(body.token);
+        if(!id)return send(400,{error:"invalid or expired token"});
+        return send(200,{registered:true},{"Set-Cookie":await sessions.issue(id)});
+      }
+      if(path==="/api/logout")return send(200,{registered:false},{"Set-Cookie":await sessions.revoke(token)});
+      return send(405,{error:"method"});
+    } catch {return send(503,{error:"service unavailable"});}
+  };
+}
