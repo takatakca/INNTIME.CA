@@ -252,3 +252,19 @@ const enUrls = Object.keys(english).filter(name => !name.endsWith("404.html"))
   .map(name => S.url.replace(/\/$/,"") + "/" + (name === "en/index.html" ? "en/" : name));
 writeFileSync(join(out,"sitemap.xml"),mapBefore.replace("</urlset>",
   enUrls.map(url => "<url><loc>"+url+"</loc></url>").join("\n") + "\n</urlset>"));
+
+ // Attach language controls to every generated FR/EN page. Spanish routes are
+ // enabled only after their corresponding pages exist.
+ const languageSource = readFileSync(join(root,"scripts/language-client.js"),"utf8");
+ writeFileSync(join(out,"assets/language.js"),languageSource);
+ for (const file of ["index.html","menu.html","adresses.html","mentions-legales.html","404.html"]) {
+   for (const lang of ["fr","en"]) {
+     const relative = lang==="fr"?file:"en/"+file;
+     const target=join(out,relative);
+     const suffix=file==="index.html"?"":file;
+     const routes={fr:"/"+suffix,en:"/en/"+suffix};
+     const control='<label class="language-control"><span>FR / EN</span> <select data-language-select data-routes="'+esc(JSON.stringify(routes))+'" aria-label="'+(lang==="fr"?"Langue":"Language")+'"><option value="fr"'+(lang==="fr"?" selected":"")+'>Français</option><option value="en"'+(lang==="en"?" selected":"")+'>English</option></select></label>';
+     const html=readFileSync(target,"utf8").replace("</header>",control+"</header>").replace("</body>",'<script src="/assets/language.js" defer></script></body>');
+     writeFileSync(target,html);
+   }
+ }
