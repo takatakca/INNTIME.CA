@@ -88,3 +88,6 @@ CI 48050147085, 48050163063, 48050183754 SUCCESS. Drive relu. Branche distante t
 
 ## 2026-12-08 — réconciliation et PR
 Branches distantes main, claude/build-inntime-site, taktak/pricing-language-20261207 confirmées. Comparaison main 16820b85...c990d4d3 : 58 ahead, 0 behind, 32 fichiers. Les cinq SHA contestés récupérés individuellement et ancêtres de la branche. PR #3 indépendante; nouvelle PR #4 brouillon ouverte vers main, non fusionnée. d3884d99 ajoute workflow lockfile et npm ci isolé, exécution non vérifiée. Endpoints, popup, intégration SQL/SMTP restent ouverts. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
+
+## 2026-12-08 — lockfile et HTTP
+PR4 ouverte draft, tête initiale fa030c4c. CI 48057400407 success; lockfile 48057400381 job 147446358350 génération/npm ci/npm test success, push rejeté fetch first, lockfile distant 404. Audit signale 1 high. c785d464 ajoute fetch/rebase sans force et audit JSON; 60a7449d ajoute handlers HTTP signup/verify/session/logout, contrôle origin, taille, limites IP/email, cookies. Non raccordé au serveur, tests non exécutés. Restent audit/correction, lockfile distant, page confirmation POST, popup, intégration réelle et autres exigences. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
