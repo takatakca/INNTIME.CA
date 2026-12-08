@@ -7,6 +7,7 @@ permissions:
   contents: read
 jobs:
   journey:
+    timeout-minutes: 12
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -87,5 +88,5 @@ jobs:
               console.log('PASS SMTP TLS received and signup browser '+lang);
               await context.close();
             }
-          }finally{await browser?.close();server?.close();smtp.close();await pool.end();}
+          }finally{await browser?.close();server?.closeAllConnections();if(server)await new Promise(r=>server.close(r));await new Promise(r=>smtp.close(r));await pool.end();}
           JS
