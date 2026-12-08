@@ -1,6 +1,7 @@
 // Static site generator for inntime.ca. Zero dependencies. Run: node scripts/build.mjs
 // Inputs : data/menu.json (from the master catalogue v3), data/site.json (canonical company data)
 // Outputs: site/*.html, site/assets/*, sitemap.xml, robots.txt
+import { privacyNotice } from "./privacy-policy.mjs";
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { spanishPages } from "./es-pages.mjs";
@@ -262,6 +263,7 @@ writeFileSync(join(out,"sitemap.xml"),mapBefore.replace("</urlset>",
  writeFileSync(join(out,"assets/verify.js"),readFileSync(join(root,"scripts/verify-client.js"),"utf8"));
  writeFileSync(join(out,"assets/help.js"),readFileSync(join(root,"scripts/help-client.js"),"utf8"));
  writeFileSync(join(out,"assets/privacy.js"),readFileSync(join(root,"scripts/privacy-client.js"),"utf8"));
+ writeFileSync(join(out,"assets/consent.js"),readFileSync(join(root,"scripts/consent-client.js"),"utf8"));
  const cssPath=join(out,"assets/style.css");
  writeFileSync(cssPath,readFileSync(cssPath,"utf8")+"\n.customer-help{position:sticky;bottom:0;z-index:5;display:flex;flex-direction:column;align-items:flex-end;padding:8px 12px;background:var(--bg,#fff);max-width:100%;box-sizing:border-box}.customer-help button{min-height:44px;padding:8px 16px;border-radius:24px}.customer-help div{padding:8px;max-width:100%}.customer-help div[hidden]{display:none}\n");
  for (const file of ["index.html","menu.html","adresses.html","mentions-legales.html","404.html"]) {
@@ -271,7 +273,7 @@ writeFileSync(join(out,"sitemap.xml"),mapBefore.replace("</urlset>",
      const suffix=file==="index.html"?"":file;
      const routes={fr:"/"+suffix,en:"/en/"+suffix,es:"/es/"+suffix};
      const control='<label class="language-control"><span>FR / EN / ES</span> <select data-language-select data-routes="'+esc(JSON.stringify(routes))+'" aria-label="'+(lang==="fr"?"Langue":lang==="es"?"Idioma":"Language")+'"><option value="fr"'+(lang==="fr"?" selected":"")+'>Français</option><option value="en"'+(lang==="en"?" selected":"")+'>English</option><option value="es"'+(lang==="es"?" selected":"")+'>Español</option></select></label>';
-     const html=readFileSync(target,"utf8").replace("</header>",control+"</header>").replace("</body>",'<script src="/assets/language.js" defer></script><script src="/assets/signup.js" defer></script><script src="/assets/help.js" defer></script><script src="/assets/privacy.js" defer></script></body>');
-     writeFileSync(target,html);
+     const html=readFileSync(target,"utf8").replace("</header>",control+"</header>").replace("</body>",'<script src="/assets/language.js" defer></script><script src="/assets/signup.js" defer></script><script src="/assets/help.js" defer></script><script src="/assets/privacy.js" defer></script><script src="/assets/consent.js" defer></script></body>');
+     writeFileSync(target,file==="mentions-legales.html"?html.replace("</main>",'<section class="wrap"><h2>'+esc(privacyNotice[lang].title)+'</h2>'+privacyNotice[lang].paragraphs.map(p=>"<p>"+esc(p)+"</p>").join("")+"</section></main>"):html);
    }
  }
