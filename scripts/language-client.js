@@ -16,7 +16,8 @@
     try { localStorage.setItem(key,select.value); } catch {}
     location.assign(routes[select.value]);
   });
-  if (valid(desired) && desired !== current && !sessionStorageSafe()) location.replace(routes[desired]);
+  const alreadyVisited = sessionStorageSafe();
+  if (valid(desired) && desired !== current && !alreadyVisited) location.replace(routes[desired]);
   function sessionStorageSafe() {
     try { if (sessionStorage.getItem('inntime.language.initial')) return true; sessionStorage.setItem('inntime.language.initial','1'); return false; } catch { return true; }
   }
