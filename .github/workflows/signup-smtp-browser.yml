@@ -1,0 +1,76 @@
+name: Signup SMTP and browser
+on:
+  push:
+    branches: [taktak/pricing-language-20261207]
+    paths: ['.github/workflows/signup-smtp-browser.yml']
+permissions:
+  contents: read
+jobs:
+  journey:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: isolated_test_only
+          POSTGRES_DB: inntime_test
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm install --no-save --package-lock=false playwright smtp-server
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: |
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost -addext subjectAltName=DNS:localhost -keyout /tmp/test-key.pem -out /tmp/test-cert.pem
+          NODE_EXTRA_CA_CERTS=/tmp/test-cert.pem node --input-type=module <<'JS'
+          import pg from 'pg';
+          import nodemailer from 'nodemailer';
+          import {SMTPServer} from 'smtp-server';
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          import {createSiteServer} from './scripts/serve.mjs';
+          import {signupService} from './scripts/signup-service.mjs';
+          import {smtpVerification} from './scripts/signup-smtp.mjs';
+          import {customerSessions} from './scripts/signup-session.mjs';
+          import {signupHttp} from './scripts/signup-http.mjs';
+          const pool=new pg.Pool({connectionString:'postgres://postgres:isolated_test_only@127.0.0.1:5432/inntime_test'});
+          const messages=[];
+          const smtp=new SMTPServer({secure:false,key:readFileSync('/tmp/test-key.pem'),cert:readFileSync('/tmp/test-cert.pem'),onAuth(auth,session,cb){if(!session.secure||auth.username!=='test'||auth.password!=='isolated')return cb(Error('auth'));cb(null,{user:'test'});},onData(stream,session,cb){let data='';stream.on('data',c=>data+=c);stream.on('end',()=>{messages.push(data);cb();});}});
+          await new Promise(r=>smtp.listen(587,'127.0.0.1',r));
+          let server,browser;
+          try{
+            for(const f of ['signup-schema.sql','signup-session.sql'])await pool.query(readFileSync('scripts/'+f,'utf8'));
+            const origin='https://localhost:8765';
+            const send=smtpVerification(nodemailer,{host:'localhost',port:587,user:'test',password:'isolated',from:'test@example.invalid',origin});
+            const api=signupHttp({signup:signupService(pool,send),sessions:customerSessions(pool,'isolated-test-secret-not-for-production-123'),origin});
+            server=createSiteServer({api});await new Promise(r=>server.listen(8765,'127.0.0.1',r));
+            browser=await chromium.launch();
+            for(const [lang,mobile] of [['fr',false],['en',true],['es',true]]){
+              const context=await browser.newContext({locale:lang,viewport:mobile?{width:390,height:844}:{width:1440,height:900}});
+              await context.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='localhost')return route.abort();const headers={...route.request().headers()};if(route.request().method()==='POST')headers.origin=origin;await route.continue({headers});});
+              const page=await context.newPage();
+              await page.goto('http://localhost:8765/'+(lang==='fr'?'':lang+'/'));
+              await page.locator('dialog[open]').waitFor();
+              await page.locator('dialog input').fill(lang+'@example.invalid');
+              await page.locator('dialog button[type=submit], dialog button:not([type])').first().click();
+              await page.waitForFunction(()=>document.querySelector('dialog [role=status]').textContent.length>0);
+              assert.equal(messages.length,['fr','en','es'].indexOf(lang)+1);
+              const token=messages.at(-1).replace(/=\r?\n/g,'').match(/token=([A-Za-z0-9_-]{43})/)?.[1];
+              assert.ok(token);
+              await page.goto('http://localhost:8765/verify?token='+token);
+              await page.locator('#confirm').click();
+              await page.waitForFunction(()=>document.querySelector('#result').textContent.includes('Confirmed'));
+              await page.goto('http://localhost:8765/'+(lang==='fr'?'':lang+'/'));
+              assert.equal(await page.evaluate(async()=> (await (await fetch('/api/session')).json()).registered),true);
+              assert.equal(await page.locator('dialog[open]').count(),0);
+              console.log('PASS SMTP TLS received and signup browser '+lang);
+              await context.close();
+            }
+          }finally{await browser?.close();server?.close();smtp.close();await pool.end();}
+          JS
