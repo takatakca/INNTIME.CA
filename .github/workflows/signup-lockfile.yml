@@ -15,6 +15,8 @@ jobs:
           node-version: 22
       - run: npm install --package-lock-only --ignore-scripts
       - run: npm ci --ignore-scripts
+      - run: npm audit --json
+        continue-on-error: true
       - run: npm test
       - run: |
           git add package-lock.json
@@ -22,4 +24,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "build: lock PostgreSQL and SMTP dependencies"
+          git fetch --unshallow origin || git fetch origin
+          git rebase origin/taktak/pricing-language-20261207
           git push origin HEAD:refs/heads/taktak/pricing-language-20261207
