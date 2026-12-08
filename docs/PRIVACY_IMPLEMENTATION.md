@@ -1,0 +1,5 @@
+# Loi 25 — plan de mise en œuvre / Privacy implementation
+Responsable désigné dans les directives : Pierre Lévesque. Coordonnées professionnelles non confirmées; ne pas inventer ni publier de coordonnées privées.
+FR : recueillir le courriel et la langue pour confirmer l'inscription et maintenir la session. Aucun rabais ni consentement marketing implicite. Les témoins nécessaires servent à la session; les outils facultatifs doivent rester désactivés avant un consentement explicite et révocable.
+EN: collect email and language to confirm registration and maintain the session. No implied marketing consent or unconfirmed discount. Necessary cookies support sessions; optional tools must remain disabled until explicit, revocable consent.
+À implémenter : politique FR/EN publique, formulaire authentifié pour accès, rectification, suppression et retrait; journal des demandes, échéances, contrôle d'identité, suppression des sessions et jetons, durée de conservation approuvée. Ne pas prétendre que ces droits sont fonctionnels avant tests. Aucun contact inventé.
