@@ -55,3 +55,6 @@ Les cinq fichiers site/ signalés par le diff CI 47792937572 ont été synchroni
 
 ## 2026-12-07 — CI verte et variantes
 CI 47801104318 (b0043593) et 47801132876 (509c80af) SUCCESS confirmées. Catalogue source : 50 fiches avec formats, 103 paires base/livraison analysées, aucune paire non parsée ni écart ×1,20. Commits 47bc838d et b2652c94 ajoutent ramassage ×1,15 aux formats et libellés FR/EN trois canaux. Nouveau rendu non encore synchronisé ni CI vérifiée; ajouter assertions variantes, reconstruire site/ et vérifier CI avant fusion. FR/EN/ES et autres exigences restent ouvertes. Drive bloqué, aucune demande; Matt non relancé; aucun déploiement, DNS, fusion, modification boutique ou courriel TERMINÉ.
+
+## 2026-12-08 — variantes synchronisées
+Runs 47807284906, 47807297896, 47807317559 failure; dernier job 146588499623 npm test success, diff site failure. Diff réel appliqué avec contrôle du contexte aux deux menus : e201e451 et bbea5e68. Assertions indépendantes 103 variantes FR et EN ajoutées dans 56f25461. Nouvelle CI à vérifier; sélecteur FR/EN/ES ensuite, inscription, popup, reconnaissance, aide, SMTP/PostgreSQL, Loi 25, photos et LIVE restent ouverts. Drive précédemment bloqué, aucune nouvelle demande dans cette passe. Aucun déploiement, DNS, fusion, modification boutique ou courriel TERMINÉ; quatre décisions Matt non relancées.
