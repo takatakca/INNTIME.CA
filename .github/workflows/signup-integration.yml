@@ -2,7 +2,7 @@ name: Signup integration
 on:
   push:
     branches: [taktak/pricing-language-20261207]
-    paths: ['.github/workflows/signup-integration.yml','scripts/signup-*.mjs','scripts/signup-*.sql']
+    paths: ['.github/workflows/signup-integration.yml','scripts/signup-*.mjs','scripts/signup-*.sql','scripts/privacy-*']
 permissions:
   contents: read
 jobs:
@@ -26,13 +26,16 @@ jobs:
       - run: |
           node --input-type=module <<'JS'
           import pg from 'pg';
+          import {privacyService} from './scripts/privacy-service.mjs';
+          import {signupHttp} from './scripts/signup-http.mjs';
+          import {createSiteServer} from './scripts/serve.mjs';
           import assert from 'node:assert/strict';
           import {readFileSync} from 'node:fs';
           import {signupService} from './scripts/signup-service.mjs';
           import {customerSessions} from './scripts/signup-session.mjs';
           const pool=new pg.Pool({connectionString:'postgres://postgres:isolated_test_only@127.0.0.1:5432/inntime_test'});
           try {
-            for(const file of ['signup-schema.sql','signup-session.sql']) await pool.query(readFileSync('scripts/'+file,'utf8'));
+            for(const file of ['signup-schema.sql','signup-session.sql','privacy-schema.sql']) await pool.query(readFileSync('scripts/'+file,'utf8'));
             let token;
             const signup=signupService(pool,async m=>{token=m.token;});
             const sessions=customerSessions(pool,'isolated-test-secret-not-for-production-123');
@@ -44,6 +47,27 @@ jobs:
             const cookie=await sessions.issue(id);
             const session=cookie.split(';')[0].split('=')[1];
             assert.equal((await sessions.identify(session)).id,id);
+            const privacy=privacyService(pool);
+            const api=signupHttp({signup,sessions,privacy,origin:'http://127.0.0.1:8766'});
+            const server=createSiteServer({api});
+            await new Promise(r=>server.listen(8766,'127.0.0.1',r));
+            try {
+              const base='http://127.0.0.1:8766';
+              assert.equal((await fetch(base+'/api/privacy/export')).status,401);
+              const headers={cookie:cookie.split(';')[0],origin:base,'content-type':'application/json'};
+              for(const kind of ['access','rectification','deletion','withdrawal']){
+                const response=await fetch(base+'/api/privacy/request',{method:'POST',headers,body:JSON.stringify({kind})});
+                assert.equal(response.status,201);
+                assert.equal((await response.json()).kind,kind);
+              }
+              const exported=await fetch(base+'/api/privacy/export',{headers});
+              assert.equal(exported.status,200);
+              const data=await exported.json();
+              assert.equal(data.profile.email,'test@example.invalid');
+              assert.equal(data.requests.length,4);
+              assert.equal((await fetch(base+'/api/privacy/request',{method:'POST',headers:{...headers,origin:'https://invalid.example'},body:JSON.stringify({kind:'access'})})).status,403);
+              console.log('PASS PostgreSQL privacy migration, authenticated export, four request kinds, unauthorized and cross-origin rejection');
+            } finally {await new Promise(r=>server.close(r));}
             await sessions.revoke(session);
             assert.equal(await sessions.identify(session),null);
             for(let i=0;i<5;i++) assert.equal(await sessions.allow('test'),true);
