@@ -94,3 +94,6 @@ PR4 ouverte draft, tête initiale fa030c4c. CI 48057400407 success; lockfile 480
 
 ## 2026-12-08 — lockfile publié, sécurité et serveur
 48062365268 et 48062365241 SUCCESS, rebase et push 6af798b sans force, package-lock distant lu (nodemailer 7.0.13). Audit high GHSA-p6gq-j5cr-w38f, fix npm 10.6.4. 268320e6 épingle 10.6.4, a41edea4 relance lockfile avec audit high bloquant. 7a358c6a ajoute injection API serveur, a21f655a raccorde pg TLS, SMTP et sessions via serveur dédié. Nouvelle CI/lockfile/audit non vérifiés, serveur non exécuté; restent page confirmation, popup, tests intégration SQL/SMTP et autres exigences. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
+
+## 2026-12-08 — audit zéro et interface inscription
+48065001194 SUCCESS; 48065001322 audit 0 vulnérabilité, npm ci/test success, push concurrent rejeté. 17ba14a5 retry fetch/rebase sans force; lockfile distant désormais lu Nodemailer 10.6.4. e9cc3cc4 popup FR/EN/ES conditionné à session serveur, a6163d42 raccord build; d6df3225 page confirmation GET sans consommation, fde1c581 JS POST (premier create 409, retry réussi). Rendu site/ à synchroniser, tests navigateur/SQL/SMTP non exécutés; rabais non confirmé, aucun montant inventé. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
