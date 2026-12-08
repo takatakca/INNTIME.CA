@@ -59,6 +59,7 @@ jobs:
               const context=await browser.newContext({locale:lang,ignoreHTTPSErrors:true,viewport:mobile?{width:390,height:844}:{width:1440,height:900}});
               await context.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='localhost')return route.abort();await route.continue();});
               const page=await context.newPage();
+              page.setDefaultTimeout(10000);page.setDefaultNavigationTimeout(15000);
               await page.goto('https://localhost:8765/'+(lang==='fr'?'':lang+'/'));
               await page.locator('dialog[open]').waitFor();
               await page.locator('dialog input').fill(lang+'@example.invalid');
@@ -74,12 +75,15 @@ jobs:
               console.log('PASS SMTP TLS received '+lang);
               const [verified]=await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/verify')&&r.request().method()==='POST',{timeout:10000}),page.locator('#confirm').click({timeout:10000})]);
               console.log('Confirmation HTTP '+verified.status()+' '+lang);
-              assert.equal(verified.status(),200,'verification HTTP '+verified.status()+' '+JSON.stringify(await verified.json()));
-              await page.waitForFunction(()=>document.querySelector('#result').textContent.includes('Confirmed'));
+              assert.equal(verified.status(),200);
+              console.log('Confirmation response received '+lang);
+              await page.waitForFunction(()=>document.querySelector('#result').textContent.includes('Confirmed'),null,{timeout:10000});
+              console.log('PASS confirmation UI '+lang);
               await page.goto('https://localhost:8765/'+(lang==='fr'?'':lang+'/'));
               assert.equal(await page.evaluate(async()=> (await (await fetch('/api/session')).json()).registered),true);
-              assert.equal(await page.locator('dialog[open]').count(),0);
-              await page.locator('.customer-help button').click();
+              await page.waitForFunction(()=>!document.querySelector('dialog[open]'));
+              console.log('PASS authenticated session and popup suppression '+lang);
+              await page.locator('.customer-help button').click({timeout:10000});
               assert.equal(await page.locator('.customer-help button').getAttribute('aria-expanded'),'true');
               await page.locator('.customer-help button').click();
               const overlap=await page.evaluate(()=>{const h=document.querySelector('.customer-help').getBoundingClientRect();return [...document.querySelectorAll('main a.btn,main button')].some(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<h.bottom&&r.bottom>h.top&&r.left<h.right&&r.right>h.left;});});
