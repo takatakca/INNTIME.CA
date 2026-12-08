@@ -4,3 +4,5 @@ document.getElementById("confirm").onclick=async()=>{
  const button=document.getElementById("confirm");button.disabled=true;
  try{const r=await fetch("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token})});if(!r.ok)throw Error();document.getElementById("result").textContent="Confirmé / Confirmed / Confirmado";}catch{document.getElementById("result").textContent="Échec / Failed / Error";button.disabled=false;}
 };
+
+document.getElementById("confirm").disabled=!token;
