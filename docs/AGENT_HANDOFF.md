@@ -85,3 +85,6 @@ CI 48046855597 et 48046873979 SUCCESS (tests statiques, pas SQL). Drive relève 
 
 ## 2026-12-08 — dépendances et sessions
 CI 48050147085, 48050163063, 48050183754 SUCCESS. Drive relu. Branche distante taktak/pricing-language-20261207, pas main; PR vers main seulement après tests et autorisation. c98a81fb déclare pg/nodemailer; 101624e9 ajoute tables sessions/limitation; d0810e18 ajoute sessions hachées, cookie Secure HttpOnly SameSite et compteur atomique PostgreSQL. Lockfile, installation, endpoints, intégration réelle, popup et tests restent à faire; aucune certification SQL/SMTP. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
+
+## 2026-12-08 — réconciliation et PR
+Branches distantes main, claude/build-inntime-site, taktak/pricing-language-20261207 confirmées. Comparaison main 16820b85...c990d4d3 : 58 ahead, 0 behind, 32 fichiers. Les cinq SHA contestés récupérés individuellement et ancêtres de la branche. PR #3 indépendante; nouvelle PR #4 brouillon ouverte vers main, non fusionnée. d3884d99 ajoute workflow lockfile et npm ci isolé, exécution non vérifiée. Endpoints, popup, intégration SQL/SMTP restent ouverts. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
