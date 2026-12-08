@@ -103,3 +103,6 @@ PR4 tête initiale 66be86c4 confirmée draft. CI 48071214322, lock 48071214241, 
 
 ## 2026-12-08 — PostgreSQL et synchronisation verts
 48077443765 job 147516056673 SUCCESS PostgreSQL 16 réel inscription, jeton unique, session, révocation, limite; SMTP simulé. 48077412473 sync SUCCESS, 15/15 HTML lus avec signup.js et deux assets présents; PR4 tête 4269ba02 CI 48077471313 SUCCESS. fc4bf42b ajoute workflow SMTP STARTTLS local authentifié et Chromium FR/EN/ES, non exécuté au contrôle; attention test HTTP localhost avec origin HTTPS injectée, à remplacer par vrai HTTPS pour preuve cookie/origin. Rabais non confirmé, autres exigences ouvertes. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
+
+## 2026-12-08 — SMTP HTTPS et aide
+CI 48081606799 SUCCESS; SMTP/browser 48081607152 job 147530860336 FAILURE EACCES port 587, aucun SMTP reçu. b8847804 corrige port privilégié sur runner isolé et vrai HTTPS sans injection origin (certificat test accepté par Chromium). 3203f510 aide FR/EN/ES avec téléphone officiel, 5142c058 intégration CSS sticky et build, 0345cb45 relance sync. Tests nouveaux non vérifiés, absence chevauchement mobile non certifiée; Loi25 reste à faire, rabais non confirmé. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
