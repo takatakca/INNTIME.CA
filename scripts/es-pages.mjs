@@ -8,7 +8,7 @@ export function spanishPages(S,M){
   const links=[
     ["Inicio","/es/"],["Menú","/es/menu.html"],["Ubicaciones","/es/adresses.html"]
   ];
-  const order='<p>'+S.orderEnlaces.map(x=>'<a class="btn" href="'+esc(x.url)+'" rel="noopener noreferrer" target="_blank">'+esc(x.url.includes('doordash.com')?'Pedir en DoorDash':'Pedir en línea')+'</a>').join("")+
+  const order='<p>'+S.orderLinks.map(x=>'<a class="btn" href="'+esc(x.url)+'" rel="noopener noreferrer" target="_blank">'+esc(x.url.includes('doordash.com')?'Pedir en DoorDash':'Pedir en línea')+'</a>').join("")+
     '<a class="btn btn-alt" href="'+phone+'">Llamar al '+esc(S.phone)+'</a></p>';
   const cards=S.locations.map(x=>'<div class="card"><h2>'+esc(x.name)+'</h2><address>'+esc(x.street)+'<br>'+esc(x.city)+' '+esc(x.region)+' '+esc(x.postal)+'</address><p><a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(adr(x))+'" rel="noopener noreferrer" target="_blank">Cómo llegar</a></p></div>').join("");
   function page(file,fr,title,desc,body,options={}){
@@ -32,7 +32,7 @@ export function spanishPages(S,M){
   }
   const inicio=page("index.html","/",S.brand+" — Pizza, poutine y combos en Montreal",
     "Menú oficial, ubicaciones, recogida y entrega.",
-    '<section class="hero"><div><span class="tag">Marca de '+esc(S.publicName)</span><h1>'+esc(S.brand)+' — Pizza, poutine y combos en Montreal</h1>'+
+    '<section class="hero"><div><span class="tag">Marca de '+esc(S.publicName)+'</span><h1>'+esc(S.brand)+' — Pizza, poutine y combos en Montreal</h1>'+
     '<p>Consulta el menú oficial y los precios de recogida y entrega. Los pedidos se realizan en las plataformas enlazadas.</p>'+order+'</div></section>'+
     '<section class="wrap"><h2>Explorar el menú</h2><p>'+M.categories.reduce((n,c)=>n+c.items.length,0)+' platos en '+M.categories.length+' categorías. Busca, compara precios y guarda favoritos en tu dispositivo.</p>'+
     '<p><a class="btn" href="/es/menu.html">Ver el menú</a></p><h2>Nuestras ubicaciones en Montreal</h2><div class="grid">'+cards+'</div></section>');
@@ -65,10 +65,10 @@ export function spanishPages(S,M){
   const locations=page("adresses.html","/adresses.html","Ubicaciones — "+S.brand,"Encuentra Pizza Inntime en Montreal.",
     '<section class="wrap"><h1>Ubicaciones</h1><p>Llamar al '+esc(S.phone)+' para confirmar el horario antes de visitar.</p><div class="grid">'+cards+'</div>'+order+'</section>');
   const legal=page("mentions-legales.html","/mentions-legales.html","Información legal — "+S.brand,"Información legal y comercial.",
-    '<section class="wrap"><h1>Información legal</h1><p>Este sitio presenta '+esc(S.brand)+', a '+esc(S.publicName)+' brand.</p>'+
-    '<p><strong>Aviso legal entity:</strong> '+esc(S.legal.name)+' — NEQ '+esc(S.legal.neq)+'.<br><strong>Sede:</strong> '+esc(S.legal.hq)+'.</p>'+
+    '<section class="wrap"><h1>Información legal</h1><p>Este sitio presenta '+esc(S.brand)+', una marca de '+esc(S.publicName)+'.</p>'+
+    '<p><strong>Entidad jurídica:</strong> '+esc(S.legal.name)+' — NEQ '+esc(S.legal.neq)+'.<br><strong>Sede:</strong> '+esc(S.legal.hq)+'.</p>'+
     '<p>Precios en CAD antes de impuestos. Las plataformas pueden cobrar cargos adicionales.</p></section>');
   const notfound=page("404.html","/404.html","Página no encontrada — "+S.brand,"Página no encontrada.",
     '<section class="wrap"><h1>Página no encontrada</h1><p><a href="/es/">Volver al inicio</a> o <a href="/es/menu.html">ver el menú</a>.</p></section>',{noindex:true});
-  return {"es/index.html":home,"es/menu.html":menu,"es/adresses.html":locations,"es/mentions-legales.html":legal,"es/404.html":notfound};
+  return {"es/index.html":inicio,"es/menu.html":menu,"es/adresses.html":locations,"es/mentions-legales.html":legal,"es/404.html":notfound};
 }
