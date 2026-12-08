@@ -106,3 +106,6 @@ PR4 tête initiale 66be86c4 confirmée draft. CI 48071214322, lock 48071214241, 
 
 ## 2026-12-08 — SMTP HTTPS et aide
 CI 48081606799 SUCCESS; SMTP/browser 48081607152 job 147530860336 FAILURE EACCES port 587, aucun SMTP reçu. b8847804 corrige port privilégié sur runner isolé et vrai HTTPS sans injection origin (certificat test accepté par Chromium). 3203f510 aide FR/EN/ES avec téléphone officiel, 5142c058 intégration CSS sticky et build, 0345cb45 relance sync. Tests nouveaux non vérifiés, absence chevauchement mobile non certifiée; Loi25 reste à faire, rabais non confirmé. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
+
+## 2026-12-08 — diagnostic confirmation et Loi25
+PR4 tête bba338ff confirmée, aucun run push retrouvé pour cette tête. 48088532984/48088559869 et sync 48088609825 success; 48088532902 job 147555528720 failure ligne 40 confirmation timeout, après assertions réception SMTP et extraction jeton FR (preuve indirecte, pas PASS complet). e31b270f strict-origin et bouton désactivé, c59e917b activation après handler; f8d6eeea diagnostic statut POST, preuve SMTP distincte et test chevauchement aide; dc963032 sync; 40fc7a73 plan Loi25 bilingue, contact non confirmé. Nouveaux tests non vérifiés, droits non implémentés. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
