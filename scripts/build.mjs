@@ -258,6 +258,7 @@ writeFileSync(join(out,"sitemap.xml"),mapBefore.replace("</urlset>",
  // enabled only after their corresponding pages exist.
  const languageSource = readFileSync(join(root,"scripts/language-client.js"),"utf8");
  writeFileSync(join(out,"assets/language.js"),languageSource);
+ writeFileSync(join(out,"assets/signup.js"),readFileSync(join(root,"scripts/signup-client.js"),"utf8"));
  for (const file of ["index.html","menu.html","adresses.html","mentions-legales.html","404.html"]) {
    for (const lang of ["fr","en","es"]) {
      const relative = lang==="fr"?file:lang+"/"+file;
@@ -265,7 +266,7 @@ writeFileSync(join(out,"sitemap.xml"),mapBefore.replace("</urlset>",
      const suffix=file==="index.html"?"":file;
      const routes={fr:"/"+suffix,en:"/en/"+suffix,es:"/es/"+suffix};
      const control='<label class="language-control"><span>FR / EN / ES</span> <select data-language-select data-routes="'+esc(JSON.stringify(routes))+'" aria-label="'+(lang==="fr"?"Langue":lang==="es"?"Idioma":"Language")+'"><option value="fr"'+(lang==="fr"?" selected":"")+'>Français</option><option value="en"'+(lang==="en"?" selected":"")+'>English</option><option value="es"'+(lang==="es"?" selected":"")+'>Español</option></select></label>';
-     const html=readFileSync(target,"utf8").replace("</header>",control+"</header>").replace("</body>",'<script src="/assets/language.js" defer></script></body>');
+     const html=readFileSync(target,"utf8").replace("</header>",control+"</header>").replace("</body>",'<script src="/assets/language.js" defer></script><script src="/assets/signup.js" defer></script></body>');
      writeFileSync(target,html);
    }
  }
