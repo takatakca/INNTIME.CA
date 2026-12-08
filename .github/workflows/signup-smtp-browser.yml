@@ -72,9 +72,8 @@ jobs:
               assert.equal(proof.n,1,'received token must match stored hash');
               await page.goto('https://localhost:8765/verify?token='+token);
               console.log('PASS SMTP TLS received '+lang);
-              const response=page.waitForResponse(r=>r.url().endsWith('/api/verify')&&r.request().method()==='POST');
-              await page.locator('#confirm').click();
-              const verified=await response;
+              const [verified]=await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/verify')&&r.request().method()==='POST',{timeout:10000}),page.locator('#confirm').click({timeout:10000})]);
+              console.log('Confirmation HTTP '+verified.status()+' '+lang);
               assert.equal(verified.status(),200,'verification HTTP '+verified.status()+' '+JSON.stringify(await verified.json()));
               await page.waitForFunction(()=>document.querySelector('#result').textContent.includes('Confirmed'));
               await page.goto('https://localhost:8765/'+(lang==='fr'?'':lang+'/'));
@@ -88,5 +87,11 @@ jobs:
               console.log('PASS SMTP TLS received and signup browser '+lang);
               await context.close();
             }
-          }finally{await browser?.close();server?.closeAllConnections();if(server)await new Promise(r=>server.close(r));await new Promise(r=>smtp.close(r));await pool.end();}
+          }catch(error){console.error('Journey failed:',error.message);process.exitCode=1;}finally{
+            const bounded=async(label,fn)=>{let timer;try{await Promise.race([Promise.resolve().then(fn),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label+' cleanup timeout')),5000);})]);}catch(e){console.error(e.message);process.exitCode=1;}finally{clearTimeout(timer);}};
+            await bounded('browser',()=>browser?.close());
+            server?.closeAllConnections();await bounded('https',()=>server?new Promise(r=>server.close(r)):undefined);
+            await bounded('smtp',()=>new Promise(r=>smtp.close(r)));await bounded('pool',()=>pool.end());
+            process.exit(process.exitCode||0);
+          }
           JS
