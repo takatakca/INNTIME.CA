@@ -27,6 +27,7 @@ jobs:
           node --input-type=module <<'JS'
           import pg from 'pg';
           import {randomBytes,createHash} from 'node:crypto';
+          import {emailCorrection} from './scripts/privacy-email.mjs';
           import {resolvePrivacyRequest} from './scripts/privacy-resolution.mjs';
           import {privacyService} from './scripts/privacy-service.mjs';
           import {signupHttp} from './scripts/signup-http.mjs';
@@ -37,7 +38,7 @@ jobs:
           import {customerSessions} from './scripts/signup-session.mjs';
           const pool=new pg.Pool({connectionString:'postgres://postgres:isolated_test_only@127.0.0.1:5432/inntime_test'});
           try {
-            for(const file of ['signup-schema.sql','signup-session.sql','privacy-schema.sql','privacy-operator.sql']) await pool.query(readFileSync('scripts/'+file,'utf8'));
+            for(const file of ['signup-schema.sql','signup-session.sql','privacy-schema.sql','privacy-operator.sql','privacy-email.sql']) await pool.query(readFileSync('scripts/'+file,'utf8'));
             let token;
             const signup=signupService(pool,async m=>{token=m.token;});
             const sessions=customerSessions(pool,'isolated-test-secret-not-for-production-123');
@@ -87,9 +88,25 @@ jobs:
             const newCookie=await sessions.issue(id);
             await resolvePrivacyRequest(pool,{...opts,requestId:req('withdrawal')});
             assert.equal(await sessions.identify(newCookie.split(';')[0].split('=')[1]),null);
+            const correction=await privacy.request(id,'rectification');
+            const challenges=[];
+            const email=emailCorrection(pool,async m=>challenges.push(m));
+            await email.start(id,correction.id,'new@example.invalid');
+            assert.equal(challenges.length,2);
+            const change={...opts,requestId:correction.id,correctEmail:true,retentionCleared:true};
+            await assert.rejects(resolvePrivacyRequest(pool,change),/dual mailbox/);
+            assert.equal(await email.confirm(challenges[0].token),true);
+            assert.equal(await email.confirm(challenges[0].token),false);
+            await assert.rejects(resolvePrivacyRequest(pool,change),/dual mailbox/);
+            assert.equal(await email.confirm(challenges[1].token),true);
+            await assert.rejects(resolvePrivacyRequest(pool,{...change,retentionCleared:false}),/retention/);
+            await resolvePrivacyRequest(pool,change);
+            assert.equal((await privacy.export(id)).profile.email,'new@example.invalid');
+            await assert.rejects(resolvePrivacyRequest(pool,change),/pending/);
+            console.log('PASS dual mailbox email correction, token replay rejection, retention guard and single resolution; SMTP callback simulated');
             await resolvePrivacyRequest(pool,{...opts,requestId:req('deletion'),retentionCleared:true});
             assert.equal((await privacy.export(id)).profile,undefined);
-            assert.equal((await pool.query("SELECT count(*)::int AS n FROM inntime_privacy_decisions")).rows[0].n,3);
+            assert.equal((await pool.query("SELECT count(*)::int AS n FROM inntime_privacy_decisions")).rows[0].n,4);
             console.log('PASS operator authentication, rectification, replay rejection, retention guard, session revocation, deletion and independent audit');
             console.log('PASS real PostgreSQL registration, single-use verification, session, revoke, throttle; SMTP callback simulated');
           } finally {await pool.end();}
