@@ -115,3 +115,6 @@ PR4 tête initiale 14a0858b confirmée. f8d6eeea CI 48092508482 failure; SMTP/br
 
 ## 2026-12-08 — SMTP FR reçu et tests confidentialité
 PR4 tête initiale 57b8c61f. 48092508395 job 147569656307 FAILURE après log explicite PASS SMTP TLS received fr, verification HTTP 400. f66e0de4 décode quoted-printable et vérifie hash PostgreSQL du jeton avant POST, diagnostic sans jeton; cause MIME hypothèse à confirmer. dd2d2279 ajoute migration privacy et tests HTTP export/demandes quatre types, 401/403, PostgreSQL isolé. Nouveaux runs non vérifiés, aide mobile non atteinte, droits traitement et politique restent. Rabais non confirmé. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
+
+## 2026-12-08 — confidentialité testée
+CI 48101949326/48101976477 SUCCESS; intégration 48101976402 job 147603430851 SUCCESS migration privacy, export authentifié, quatre demandes, refus 401/403, neuf contrôles inscription acquis. SMTP 48101949384 encore en cours au second contrôle, confirmation HTTP200 et aide non certifiées. 8dfeec88 interface privacy FR/EN/ES authentifiée, 1c2f995e intégration build, d8c3f809 relance sync. Interface non testée, traitement demandes, politique, consentement et contact restent. Rabais non confirmé. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
