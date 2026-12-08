@@ -131,7 +131,7 @@ a{color:var(--red-d)}a:focus-visible,button:focus-visible,input:focus-visible{ou
 .hero{background:linear-gradient(135deg,var(--red),var(--red-d));color:#fff;padding:3.5rem 1.25rem}
 .hero>div{max-width:60rem;margin:auto}.hero h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.1;margin:.2rem 0 1rem}.hero .tag{display:inline-block;background:var(--yellow);color:var(--red-d);font-weight:800;padding:.2rem .7rem;border-radius:2rem}
 .wrap{max-width:60rem;margin:auto;padding:2rem 1.25rem}.wrap h2{font-size:1.6rem;margin-top:2rem}
-.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.1rem}.card h3{margin:.1rem 0 .4rem}
 .chips{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0;position:sticky;top:3.6rem;background:var(--bg);padding:.5rem 0;z-index:5}.chips a{border:1px solid var(--line);background:#fff;border-radius:2rem;padding:.25rem .8rem;text-decoration:none;font-size:.9rem}
 .search{width:100%;padding:.8rem 1rem;border:2px solid var(--line);border-radius:.8rem;font-size:1rem}
@@ -139,7 +139,7 @@ a{color:var(--red-d)}a:focus-visible,button:focus-visible,input:focus-visible{ou
 .price{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.price b{display:block;font-size:1.1rem}.price span{display:block;font-size:.82rem;color:var(--mute)}
 .fmt{font-size:.82rem;color:var(--mute)}.empty{padding:1rem;background:#fff;border:1px dashed var(--line);border-radius:.8rem}[hidden]{display:none!important}
 .note{background:#fff3c4;border:1px solid #e8cf6a;border-radius:.8rem;padding:.8rem 1rem;margin:1rem 0}
-.foot{background:#1d1a17;color:#eee;padding:2rem 1.25rem;margin-top:3rem}.foot a{color:#ffd23f}.foot-grid{max-width:60rem;margin:auto;display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))}.foot p{margin:.3rem 0}.small{max-width:60rem;margin:1.5rem auto 0;font-size:.85rem;color:#bbb}
+.foot{background:#1d1a17;color:#eee;padding:2rem 1.25rem;margin-top:3rem}.foot a{color:#ffd23f}.foot-grid{max-width:60rem;margin:auto;display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}.foot p{margin:.3rem 0}.small{max-width:60rem;margin:1.5rem auto 0;font-size:.85rem;color:#bbb}
 `);
 writeFileSync(join(out, "assets/menu.js"), readFileSync(join(root, "scripts/menu-client.js"), "utf8"));
 writeFileSync(join(out, "assets/style.css"), readFileSync(join(out, "assets/style.css"), "utf8") +
@@ -265,7 +265,7 @@ writeFileSync(join(out,"sitemap.xml"),mapBefore.replace("</urlset>",
  writeFileSync(join(out,"assets/privacy.js"),readFileSync(join(root,"scripts/privacy-client.js"),"utf8"));
  writeFileSync(join(out,"assets/consent.js"),readFileSync(join(root,"scripts/consent-client.js"),"utf8"));
  const cssPath=join(out,"assets/style.css");
- writeFileSync(cssPath,readFileSync(cssPath,"utf8")+"\n.customer-help{position:relative;display:flex;flex-direction:column;align-items:flex-end;padding:8px 12px;background:var(--bg,#fff);max-width:100%;box-sizing:border-box}.customer-help button{min-height:44px;padding:8px 16px;border-radius:24px}.customer-help div{padding:8px;max-width:100%}.customer-help div[hidden]{display:none}\n");
+ writeFileSync(cssPath,readFileSync(cssPath,"utf8")+"\n.customer-help{position:relative;display:flex;flex-direction:column;align-items:flex-end;padding:8px 12px;background:var(--bg,#fff);max-width:100%;box-sizing:border-box}.customer-help button{min-height:44px;padding:8px 16px;border-radius:24px}.customer-help div{padding:8px;max-width:100%}.customer-help div[hidden]{display:none}\n@media(max-width:480px){header,nav,.wrap,main,section{min-width:0;max-width:100%;box-sizing:border-box}header,nav{flex-wrap:wrap}.language-control{max-width:100%;display:flex;flex-wrap:wrap;gap:4px}select,button,input,img{max-width:100%;box-sizing:border-box}main,footer{overflow-wrap:anywhere}.grid>*{min-width:0}}\n");
  for (const file of ["index.html","menu.html","adresses.html","mentions-legales.html","404.html"]) {
    for (const lang of ["fr","en","es"]) {
      const relative = lang==="fr"?file:lang+"/"+file;
