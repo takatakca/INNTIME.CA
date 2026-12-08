@@ -259,6 +259,7 @@ writeFileSync(join(out,"sitemap.xml"),mapBefore.replace("</urlset>",
  const languageSource = readFileSync(join(root,"scripts/language-client.js"),"utf8");
  writeFileSync(join(out,"assets/language.js"),languageSource);
  writeFileSync(join(out,"assets/signup.js"),readFileSync(join(root,"scripts/signup-client.js"),"utf8"));
+ writeFileSync(join(out,"assets/verify.js"),readFileSync(join(root,"scripts/verify-client.js"),"utf8"));
  for (const file of ["index.html","menu.html","adresses.html","mentions-legales.html","404.html"]) {
    for (const lang of ["fr","en","es"]) {
      const relative = lang==="fr"?file:lang+"/"+file;
