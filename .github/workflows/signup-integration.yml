@@ -26,6 +26,8 @@ jobs:
       - run: |
           node --input-type=module <<'JS'
           import pg from 'pg';
+          import {randomBytes,createHash} from 'node:crypto';
+          import {resolvePrivacyRequest} from './scripts/privacy-resolution.mjs';
           import {privacyService} from './scripts/privacy-service.mjs';
           import {signupHttp} from './scripts/signup-http.mjs';
           import {createSiteServer} from './scripts/serve.mjs';
@@ -35,7 +37,7 @@ jobs:
           import {customerSessions} from './scripts/signup-session.mjs';
           const pool=new pg.Pool({connectionString:'postgres://postgres:isolated_test_only@127.0.0.1:5432/inntime_test'});
           try {
-            for(const file of ['signup-schema.sql','signup-session.sql','privacy-schema.sql']) await pool.query(readFileSync('scripts/'+file,'utf8'));
+            for(const file of ['signup-schema.sql','signup-session.sql','privacy-schema.sql','privacy-operator.sql']) await pool.query(readFileSync('scripts/'+file,'utf8'));
             let token;
             const signup=signupService(pool,async m=>{token=m.token;});
             const sessions=customerSessions(pool,'isolated-test-secret-not-for-production-123');
@@ -72,6 +74,23 @@ jobs:
             assert.equal(await sessions.identify(session),null);
             for(let i=0;i<5;i++) assert.equal(await sessions.allow('test'),true);
             assert.equal(await sessions.allow('test'),false);
+            const operatorToken=randomBytes(32).toString('base64url');
+            await pool.query("INSERT INTO inntime_privacy_operators(credential_hash) VALUES ($1)",[createHash('sha256').update(operatorToken).digest()]);
+            const {rows:requests}=await pool.query("SELECT id,kind FROM inntime_privacy_requests WHERE customer_id=$1",[id]);
+            const req=kind=>requests.find(r=>r.kind===kind).id;
+            const opts={operatorToken,identityVerified:true,decision:'complete'};
+            await assert.rejects(resolvePrivacyRequest(pool,{...opts,operatorToken:randomBytes(32).toString('base64url'),requestId:req('rectification'),locale:'fr'}),/authentication/);
+            await resolvePrivacyRequest(pool,{...opts,requestId:req('rectification'),locale:'fr'});
+            assert.equal((await privacy.export(id)).profile.locale,'fr');
+            await assert.rejects(resolvePrivacyRequest(pool,{...opts,requestId:req('rectification'),locale:'en'}),/pending/);
+            await assert.rejects(resolvePrivacyRequest(pool,{...opts,requestId:req('deletion')}),/retention/);
+            const newCookie=await sessions.issue(id);
+            await resolvePrivacyRequest(pool,{...opts,requestId:req('withdrawal')});
+            assert.equal(await sessions.identify(newCookie.split(';')[0].split('=')[1]),null);
+            await resolvePrivacyRequest(pool,{...opts,requestId:req('deletion'),retentionCleared:true});
+            assert.equal((await privacy.export(id)).profile,undefined);
+            assert.equal((await pool.query("SELECT count(*)::int AS n FROM inntime_privacy_decisions")).rows[0].n,3);
+            console.log('PASS operator authentication, rectification, replay rejection, retention guard, session revocation, deletion and independent audit');
             console.log('PASS real PostgreSQL registration, single-use verification, session, revoke, throttle; SMTP callback simulated');
           } finally {await pool.end();}
           JS
