@@ -39,6 +39,24 @@ for (const [lang, markup] of [["fr", builtMenu], ["en", enMenu]]) {
     if (!d || parse(d)!==expectedDelivery) bad(`${lang} delivery mismatch: ${i.name}`);
   }
 }
+// Verify each variant independently in both rendered languages.
+for (const [lang, markup] of [["fr", builtMenu], ["en", enMenu]]) {
+  const rows = [...markup.matchAll(/<article class="item"[^>]*>([\s\S]*?)<\/article>/g)];
+  let count = 0;
+  menu.categories.flatMap(c => c.items).forEach((i,k) => {
+    if (!i.formats) return;
+    const expected = [...i.formats.matchAll(/(\d+,\d{2})\s*\$\s*→\s*(\d+,\d{2})\s*\$/g)];
+    const actual = [...(rows[k]?.[1] || "").matchAll(/(\d+,\d{2})\s*\$\s*\/\s*(\d+,\d{2})\s*\$\s*\/\s*(\d+,\d{2})\s*\$/g)];
+    if (actual.length !== expected.length) bad(lang+" variant count: "+i.name);
+    expected.forEach((v,j) => {
+      count++;
+      const cents = x => Math.round(Number(x.replace(",", "."))*100);
+      const a=actual[j];
+      if (!a || cents(a[1])!==cents(v[1]) || cents(a[2])!==Math.round(cents(v[1])*115/100) || cents(a[3])!==Math.round(cents(v[1])*120/100) || a[3]!==v[2]) bad(lang+" variant mismatch: "+i.name+" #"+j);
+    });
+  });
+  if (count!==103) bad(lang+" expected 103 variants, got "+count);
+}
 const keys = [...builtMenu.matchAll(/<article class="item" data-item-key="([^"]+)"/g)].map((m) => m[1]);
 if (keys.length !== n || new Set(keys).size !== n) bad("menu favorite keys are missing or duplicated");
 for (const control of ['id="favorites-only"', 'id="favorites-count"', 'name="price-mode"', 'id="print-menu"', 'id="visible-count"']) {
