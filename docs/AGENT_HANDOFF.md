@@ -82,3 +82,6 @@ CI 48043342553 et 48043369175 SUCCESS; navigateur 48043342716 job 147398037028 S
 
 ## 2026-12-08 — service inscription et SMTP
 CI 48046855597 et 48046873979 SUCCESS (tests statiques, pas SQL). Drive relève précédente relue et confirmée. c17f229f ajoute service PostgreSQL paramétré, jeton aléatoire haché 30 min et consommation atomique; 3a676bae ajoute adaptateur Nodemailer SMTP TLS 465/587 sans fallback. Modules non raccordés, dépendances et tests intégration à ajouter. Restent limitation de débit, réponse uniforme, session sécurisée, endpoints, popup, rabais non confirmé, aide, Loi25, photos, LIVE. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
+
+## 2026-12-08 — dépendances et sessions
+CI 48050147085, 48050163063, 48050183754 SUCCESS. Drive relu. Branche distante taktak/pricing-language-20261207, pas main; PR vers main seulement après tests et autorisation. c98a81fb déclare pg/nodemailer; 101624e9 ajoute tables sessions/limitation; d0810e18 ajoute sessions hachées, cookie Secure HttpOnly SameSite et compteur atomique PostgreSQL. Lockfile, installation, endpoints, intégration réelle, popup et tests restent à faire; aucune certification SQL/SMTP. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
