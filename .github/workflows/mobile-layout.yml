@@ -40,10 +40,10 @@ jobs:
                     const h=document.querySelector('.customer-help button').getBoundingClientRect();
                     const visible=h.top<innerHeight&&h.bottom>0;
                     const overlap=visible&&[...document.querySelectorAll('main a,main button')].some(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<h.bottom&&r.bottom>h.top&&r.left<h.right&&r.right>h.left;});
-                    return {overlap,overflow:document.documentElement.scrollWidth>innerWidth};
+                    return {overlap,overflow:document.documentElement.scrollWidth>innerWidth,offenders:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(e=>e.tagName+'.'+String(e.className))};
                   },fraction);
                   assert.equal(result.overlap,false,lang+' '+width+' '+file+' '+fraction+' overlap');
-                  assert.equal(result.overflow,false,lang+' '+width+' '+file+' overflow');
+                  assert.equal(result.overflow,false,lang+' '+width+' '+file+' overflow '+JSON.stringify(result.offenders));
                 }
                 console.log('PASS layout '+lang+' '+width+' '+(file||'home'));
               }
