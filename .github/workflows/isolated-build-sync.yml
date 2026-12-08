@@ -1,5 +1,5 @@
 name: Isolated build synchronization
-# Rebuild confirmation readiness assets (2026-12-08).
+# Rebuild privacy interface assets (2026-12-08).
 on:
   push:
     branches: [taktak/pricing-language-20261207]
