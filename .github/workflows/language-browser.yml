@@ -1,0 +1,50 @@
+name: Language browser tests
+on:
+  push:
+    branches: [taktak/pricing-language-20261207]
+    paths: ['.github/workflows/language-browser.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory site > /tmp/inntime-http.log 2>&1 &
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser = await chromium.launch();
+          try {
+            for (const mobile of [false,true]) {
+              const context = await browser.newContext({locale:'es-ES',viewport:mobile?{width:390,height:844}:{width:1440,height:900},isMobile:mobile,hasTouch:mobile});
+              await context.route('**/*', route => new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+              const page = await context.newPage();
+              await page.goto('http://127.0.0.1:8765/');
+              await page.waitForURL('**/es/');
+              for (const lang of ['en','fr','es']) {
+                const select=page.locator('[data-language-select]');
+                await select.selectOption(lang);
+                await page.waitForURL(lang==='fr'?'http://127.0.0.1:8765/':'**/'+lang+'/');
+                assert.equal(await page.locator('html').getAttribute('lang'),lang+'-CA');
+                assert.equal(await page.locator('[data-language-select]').inputValue(),lang);
+                assert.equal(await page.evaluate(()=>localStorage.getItem('inntime.language')),lang);
+              }
+              await page.goto('http://127.0.0.1:8765/es/menu.html');
+              await page.locator('[data-language-select]').selectOption('en');
+              await page.waitForURL('**/en/menu.html');
+              assert.equal(await page.locator('article.item').count(),198);
+              await page.reload();
+              assert.equal(await page.locator('[data-language-select]').inputValue(),'en');
+              console.log('PASS '+(mobile?'mobile 390x844':'desktop 1440x900'));
+              await context.close();
+            }
+          } finally { await browser.close(); }
+          JS
