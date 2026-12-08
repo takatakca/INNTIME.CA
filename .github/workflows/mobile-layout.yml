@@ -2,7 +2,7 @@ name: Mobile layout
 on:
   push:
     branches: [taktak/pricing-language-20261207]
-    paths: ['.github/workflows/mobile-layout.yml']
+    paths: ['.github/workflows/mobile-layout.yml','scripts/build.mjs','scripts/help-client.js']
 permissions:
   contents: read
 jobs:
