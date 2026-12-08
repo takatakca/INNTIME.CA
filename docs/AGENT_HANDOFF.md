@@ -124,3 +124,6 @@ PR4 tête initiale 768ec674 confirmée; sync 48103980781 SUCCESS, 15/15 HTML pri
 
 ## 2026-12-08 — consentement reconstruit et tests
 48107237916 sync SUCCESS, 48107237705 CI avant sync failure. 15/15 HTML consent.js, 3/3 mentions Pierre Lévesque, asset identique source. SMTP 48101949384 toujours in_progress, logs 404 BlobNotFound au contrôle 16:46:49Z. 6f0187e8 workflow Chromium consentement FR/EN/ES refus/accord/persistance/retrait et absence requêtes externes; 373a0b5d limite SMTP 12 min et fermeture ressources, relance. Nouveaux runs non vérifiés; HTTP200, trois parcours, aide et traitement droits restent. Rabais non confirmé. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
+
+## 2026-12-08 — consentement PASS et diagnostic SMTP
+PR4 tête initiale 793bb949. 48110247422 job 147632985459 SUCCESS 15/15 consentement FR/EN/ES; CI 48110247267/48110270068 SUCCESS. SMTP 48110269756 CANCELLED après PASS SMTP TLS received fr et assertion hash PostgreSQL, aucun HTTP200. Ancien 48101949384 in_progress logs 404. ebfebe2b timeout confirmation 10s, log HTTP, catch avant cleanup borné 5s et exit explicite; nouveau run non vérifié. 15/15 pages privacy/consent et assets identiques sources relus. Aide, traitement droits, contact, LIVE restent. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
