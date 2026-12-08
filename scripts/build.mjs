@@ -3,6 +3,7 @@
 // Outputs: site/*.html, site/assets/*, sitemap.xml, robots.txt
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { spanishPages } from "./es-pages.mjs";
 import { englishPages } from "./en-pages.mjs";
 import { fileURLToPath } from "node:url";
 
@@ -241,7 +242,7 @@ writeFileSync(join(out, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${S.ur
 console.log(`built ${urls.length} pages, ${menu.categories.reduce((n, c) => n + c.items.length, 0)} menu items -> site/`);
 
 // English UI built from the SAME catalogue; no invented products or prices.
-const english = englishPages(S,menu);
+const english = {...englishPages(S,menu), ...spanishPages(S,menu)};
 for (const [relative,html] of Object.entries(english)) {
   const target = join(out,relative);
   mkdirSync(dirname(target),{recursive:true});
@@ -249,7 +250,7 @@ for (const [relative,html] of Object.entries(english)) {
 }
 const mapBefore = readFileSync(join(out,"sitemap.xml"),"utf8");
 const enUrls = Object.keys(english).filter(name => !name.endsWith("404.html"))
-  .map(name => S.url.replace(/\/$/,"") + "/" + (name === "en/index.html" ? "en/" : name));
+  .map(name => S.url.replace(/\/$/,"") + "/" + (name.endsWith("/index.html") ? name.replace("index.html","") : name));
 writeFileSync(join(out,"sitemap.xml"),mapBefore.replace("</urlset>",
   enUrls.map(url => "<url><loc>"+url+"</loc></url>").join("\n") + "\n</urlset>"));
 
@@ -258,12 +259,12 @@ writeFileSync(join(out,"sitemap.xml"),mapBefore.replace("</urlset>",
  const languageSource = readFileSync(join(root,"scripts/language-client.js"),"utf8");
  writeFileSync(join(out,"assets/language.js"),languageSource);
  for (const file of ["index.html","menu.html","adresses.html","mentions-legales.html","404.html"]) {
-   for (const lang of ["fr","en"]) {
-     const relative = lang==="fr"?file:"en/"+file;
+   for (const lang of ["fr","en","es"]) {
+     const relative = lang==="fr"?file:lang+"/"+file;
      const target=join(out,relative);
      const suffix=file==="index.html"?"":file;
-     const routes={fr:"/"+suffix,en:"/en/"+suffix};
-     const control='<label class="language-control"><span>FR / EN</span> <select data-language-select data-routes="'+esc(JSON.stringify(routes))+'" aria-label="'+(lang==="fr"?"Langue":"Language")+'"><option value="fr"'+(lang==="fr"?" selected":"")+'>Français</option><option value="en"'+(lang==="en"?" selected":"")+'>English</option></select></label>';
+     const routes={fr:"/"+suffix,en:"/en/"+suffix,es:"/es/"+suffix};
+     const control='<label class="language-control"><span>FR / EN / ES</span> <select data-language-select data-routes="'+esc(JSON.stringify(routes))+'" aria-label="'+(lang==="fr"?"Langue":lang==="es"?"Idioma":"Language")+'"><option value="fr"'+(lang==="fr"?" selected":"")+'>Français</option><option value="en"'+(lang==="en"?" selected":"")+'>English</option><option value="es"'+(lang==="es"?" selected":"")+'>Español</option></select></label>';
      const html=readFileSync(target,"utf8").replace("</header>",control+"</header>").replace("</body>",'<script src="/assets/language.js" defer></script></body>');
      writeFileSync(target,html);
    }
