@@ -3,8 +3,8 @@ export function signupHttp({signup,sessions,origin}) {
   return async function handle(req,res) {
     const path=new URL(req.url,expectedOrigin).pathname;
     if(path==="/verify" && req.method==="GET"){
-      res.writeHead(200,{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"});
-      res.end('<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Confirmation</title><main><h1>Confirmation / Confirmación</h1><button id="confirm">Confirmer / Confirm / Confirmar</button><p id="result" role="status"></p></main><script src="/assets/verify.js" defer></script></html>');
+      res.writeHead(200,{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Referrer-Policy":"strict-origin","Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"});
+      res.end('<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Confirmation</title><main><h1>Confirmation / Confirmación</h1><button id="confirm" disabled>Confirmer / Confirm / Confirmar</button><p id="result" role="status"></p></main><script src="/assets/verify.js" defer></script></html>');
       return true;
     }
     if (!["/api/signup","/api/verify","/api/session","/api/logout"].includes(path)) return false;
