@@ -2,6 +2,11 @@ export function signupHttp({signup,sessions,origin}) {
   const expectedOrigin=new URL(origin).origin;
   return async function handle(req,res) {
     const path=new URL(req.url,expectedOrigin).pathname;
+    if(path==="/verify" && req.method==="GET"){
+      res.writeHead(200,{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"});
+      res.end('<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Confirmation</title><main><h1>Confirmation / Confirmación</h1><button id="confirm">Confirmer / Confirm / Confirmar</button><p id="result" role="status"></p></main><script src="/assets/verify.js" defer></script></html>');
+      return true;
+    }
     if (!["/api/signup","/api/verify","/api/session","/api/logout"].includes(path)) return false;
     const send=(status,data,headers={})=>{res.writeHead(status,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...headers});res.end(JSON.stringify(data));return true;};
     const token=(req.headers.cookie||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("__Host-inntime_session="))?.split("=")[1];
