@@ -1,0 +1,53 @@
+name: Signup integration
+on:
+  push:
+    branches: [taktak/pricing-language-20261207]
+    paths: ['.github/workflows/signup-integration.yml','scripts/signup-*.mjs','scripts/signup-*.sql']
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: isolated_test_only
+          POSTGRES_DB: inntime_test
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=high
+      - run: |
+          node --input-type=module <<'JS'
+          import pg from 'pg';
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          import {signupService} from './scripts/signup-service.mjs';
+          import {customerSessions} from './scripts/signup-session.mjs';
+          const pool=new pg.Pool({connectionString:'postgres://postgres:isolated_test_only@127.0.0.1:5432/inntime_test'});
+          try {
+            for(const file of ['signup-schema.sql','signup-session.sql']) await pool.query(readFileSync('scripts/'+file,'utf8'));
+            let token;
+            const signup=signupService(pool,async m=>{token=m.token;});
+            const sessions=customerSessions(pool,'isolated-test-secret-not-for-production-123');
+            await signup.register('test@example.invalid','es');
+            assert.ok(token);
+            const id=await signup.verify(token);
+            assert.ok(id);
+            assert.equal(await signup.verify(token),null);
+            const cookie=await sessions.issue(id);
+            const session=cookie.split(';')[0].split('=')[1];
+            assert.equal((await sessions.identify(session)).id,id);
+            await sessions.revoke(session);
+            assert.equal(await sessions.identify(session),null);
+            for(let i=0;i<5;i++) assert.equal(await sessions.allow('test'),true);
+            assert.equal(await sessions.allow('test'),false);
+            console.log('PASS real PostgreSQL registration, single-use verification, session, revoke, throttle; SMTP callback simulated');
+          } finally {await pool.end();}
+          JS
