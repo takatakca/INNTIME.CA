@@ -112,3 +112,6 @@ PR4 tête bba338ff confirmée, aucun run push retrouvé pour cette tête. 480885
 
 ## 2026-12-08 — droits confidentialité
 PR4 tête initiale 14a0858b confirmée. f8d6eeea CI 48092508482 failure; SMTP/browser 48092508395 job 147569656307 en cours, logs 404 BlobNotFound. a97596df table demandes Loi25, d642b0d7 service export/demandes, f0ce2da1 endpoints authentifiés, 5bac0815 raccord serveur. Migration et tests non exécutés, demandes seulement enregistrées (pas résolution automatique), interface et politique FR/EN, retrait réel, traitement et contact professionnel restent. Rabais non confirmé. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
+
+## 2026-12-08 — SMTP FR reçu et tests confidentialité
+PR4 tête initiale 57b8c61f. 48092508395 job 147569656307 FAILURE après log explicite PASS SMTP TLS received fr, verification HTTP 400. f66e0de4 décode quoted-printable et vérifie hash PostgreSQL du jeton avant POST, diagnostic sans jeton; cause MIME hypothèse à confirmer. dd2d2279 ajoute migration privacy et tests HTTP export/demandes quatre types, 401/403, PostgreSQL isolé. Nouveaux runs non vérifiés, aide mobile non atteinte, droits traitement et politique restent. Rabais non confirmé. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
