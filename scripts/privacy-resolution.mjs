@@ -1,10 +1,13 @@
+import {createHash} from 'node:crypto';
 // Offline operator service only; never expose through public HTTP routes.
 // Caller must authenticate operator and verify identity, legal retention and decision.
-export async function resolvePrivacyRequest(pool,{requestId,decision,operator,locale,retentionCleared=false,identityVerified=false}){
- if(!identityVerified||typeof operator!=="string"||!operator.trim()||!["complete","reject"].includes(decision))throw Error("verified operator decision required");
+export async function resolvePrivacyRequest(pool,{requestId,decision,operatorToken,locale,retentionCleared=false,identityVerified=false}){
+ if(!identityVerified||typeof operatorToken!=="string"||!/^[A-Za-z0-9_-]{43}$/.test(operatorToken)||!["complete","reject"].includes(decision))throw Error("verified operator decision required");
  const client=await pool.connect();
  try{
   await client.query("BEGIN");
+  const {rows:[operator]}=await client.query("SELECT id FROM inntime_privacy_operators WHERE credential_hash=$1 AND active=true FOR SHARE",[createHash("sha256").update(operatorToken).digest()]);
+  if(!operator)throw Error("operator authentication failed");
   const {rows:[request]}=await client.query("SELECT id,customer_id,kind,resolved_at FROM inntime_privacy_requests WHERE id=$1 FOR UPDATE",[requestId]);
   if(!request||request.resolved_at)throw Error("pending request required");
   if(decision==="complete"){
@@ -20,6 +23,7 @@ export async function resolvePrivacyRequest(pool,{requestId,decision,operator,lo
    }
   }
   if(request.kind!=="deletion"||decision!=="complete")await client.query("UPDATE inntime_privacy_requests SET resolved_at=now() WHERE id=$1",[requestId]);
+  await client.query("INSERT INTO inntime_privacy_decisions(request_id,operator_id,kind,decision) VALUES ($1,$2,$3,$4)",[request.id,operator.id,request.kind,decision]);
   await client.query("COMMIT");
   return {kind:request.kind,decision};
  }catch(e){await client.query("ROLLBACK");throw e;}finally{client.release();}
