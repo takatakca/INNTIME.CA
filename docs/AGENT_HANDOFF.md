@@ -142,3 +142,6 @@ CI ac0002fc 48125868187 SUCCESS, b8699bc2 48118575533/48118575666 SUCCESS reconf
 
 ## 2026-12-08 — mobile 320 overflow
 PR4 tête initiale 52ffef91, aucun run push. CI 48127799816/48127809816/48127848106/48127861523 FAILURE, sync 48127848052 SUCCESS. Mobile 48127809229 job 147695501004 FAILURE fr 320 home overflow true après assertion overlap franchie. 9974669d grilles et contrôles étroits, ba12c56b diagnostic éléments débordants, sync relancé. Tests nouveaux non vérifiés. Photos Canva non inspectées, résolution Loi25 non testée, exceptions réservées, preuves LIVE restent. Aucun déploiement, fusion, DNS, modification boutique ou courriel TERMINÉ.
+
+## 2026-12-08 — mobile 108/108 PASS et audit Canva
+PR4 tête initiale 90fd43fd sans run push. Mobile 48131267136 et 48131275214 SUCCESS, 36 lignes PASS chacun, 108 configurations; CI 48131267134/48131275370/48131297575 FAILURE avant sync, dernier job 147707863032 diff site seul; sync 48131297581 SUCCESS. Canva deux sources lues textuellement: bacon 18 et Red Velvet, chiffres tarifaires et disclaimer GT2024, adresse Léger; non admissibles comme photos sans prix. Pixels non inspectés. Audit documenté. Résolution Loi25 authentification/audit/email/tests restent, aucune modification production ni courriel TERMINÉ.
