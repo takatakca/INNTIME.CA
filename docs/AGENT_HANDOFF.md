@@ -139,3 +139,6 @@ PR4 tête initiale 5dc3b1cf draft non fusionnée. b8699bc2 CI 48118575533 SUCCES
 
 ## 2026-12-08 — contrôle mobile étendu
 CI ac0002fc 48125868187 SUCCESS, b8699bc2 48118575533/48118575666 SUCCESS reconfirmés. 6ff557ed mobile 48125835995 job 147688444399 FAILURE fr 320 home scroll0 overlap true. 1f2d67e9 remplace sticky par flux normal aligné droite (aide non persistante), 466226aa relance tests sur build/help. Canva DAGS5jMYusE et DAGT3QM8EBE accessibles, une page 940x788 chacun; visuels non inspectés, aucun prix/photo certifié. CI 64d665e7 48125773017 et intégration 48125773069 SUCCESS mais résolution non testée spécifiquement. Six exceptions inchangées. Production non touchée, preuves restent. Aucun courriel TERMINÉ.
+
+## 2026-12-08 — mobile 320 overflow
+PR4 tête initiale 52ffef91, aucun run push. CI 48127799816/48127809816/48127848106/48127861523 FAILURE, sync 48127848052 SUCCESS. Mobile 48127809229 job 147695501004 FAILURE fr 320 home overflow true après assertion overlap franchie. 9974669d grilles et contrôles étroits, ba12c56b diagnostic éléments débordants, sync relancé. Tests nouveaux non vérifiés. Photos Canva non inspectées, résolution Loi25 non testée, exceptions réservées, preuves LIVE restent. Aucun déploiement, fusion, DNS, modification boutique ou courriel TERMINÉ.
