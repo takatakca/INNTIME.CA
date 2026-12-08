@@ -22,9 +22,16 @@ if ((enMenu.match(/<article class="item" data-item-key=/g) ?? []).length !== n) 
 if (!enMenu.includes('lang="en-CA"')) bad("English menu lang missing");
 const enMap = readFileSync(join(root,"site/sitemap.xml"),"utf8");
 if (!enMap.includes("/en/menu.html") || !enMap.includes("/en/")) bad("English sitemap incomplete");
+const esMenu = readFileSync(join(root,"site/es/menu.html"),"utf8");
+if (!esMenu.includes('lang="es-CA"')) bad("Spanish menu lang missing");
+if ((esMenu.match(/<article class="item" data-item-key=/g) ?? []).length !== n) bad("Spanish menu item count mismatch");
+for (const lang of ["fr","en","es"]) for (const file of ["index.html","menu.html","adresses.html","mentions-legales.html","404.html"]) {
+  const html=readFileSync(join(root,"site",lang==="fr"?"":lang,file),"utf8");
+  for (const token of ["data-language-select",'value="fr"','value="en"','value="es"',"/assets/language.js"]) if (!html.includes(token)) bad(lang+"/"+file+" missing "+token);
+}
 const builtMenu = readFileSync(join(root, "site/menu.html"), "utf8");
 // Verify rendered prices for every product in both languages, independently of generator.
-for (const [lang, markup] of [["fr", builtMenu], ["en", enMenu]]) {
+for (const [lang, markup] of [["fr", builtMenu], ["en", enMenu], ["es", esMenu]]) {
   const rows = [...markup.matchAll(/<article class="item"[^>]*>([\s\S]*?)<\/article>/g)];
   const items = menu.categories.flatMap(c => c.items.map(i => ({...i, category:c.name})));
   const cents = v => Math.round(v * 100);
@@ -40,7 +47,7 @@ for (const [lang, markup] of [["fr", builtMenu], ["en", enMenu]]) {
   }
 }
 // Verify each variant independently in both rendered languages.
-for (const [lang, markup] of [["fr", builtMenu], ["en", enMenu]]) {
+for (const [lang, markup] of [["fr", builtMenu], ["en", enMenu], ["es", esMenu]]) {
   const rows = [...markup.matchAll(/<article class="item"[^>]*>([\s\S]*?)<\/article>/g)];
   let count = 0;
   menu.categories.flatMap(c => c.items).forEach((i,k) => {
