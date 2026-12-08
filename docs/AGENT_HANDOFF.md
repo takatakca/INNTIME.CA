@@ -127,3 +127,6 @@ PR4 tête initiale 768ec674 confirmée; sync 48103980781 SUCCESS, 15/15 HTML pri
 
 ## 2026-12-08 — consentement PASS et diagnostic SMTP
 PR4 tête initiale 793bb949. 48110247422 job 147632985459 SUCCESS 15/15 consentement FR/EN/ES; CI 48110247267/48110270068 SUCCESS. SMTP 48110269756 CANCELLED après PASS SMTP TLS received fr et assertion hash PostgreSQL, aucun HTTP200. Ancien 48101949384 in_progress logs 404. ebfebe2b timeout confirmation 10s, log HTTP, catch avant cleanup borné 5s et exit explicite; nouveau run non vérifié. 15/15 pages privacy/consent et assets identiques sources relus. Aide, traitement droits, contact, LIVE restent. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
+
+## 2026-12-08 — confirmation HTTP200 FR
+CI ebfebe2b 48115993339 SUCCESS; SMTP 48115993352 job 147653419000 CANCELLED après PASS SMTP TLS received fr 17:18:40.0239363Z et Confirmation HTTP 200 fr 17:18:40.1557951Z. Aucun PASS parcours complet. b8699bc2 retire lecture eager verified.json dans message assertion, borne navigation/actions et journalise UI/session/pop-up; cause du blocage après HTTP200 hypothèse, nouveau run non vérifié. EN/ES, aide mobile, traitement droits, contact et LIVE restent. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
