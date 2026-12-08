@@ -145,3 +145,6 @@ PR4 tête initiale 52ffef91, aucun run push. CI 48127799816/48127809816/48127848
 
 ## 2026-12-08 — mobile 108/108 PASS et audit Canva
 PR4 tête initiale 90fd43fd sans run push. Mobile 48131267136 et 48131275214 SUCCESS, 36 lignes PASS chacun, 108 configurations; CI 48131267134/48131275370/48131297575 FAILURE avant sync, dernier job 147707863032 diff site seul; sync 48131297581 SUCCESS. Canva deux sources lues textuellement: bacon 18 et Red Velvet, chiffres tarifaires et disclaimer GT2024, adresse Léger; non admissibles comme photos sans prix. Pixels non inspectés. Audit documenté. Résolution Loi25 authentification/audit/email/tests restent, aucune modification production ni courriel TERMINÉ.
+
+## 2026-12-08 — opérateur Loi25
+PR4 tête initiale 1e6c1f8f CI 48134967895 SUCCESS; 90fd43fd aucun run push. cf8eec1d tables opérateurs et décisions indépendantes; 5f81ade6 authentification jeton aléatoire 32 octets hash SHA256 et audit transactionnel; 8338f8eb tests PostgreSQL authentification invalide, langue, replay, rétention, révocation, suppression et audit. Nouveaux tests non vérifiés. Rectification email sécurisée, preuve identité/rétention réelle, provisionnement opérateur, accès/rejet et politique conservation restent. Aucun déploiement, fusion, DNS, modification boutique ou courriel TERMINÉ.
