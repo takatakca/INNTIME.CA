@@ -1,13 +1,13 @@
-export function signupHttp({signup,sessions,origin,privacy}) {
+export function signupHttp({signup,sessions,origin,privacy,emailCorrection}) {
   const expectedOrigin=new URL(origin).origin;
   return async function handle(req,res) {
     const path=new URL(req.url,expectedOrigin).pathname;
-    if(path==="/verify" && req.method==="GET"){
+    if((path==="/verify"||path==="/verify-email") && req.method==="GET"){
       res.writeHead(200,{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Referrer-Policy":"strict-origin","Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"});
       res.end('<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Confirmation</title><main><h1>Confirmation / Confirmación</h1><button id="confirm" disabled>Confirmer / Confirm / Confirmar</button><p id="result" role="status"></p></main><script src="/assets/verify.js" defer></script></html>');
       return true;
     }
-    if (!["/api/signup","/api/verify","/api/session","/api/logout","/api/privacy/export","/api/privacy/request"].includes(path)) return false;
+    if (!["/api/signup","/api/verify","/api/session","/api/logout","/api/privacy/export","/api/privacy/request","/api/privacy/email/start","/api/privacy/email/confirm"].includes(path)) return false;
     const send=(status,data,headers={})=>{res.writeHead(status,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...headers});res.end(JSON.stringify(data));return true;};
     const token=(req.headers.cookie||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("__Host-inntime_session="))?.split("=")[1];
     try {
@@ -36,6 +36,20 @@ export function signupHttp({signup,sessions,origin,privacy}) {
         const id=await signup.verify(body.token);
         if(!id)return send(400,{error:"invalid or expired token"});
         return send(200,{registered:true},{"Set-Cookie":await sessions.issue(id)});
+      }
+      if(path==="/api/privacy/email/start"){
+        const customer=await sessions.identify(token);
+        if(!customer)return send(401,{error:"authentication required"});
+        if(!emailCorrection)return send(503,{error:"service unavailable"});
+        if(typeof body.requestId!=="string"||typeof body.email!=="string")return send(400,{error:"invalid input"});
+        if(!await sessions.allow("correction:"+customer.id,3))return send(429,{error:"rate limit"});
+        await emailCorrection.start(customer.id,body.requestId,body.email);
+        return send(202,{accepted:true});
+      }
+      if(path==="/api/privacy/email/confirm"){
+        if(!emailCorrection)return send(503,{error:"service unavailable"});
+        if(!await emailCorrection.confirm(body.token))return send(400,{error:"invalid or expired token"});
+        return send(200,{confirmed:true});
       }
       if(path==="/api/privacy/request"){
         const customer=await sessions.identify(token);
