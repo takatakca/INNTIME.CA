@@ -91,3 +91,6 @@ Branches distantes main, claude/build-inntime-site, taktak/pricing-language-2026
 
 ## 2026-12-08 — lockfile et HTTP
 PR4 ouverte draft, tête initiale fa030c4c. CI 48057400407 success; lockfile 48057400381 job 147446358350 génération/npm ci/npm test success, push rejeté fetch first, lockfile distant 404. Audit signale 1 high. c785d464 ajoute fetch/rebase sans force et audit JSON; 60a7449d ajoute handlers HTTP signup/verify/session/logout, contrôle origin, taille, limites IP/email, cookies. Non raccordé au serveur, tests non exécutés. Restent audit/correction, lockfile distant, page confirmation POST, popup, intégration réelle et autres exigences. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
+
+## 2026-12-08 — lockfile publié, sécurité et serveur
+48062365268 et 48062365241 SUCCESS, rebase et push 6af798b sans force, package-lock distant lu (nodemailer 7.0.13). Audit high GHSA-p6gq-j5cr-w38f, fix npm 10.6.4. 268320e6 épingle 10.6.4, a41edea4 relance lockfile avec audit high bloquant. 7a358c6a ajoute injection API serveur, a21f655a raccorde pg TLS, SMTP et sessions via serveur dédié. Nouvelle CI/lockfile/audit non vérifiés, serveur non exécuté; restent page confirmation, popup, tests intégration SQL/SMTP et autres exigences. Aucun déploiement, fusion, DNS, modification boutique, relance Matt ou courriel TERMINÉ.
