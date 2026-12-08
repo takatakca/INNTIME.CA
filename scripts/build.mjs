@@ -265,7 +265,7 @@ writeFileSync(join(out,"sitemap.xml"),mapBefore.replace("</urlset>",
  writeFileSync(join(out,"assets/privacy.js"),readFileSync(join(root,"scripts/privacy-client.js"),"utf8"));
  writeFileSync(join(out,"assets/consent.js"),readFileSync(join(root,"scripts/consent-client.js"),"utf8"));
  const cssPath=join(out,"assets/style.css");
- writeFileSync(cssPath,readFileSync(cssPath,"utf8")+"\n.customer-help{position:sticky;bottom:0;z-index:5;display:flex;flex-direction:column;align-items:flex-end;padding:8px 12px;background:var(--bg,#fff);max-width:100%;box-sizing:border-box}.customer-help button{min-height:44px;padding:8px 16px;border-radius:24px}.customer-help div{padding:8px;max-width:100%}.customer-help div[hidden]{display:none}\n");
+ writeFileSync(cssPath,readFileSync(cssPath,"utf8")+"\n.customer-help{position:relative;display:flex;flex-direction:column;align-items:flex-end;padding:8px 12px;background:var(--bg,#fff);max-width:100%;box-sizing:border-box}.customer-help button{min-height:44px;padding:8px 16px;border-radius:24px}.customer-help div{padding:8px;max-width:100%}.customer-help div[hidden]{display:none}\n");
  for (const file of ["index.html","menu.html","adresses.html","mentions-legales.html","404.html"]) {
    for (const lang of ["fr","en","es"]) {
      const relative = lang==="fr"?file:lang+"/"+file;
