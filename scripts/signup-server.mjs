@@ -1,4 +1,5 @@
 import pg from "pg";
+import {privacyService} from "./privacy-service.mjs";
 import nodemailer from "nodemailer";
 import {createSiteServer} from "./serve.mjs";
 import {signupService} from "./signup-service.mjs";
@@ -9,5 +10,5 @@ const e=process.env;
 if(!e.DATABASE_URL || !e.PUBLIC_ORIGIN) throw new Error("database and origin required");
 const pool=new pg.Pool({connectionString:e.DATABASE_URL,ssl:{rejectUnauthorized:true}});
 const send=smtpVerification(nodemailer,{host:e.SMTP_HOST,port:e.SMTP_PORT,user:e.SMTP_USER,password:e.SMTP_PASSWORD,from:e.SMTP_FROM,origin:e.PUBLIC_ORIGIN});
-const api=signupHttp({signup:signupService(pool,send),sessions:customerSessions(pool,e.RATE_SECRET),origin:e.PUBLIC_ORIGIN});
+const api=signupHttp({signup:signupService(pool,send),sessions:customerSessions(pool,e.RATE_SECRET),origin:e.PUBLIC_ORIGIN,privacy:privacyService(pool)});
 createSiteServer({api}).listen(Number(e.PORT||8080),"127.0.0.1");
