@@ -1,6 +1,6 @@
 import {randomBytes,createHash} from "node:crypto";
 const hash=t=>createHash("sha256").update(t).digest();
-// Pass the customer locale to both mailbox challenges; SMTP selects the matching language.
+// Pass the customer locale to both mailbox challenges; SMTP selects the matching language. The database integration test covers both old and new mailboxes.
 export function emailCorrection(pool,sendChallenge){
  return {
   async start(customerId,requestId,newEmail){
