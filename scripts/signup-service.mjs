@@ -23,6 +23,22 @@ export function signupService(pool, sendVerification) {
       if (pending) await sendVerification({email,locale,token});
       return {accepted:true};
     },
+    async requestLogin(email,locale) {
+      email=String(email||"").trim().toLowerCase();
+      if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!["fr","en","es"].includes(locale))throw new Error("invalid input");
+      const {rows:[customer]}=await pool.query("SELECT id,verified_at FROM inntime_customers WHERE email=$1",[email]);
+      if(!customer?.verified_at)return {accepted:true};
+      const token=randomBytes(32).toString("base64url");
+      await pool.query("DELETE FROM inntime_signup_tokens WHERE customer_id=$1 AND consumed_at IS NULL",[customer.id]);
+      await pool.query("INSERT INTO inntime_signup_tokens(token_hash,customer_id,expires_at) VALUES ($1,$2,now()+interval '30 minutes')",[hash(token),customer.id]);
+      await sendVerification({email,locale,token,login:true});
+      return {accepted:true};
+    },
+    async verifyLogin(token) {
+      if(typeof token!=="string"||!/^[A-Za-z0-9_-]{43}$/.test(token))return null;
+      const result=await pool.query("WITH used AS (UPDATE inntime_signup_tokens SET consumed_at=now() WHERE token_hash=$1 AND consumed_at IS NULL AND expires_at>now() RETURNING customer_id) SELECT c.id FROM inntime_customers c JOIN used u ON u.customer_id=c.id WHERE c.verified_at IS NOT NULL",[hash(token)]);
+      return result.rows[0]?.id??null;
+    },
     async verify(token) {
       if (typeof token !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
       const result = await pool.query("WITH used AS (UPDATE inntime_signup_tokens SET consumed_at=now() WHERE token_hash=$1 AND consumed_at IS NULL AND expires_at>now() RETURNING customer_id) UPDATE inntime_customers SET verified_at=COALESCE(verified_at,now()) FROM used WHERE id=used.customer_id RETURNING id",[hash(token)]);
