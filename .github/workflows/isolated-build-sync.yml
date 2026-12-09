@@ -38,3 +38,5 @@ jobs:
 # Synchronize email confirmation client.
 
 # Rebuild passwordless reconnect UI asset.
+
+# Rebuild generated privacy and login verification assets after December 9 source updates.
