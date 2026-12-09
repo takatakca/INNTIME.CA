@@ -209,3 +209,20 @@ Matt doit fournir/valider par écrit : (1) attribution de `inntime.ca` à Pizza 
 
 ## 2026-12-09 — expiration/reissue et reconnexion
 Tête précédente e19267b7 CI 48323074155/48323074145 SUCCESS. 7b9d7dc6 CI 48366589401/48366589436 SUCCESS; job 148527088310 PASS expired challenge rejected, reissue creates fresh tokens, old session revoked. 48252280763 SMTP/HTTPS correction double-mailbox UI fr/en/es PASS. Ajout passwordless login service bf055e7f, SMTP 91e479c5/2ec27816, endpoints c3542f64/45c80f55, client 6c70250a/3f741b8f; tests service reconnect et single-use token dans intégration, pas encore certifiés par run actuel. 4feb/3f741 CI failure uniquement git diff site mismatch, build pass; 9f3c833e sync déclenché. Récupération ancienne boîte : procédure humaine deux opérateurs décrite dans OLD_MAILBOX_RECOVERY.md, non automatisée ni certifiée. Photos Canva deux designs ont texte prix, 0/2 admissibles. Six exceptions commerciales sans modification; conflit domaine/hébergement bloque LIVE. Aucun déploiement, fusion, DNS, boutique, paiement ou courriel TERMINÉ.
+
+
+## 2026-12-09 — reprise 12:54 HNE, expiration/retry/reconnexion certifiés en environnement isolé
+
+Point documentaire 28ee57ae : CI push 48322277111 SUCCESS. PR #4 a progressé depuis; HEAD observé 3f741b8f0bfb6319871c5c62de61b5f3e187af31, OPEN/DRAFT. Workflow Signup integration 48367143716 SUCCESS (job 148529070565). Logs vérifiés : PostgreSQL 16 réel isolé, npm audit high PASS; jetons email expirés rejetés, réémission produit de nouveaux jetons, anciens jetons rejetés, confirmations anciennes/nouvelles uniques, résolution impossible avant double confirmation, garde de rétention, rectification, révocation de session existante et reconnexion passwordless avec nouveau lien à usage unique PASS. Le transport SMTP de ce test est un callback simulé; SMTP/DB de production non certifiés.
+
+Le workflow build-check 48367143652 est FAILURE : npm test et smoke 16 contrôles locaux PASS, mais git diff --exit-code -- site échoue car site/assets/privacy.js et site/assets/verify.js diffèrent des sources/scripts de génération. Ne pas déclarer CI globale verte; synchroniser les assets générés puis relancer les contrôles.
+
+Récupération de compte si ancienne boîte inaccessible : aucun contournement de la double confirmation n'est autorisé. Un parcours de récupération exige vérification d'identité par opérateur, décision auditée et contrôles de rétention; aucun flux de récupération alternatif LIVE n'est certifié. Ne pas changer l'adresse sans preuve indépendante.
+
+Photos Canva existantes DAGS5jMYusE (bacon) et DAGT3QM8EBE (Red Velvet) : pages 940x788 inspectées via thumbnails; toujours non certifiées comme photos produit sans prix/mentions, aucun export ni publication. Deux photos approuvées sans prix : 0/2.
+
+Production : domaine inntime.ca reste servi par boutique WooCommerce de gâteaux et conflit cake-concierge non résolu. Aucun accès Coolify/Contabo, sauvegarde/restore/rollback ni autorisation de bascule. Aucune fusion, DNS, déploiement, paiement ou communication externe. PR4 reste DRAFT.
+
+Concurrent Pizza Pizza : locator public par succursale, commande répétée via profil mémorisé, Club 11-11 et suivi du temps garanti identifiés; aucune API/donnée autorisée Inntime pour les implémenter sans source. Référence publique : https://www.pizzapizza.ca/for-you/club-eleven-eleven-learn-more/ et application officielle Play Store. Pour Inntime, disponibilité par succursale, répétition, fidélité et suivi restent non implémentés.
+
+Drive et GitHub mis à jour dans cette reprise; état global NON FINALISÉ.
