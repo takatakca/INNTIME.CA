@@ -28,7 +28,19 @@ jobs:
       - run: npm test
       - run: sudo sysctl -w net.ipv4.ip_unprivileged_port_start=0
       - run: |
-          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost -addext subjectAltName=DNS:localhost -keyout /tmp/test-key.pem -out /tmp/test-cert.pem
+          cat >/tmp/localhost.cnf <<'EOF'
+          [req]
+          distinguished_name=dn
+          x509_extensions=v3_req
+          prompt=no
+          [dn]
+          CN=localhost
+          [v3_req]
+          subjectAltName=@alt_names
+          [alt_names]
+          DNS.1=localhost
+          EOF
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -config /tmp/localhost.cnf -keyout /tmp/test-key.pem -out /tmp/test-cert.pem
           NODE_EXTRA_CA_CERTS=/tmp/test-cert.pem node --input-type=module <<'JS'
           import pg from 'pg';
           import {createServer as createHttpsServer} from 'node:https';
