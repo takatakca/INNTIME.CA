@@ -114,6 +114,17 @@ jobs:
             assert.equal((await privacy.export(id)).profile.email,'new@example.invalid');
             assert.equal(await sessions.identify(preCorrectionSession.split(';')[0].split('=')[1]),null);
             console.log('PASS expired challenge rejected, reissue creates fresh tokens, post-correction old session revoked');
+            const reconnectMessages=[];
+            const reconnect=signupService(pool,async m=>reconnectMessages.push(m));
+            await reconnect.requestLogin('new@example.invalid','fr');
+            assert.equal(reconnectMessages.length,1);
+            assert.equal(reconnectMessages[0].login,true);
+            const reconnectId=await reconnect.verifyLogin(reconnectMessages[0].token);
+            assert.equal(reconnectId,id);
+            assert.equal(await reconnect.verifyLogin(reconnectMessages[0].token),null);
+            const reconnectCookie=await sessions.issue(reconnectId);
+            assert.equal((await sessions.identify(reconnectCookie.split(';')[0].split('=')[1])).id,id);
+            console.log('PASS passwordless reconnect after email correction and single-use login token');
             await assert.rejects(resolvePrivacyRequest(pool,change),/pending/);
             console.log('PASS dual mailbox email correction, token replay rejection, retention guard and single resolution; SMTP callback simulated');
             await resolvePrivacyRequest(pool,{...opts,requestId:req('deletion'),retentionCleared:true});
