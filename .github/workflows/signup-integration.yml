@@ -93,6 +93,8 @@ jobs:
             const email=emailCorrection(pool,async m=>challenges.push(m));
             await email.start(id,correction.id,'new@example.invalid');
             assert.equal(challenges.length,2);
+            assert.deepEqual(challenges.map(m=>m.side),['old','new']);
+            assert.deepEqual(challenges.map(m=>m.locale),['es','es']);
             const change={...opts,requestId:correction.id,correctEmail:true,retentionCleared:true};
             await assert.rejects(resolvePrivacyRequest(pool,change),/dual mailbox/);
             assert.equal(await email.confirm(challenges[0].token),true);
