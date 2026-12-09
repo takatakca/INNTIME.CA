@@ -42,16 +42,19 @@ jobs:
           import {smtpVerification} from './scripts/signup-smtp.mjs';
           import {customerSessions} from './scripts/signup-session.mjs';
           import {signupHttp} from './scripts/signup-http.mjs';
+          import {emailCorrection} from './scripts/privacy-email.mjs';
+          import {privacyService} from './scripts/privacy-service.mjs';
           const pool=new pg.Pool({connectionString:'postgres://postgres:isolated_test_only@127.0.0.1:5432/inntime_test'});
           const messages=[];
           const smtp=new SMTPServer({secure:false,key:readFileSync('/tmp/test-key.pem'),cert:readFileSync('/tmp/test-cert.pem'),onAuth(auth,session,cb){if(!session.secure||auth.username!=='test'||auth.password!=='isolated')return cb(Error('auth'));cb(null,{user:'test'});},onData(stream,session,cb){let data='';stream.on('data',c=>data+=c);stream.on('end',()=>{messages.push(data);cb();});}});
           await new Promise(r=>smtp.listen(587,'127.0.0.1',r));
           let server,browser;
           try{
-            for(const f of ['signup-schema.sql','signup-session.sql'])await pool.query(readFileSync('scripts/'+f,'utf8'));
+            for(const f of ['signup-schema.sql','signup-session.sql','privacy-schema.sql','privacy-email.sql'])await pool.query(readFileSync('scripts/'+f,'utf8'));
             const origin='https://localhost:8765';
             const send=smtpVerification(nodemailer,{host:'localhost',port:587,user:'test',password:'isolated',from:'test@example.invalid',origin});
-            const api=signupHttp({signup:signupService(pool,send),sessions:customerSessions(pool,'isolated-test-secret-not-for-production-123'),origin});
+            const sessions=customerSessions(pool,'isolated-test-secret-not-for-production-123');
+            const api=signupHttp({signup:signupService(pool,send),sessions,privacy:privacyService(pool),emailCorrection:emailCorrection(pool,send),origin});
             const http=createSiteServer({api});
             server=createHttpsServer({key:readFileSync('/tmp/test-key.pem'),cert:readFileSync('/tmp/test-cert.pem')},http.listeners('request')[0]);await new Promise(r=>server.listen(8765,'127.0.0.1',r));
             browser=await chromium.launch();
@@ -83,6 +86,27 @@ jobs:
               assert.equal(await page.evaluate(async()=> (await (await fetch('/api/session')).json()).registered),true);
               await page.waitForFunction(()=>!document.querySelector('dialog[open]'));
               console.log('PASS authenticated session and popup suppression '+lang);
+              const correctionLabel={fr:'Rectification',en:'Correction',es:'Rectificación'}[lang];
+              await page.getByRole('button',{name:correctionLabel,exact:true}).click();
+              const correctionForm=page.locator('form.privacy-email-correction');
+              await correctionForm.waitFor();
+              await correctionForm.locator('input[type=email]').fill('new-'+lang+'@example.invalid');
+              const beforeCorrection=messages.length;
+              await correctionForm.locator('button[type=submit]').click();
+              await page.waitForFunction(()=>document.querySelector('main [role=status]')?.textContent.length>0 && !document.querySelector('form.privacy-email-correction'));
+              assert.equal(messages.length,beforeCorrection+2,'both old and new mailboxes must receive a challenge');
+              const decodeMail=raw=>raw.replace(/=\r?\n/g,'').replace(/=([0-9A-F]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16)));
+              const correctionTokens=messages.slice(-2).map(raw=>decodeMail(raw).match(/token=([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/ )?.[1]);
+              assert.ok(correctionTokens.every(Boolean),'both correction tokens must be present');
+              for(const correctionToken of correctionTokens){
+                await page.goto('https://localhost:8765/verify-email?token='+correctionToken);
+                const [confirmation]=await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/privacy/email/confirm')&&r.request().method()==='POST',{timeout:10000}),page.locator('#confirm').click()]);
+                assert.equal(confirmation.status(),200);
+              }
+              const {rows:[challenge]}=await pool.query("SELECT old_confirmed,new_confirmed FROM inntime_email_corrections c JOIN inntime_privacy_requests r ON r.id=c.request_id JOIN inntime_customers u ON u.id=r.customer_id WHERE u.email=$1 AND c.new_email=$2", [lang+'@example.invalid','new-'+lang+'@example.invalid']);
+              assert.equal(challenge.old_confirmed,true);
+              assert.equal(challenge.new_confirmed,true);
+              console.log('PASS localized dual-mailbox correction UI and confirmation '+lang);
               await page.locator('.customer-help button').click({timeout:10000});
               assert.equal(await page.locator('.customer-help button').getAttribute('aria-expanded'),'true');
               await page.locator('.customer-help button').click();
