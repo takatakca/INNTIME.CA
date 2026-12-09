@@ -166,3 +166,15 @@ Commits de cette passe : `d4e72be8` (claim WORKLOG), `06e3accb` (correction loca
 Aucune fusion ni publication. Restent : résultat PostgreSQL #22, vérification SMTP correction réel via sandbox (pas SMTP de production), interface client de démarrage rectification/récupération d'accès et retry/expiration, autres tâches de la PR #4, arbitrages commerciaux, photos officielles, coordonnées/durée Loi 25, hôte Coolify/Contabo, sauvegarde/rollback et conflit du domaine `inntime.ca`. Aucun courriel TERMINÉ envoyé.
 
 Prochaine action : attendre et vérifier le workflow PostgreSQL #22, corriger tout échec; ensuite poursuivre l'interface de rectification et ses tests. Maintenir PR #4 en brouillon. Aucun déploiement, DNS, fusion ou contact externe sans autorisation explicite par item.
+
+## 2026-12-09 — formulaire de rectification et parcours Chromium
+
+Suite au correctif de langue : `scripts/privacy-client.js` fournit maintenant un formulaire de rectification FR/EN/ES, qui crée la demande authentifiée, saisit le nouveau courriel puis appelle `/api/privacy/email/start`; les deux boîtes reçoivent les liens et la page `/verify-email` confirme chaque jeton. L'asset généré `site/assets/privacy.js` a été synchronisé à la source.
+
+Tests confirmés : PostgreSQL #24, run `48251754474` SUCCESS, y compris double confirmation, rejet du replay, garde de rétention et résolution unique; assertions de locale espagnole pour les deux boîtes. CI `48251941773` SUCCESS après synchronisation de l'asset; CI `48251987175` et `48252114357` SUCCESS, `npm test` et `git diff --exit-code -- site` verts. Le test unitaire de localisation est 1/1 PASS; build 198 produits, contrôle canonique 5 pages et smoke HTTP 16/16 PASS.
+
+Parcours navigateur en cours : workflow `48252114259` (dernier, inclut la correction du compteur d'emails de test FR/EN/ES et la configuration explicite du certificat SAN localhost) attend encore l'installation Chromium au dernier contrôle. Le run précédent `48251917431` a échoué à l'étape de génération du certificat avant le parcours applicatif; cause non établie, logs de job indisponibles. Ne pas déclarer le parcours UI complet avant résultat du run #11.
+
+Vérification publique en lecture seule le 2026-12-09 : `https://inntime.ca/` affiche toujours la boutique WooCommerce de gâteaux (« Cakes 1hr Delivery »), pas Pizza Inntime. Le domaine demeure revendiqué par le projet séparé cake-concierge. Aucune publication, modification DNS, fusion ou envoi réel n'a été faite.
+
+Google Drive reste inaccessible : connecteur `google-drive` avec statut DISABLED_BY_ADMIN et installation NOT_AVAILABLE. Notes mises à jour dans GitHub seulement; synchronisation Drive impossible tant que l'administrateur ne réactive pas le connecteur. PR #4 reste draft. Domaine/serveur Coolify-Contabo, sauvegarde/rollback et arbitrages de marque/prix/coordonnées restent bloqués par Matt. Courriel TERMINÉ non envoyé.
