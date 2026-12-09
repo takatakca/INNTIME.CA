@@ -8,6 +8,7 @@ export function smtpVerification(nodemailer, config) {
     const link = new URL(side?"/verify-email":"/verify",url);
     link.searchParams.set("token",token);
     const [subject,body]=side?({fr:["Confirmez la rectification du courriel","Confirmez uniquement si vous avez demandé cette modification :"],en:["Confirm email correction","Confirm only if you requested this change:"],es:["Confirma la corrección del correo","Confirma solo si solicitaste este cambio:"]}[locale]):messages[locale];
+    if(arguments[0]?.login){const loginText={fr:["Connexion à votre compte","Utilisez ce lien pour vous reconnecter :"],en:["Sign in to your account","Use this link to sign in again:"],es:["Accede a tu cuenta","Usa este enlace para volver a entrar:"]}[locale];await transport.sendMail({from,to:email,subject:loginText[0],text:loginText[1]+" "+link.href});return;}
     await transport.sendMail({from,to:email,subject,text:body+" "+link.href});
   };
 }
