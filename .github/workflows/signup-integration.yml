@@ -42,7 +42,7 @@ jobs:
             let token;
             const signup=signupService(pool,async m=>{token=m.token;});
             const sessions=customerSessions(pool,'isolated-test-secret-not-for-production-123');
-            await signup.register('test@example.invalid','es');
+            await signup.register('test@example.invalid','fr');
             assert.ok(token);
             const id=await signup.verify(token);
             assert.ok(id);
@@ -81,8 +81,8 @@ jobs:
             const req=kind=>requests.find(r=>r.kind===kind).id;
             const opts={operatorToken,identityVerified:true,decision:'complete'};
             await assert.rejects(resolvePrivacyRequest(pool,{...opts,operatorToken:randomBytes(32).toString('base64url'),requestId:req('rectification'),locale:'fr'}),/authentication/);
-            await resolvePrivacyRequest(pool,{...opts,requestId:req('rectification'),locale:'fr'});
-            assert.equal((await privacy.export(id)).profile.locale,'fr');
+            await resolvePrivacyRequest(pool,{...opts,requestId:req('rectification'),locale:'es'});
+            assert.equal((await privacy.export(id)).profile.locale,'es');
             await assert.rejects(resolvePrivacyRequest(pool,{...opts,requestId:req('rectification'),locale:'en'}),/pending/);
             await assert.rejects(resolvePrivacyRequest(pool,{...opts,requestId:req('deletion')}),/retention/);
             const newCookie=await sessions.issue(id);
