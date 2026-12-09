@@ -1,5 +1,6 @@
 import {randomBytes,createHash} from "node:crypto";
 const hash=t=>createHash("sha256").update(t).digest();
+// Pass the customer locale to both mailbox challenges; SMTP selects the matching language.
 export function emailCorrection(pool,sendChallenge){
  return {
   async start(customerId,requestId,newEmail){
