@@ -36,3 +36,5 @@ jobs:
 # Synchronize narrow viewport fixes.
 
 # Synchronize email confirmation client.
+
+# Rebuild passwordless reconnect UI asset.
