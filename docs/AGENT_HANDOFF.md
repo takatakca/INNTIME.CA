@@ -161,11 +161,11 @@ Reprise exacte de la branche `taktak/pricing-language-20261207`, sans toucher à
 
 Défaut identifié dans `scripts/privacy-email.mjs`: les deux messages de confirmation d'une rectification de courriel omettaient la langue du client, et le transport SMTP retombait donc toujours au français. Correction : récupérer `locale` du compte dans la requête PostgreSQL et le passer aux deux défis (ancienne et nouvelle boîte). Ajout de `scripts/privacy-email.test.mjs` (test unitaire des deux destinataires, côtés et langue) et intégration du test dans `npm test`. Le workflow PostgreSQL ajoute aussi une assertion de langue espagnole sur les deux défis.
 
-Commits de cette passe : `d4e72be8` (claim WORKLOG), `06e3accb` (correction locale), `cb272ba3` (test unitaire), `d53a3043` (npm test), `b43ff20b` (assertion PostgreSQL), `7165f553` (déclenchement workflow d'intégration). GitHub Actions CI `48251585294`: journal vérifié, test Node 1/1 PASS, build 198 produits, check canonique 5 pages PASS, 16 requêtes HTTP locales PASS et comparaison du dossier `site/` PASS. Le workflow d'intégration PostgreSQL #22 (`48251585412`) est encore en cours au dernier contrôle; ne pas le déclarer réussi avant conclusion explicite.
+Commits de cette passe : `d4e72be8` (claim WORKLOG), `06e3accb` (correction locale), `cb272ba3` (test unitaire), `d53a3043` (npm test), `b43ff20b` (assertion PostgreSQL), `7165f553` (déclenchement workflow d'intégration). GitHub Actions CI `48251585294`: journal vérifié, test Node 1/1 PASS, build 198 produits, check canonique 5 pages PASS, 16 requêtes HTTP locales PASS et comparaison du dossier `site/` PASS. Le workflow PostgreSQL #22 (`48251585412`) a échoué sur une fixture incohérente (compte basculé en français, test attendant espagnol); fixture corrigée. Le workflow #24 (`48251754474`) est ensuite SUCCESS, avec locale espagnole vérifiée sur les deux défis.
 
-Aucune fusion ni publication. Restent : résultat PostgreSQL #22, vérification SMTP correction réel via sandbox (pas SMTP de production), interface client de démarrage rectification/récupération d'accès et retry/expiration, autres tâches de la PR #4, arbitrages commerciaux, photos officielles, coordonnées/durée Loi 25, hôte Coolify/Contabo, sauvegarde/rollback et conflit du domaine `inntime.ca`. Aucun courriel TERMINÉ envoyé.
+Aucune fusion ni publication. Restent : validation SMTP/DB en production (tests isolés), récupération d'accès à l'ancienne boîte, retry/expiration et autres tâches de la PR #4, arbitrages commerciaux, photos officielles, coordonnées/durée Loi 25, hôte Coolify/Contabo, sauvegarde/rollback et conflit du domaine `inntime.ca`. Aucun courriel TERMINÉ envoyé.
 
-Prochaine action : attendre et vérifier le workflow PostgreSQL #22, corriger tout échec; ensuite poursuivre l'interface de rectification et ses tests. Maintenir PR #4 en brouillon. Aucun déploiement, DNS, fusion ou contact externe sans autorisation explicite par item.
+Prochaine action : poursuivre seulement les contrôles qui ne dépendent pas des arbitrages commerciaux; l'interface de rectification a depuis été ajoutée et testée en FR/EN/ES. Maintenir PR #4 en brouillon. Aucun déploiement, DNS, fusion ou contact externe sans autorisation explicite par item.
 
 ## 2026-12-09 — formulaire de rectification et parcours Chromium
 
@@ -173,7 +173,7 @@ Suite au correctif de langue : `scripts/privacy-client.js` fournit maintenant un
 
 Tests confirmés : PostgreSQL #24, run `48251754474` SUCCESS, y compris double confirmation, rejet du replay, garde de rétention et résolution unique; assertions de locale espagnole pour les deux boîtes. CI `48251941773` SUCCESS après synchronisation de l'asset; CI `48251987175` et `48252114357` SUCCESS, `npm test` et `git diff --exit-code -- site` verts. Le test unitaire de localisation est 1/1 PASS; build 198 produits, contrôle canonique 5 pages et smoke HTTP 16/16 PASS.
 
-Parcours navigateur en cours : workflow `48252114259` (dernier, inclut la correction du compteur d'emails de test FR/EN/ES et la configuration explicite du certificat SAN localhost) attend encore l'installation Chromium au dernier contrôle. Le run précédent `48251917431` a échoué à l'étape de génération du certificat avant le parcours applicatif; cause non établie, logs de job indisponibles. Ne pas déclarer le parcours UI complet avant résultat du run #11.
+Parcours navigateur : le run #11 `48252114259` a passé le parcours FR de rectification mais échoué sur une assertion d'aide exécutée sur `/verify-email`; le run #13 `48252280763` a ensuite passé le parcours complet FR/EN/ES, desktop/mobile, SMTP STARTTLS local et double confirmation. Le run #8 antérieur a échoué dans son step groupé, sans diagnostic final utile.
 
 Vérification publique en lecture seule le 2026-12-09 : `https://inntime.ca/` affiche toujours la boutique WooCommerce de gâteaux (« Cakes 1hr Delivery »), pas Pizza Inntime. Le domaine demeure revendiqué par le projet séparé cake-concierge. Aucune publication, modification DNS, fusion ou envoi réel n'a été faite.
 
@@ -181,7 +181,7 @@ Google Drive reste inaccessible : connecteur `google-drive` avec statut DISABLED
 
 ## 2026-12-09 — diagnostic Chromium et correctif navigation
 
-Run Chromium #11 `48252114259` : le parcours réel FR a passé SMTP TLS, confirmation d'inscription HTTP 200, session authentifiée, popup supprimée et rectification double boîte (deux courriels, deux confirmations, deux flags PostgreSQL). Échec ensuite uniquement parce que le test d'aide cliquait le bouton alors que le navigateur était encore sur `/verify-email`, page qui ne contient pas l'aide. Correctif test ajouté : retour à l'accueil avant l'assertion aide. Workflow #12 sépare aussi la génération du certificat localhost du parcours navigateur pour isoler les diagnostics. Run #13 `48252280763` en attente de runner/service au dernier contrôle. CI #276 `48252280894` SUCCESS après ces changements. Ne pas certifier EN/ES/mobile avant PASS complet du run #13.
+Run Chromium #11 `48252114259` : parcours FR signup et rectification double boîte PASS; l'assertion d'aide échouait car la page courante était `/verify-email`. Correctif : retour à l'accueil avant le contrôle aide. Workflow #13 `48252280763` a ensuite réussi les trois langues, desktop FR et mobile EN/ES. CI #276 `48252280894` SUCCESS.
 
 ## 2026-12-09 — parcours inscription/rectification validé en trois langues
 
