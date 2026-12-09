@@ -1,3 +1,4 @@
+2026-12-09 | ChatGPT GPT-6 | taktak/pricing-language-20261207 → PR #4 | active | Audit du flux de rectification du courriel : vérifier locale, double confirmation et tests avant toute publication | Drive désactivé par administrateur; domaine/Coolify/LIVE bloqués; prochaine étape corriger le défaut démontré et exécuter CI, sans fusion ni déploiement
 # WORKLOG — une ligne par travail, la plus récente en haut
 
 2026-12-06 | ChatGPT GPT-6 | main | done (CI passed, LIVE host blocked) | Added source-priced pickup/delivery selector, anonymous device favorites, search/print and English UI/home/menu/locations/legal/404 on same canonical 198 item catalog. One competitor Pizza Pizza checked on official site | source 77f93d2c and 1b3c0a67; Actions 47666086605 and 47666299019 success; do not deploy until Matt decides competing domain ownership and verifies host/business terms
