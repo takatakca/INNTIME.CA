@@ -126,6 +126,7 @@ jobs:
               assert.equal(challenge.old_confirmed,true);
               assert.equal(challenge.new_confirmed,true);
               console.log('PASS localized dual-mailbox correction UI and confirmation '+lang);
+              await page.goto('https://localhost:8765/'+(lang==='fr'?'':lang+'/'));
               await page.locator('.customer-help button').click({timeout:10000});
               assert.equal(await page.locator('.customer-help button').getAttribute('aria-expanded'),'true');
               await page.locator('.customer-help button').click();
