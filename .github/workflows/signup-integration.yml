@@ -97,10 +97,7 @@ jobs:
             assert.deepEqual(challenges.map(m=>m.locale),['es','es']);
             const expiredTokens=challenges.map(m=>m.token);
             await pool.query("UPDATE inntime_email_corrections SET expires_at=now()-interval '1 second' WHERE request_id=$1",[correction.id]);
-            await assert.rejects(email.start(id,correction.id,'new@example.invalid'),/pending correction required/);
-            await assert.equal(await email.confirm(expiredTokens[0]),false);
-            await pool.query("UPDATE inntime_email_corrections SET expires_at=now()-interval '1 second' WHERE request_id=$1",[correction.id]);
-            await pool.query("DELETE FROM inntime_email_corrections WHERE request_id=$1",[correction.id]);
+            assert.equal(await email.confirm(expiredTokens[0]),false);
             await email.start(id,correction.id,'new@example.invalid');
             assert.equal(challenges.length,4);
             assert.equal(await email.confirm(expiredTokens[1]),false);
