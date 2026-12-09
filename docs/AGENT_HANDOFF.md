@@ -226,3 +226,6 @@ Production : domaine inntime.ca reste servi par boutique WooCommerce de gâteaux
 Concurrent Pizza Pizza : locator public par succursale, commande répétée via profil mémorisé, Club 11-11 et suivi du temps garanti identifiés; aucune API/donnée autorisée Inntime pour les implémenter sans source. Référence publique : https://www.pizzapizza.ca/for-you/club-eleven-eleven-learn-more/ et application officielle Play Store. Pour Inntime, disponibilité par succursale, répétition, fidélité et suivi restent non implémentés.
 
 Drive et GitHub mis à jour dans cette reprise; état global NON FINALISÉ.
+
+
+2026-12-09 — addendum reprise 12:54 HNE : workflow .github/workflows/isolated-build-sync.yml touché par commit a6a1eaced8f1475664b0d6ef47a09128009373b3 pour déclencher la régénération de site/assets après changement source; aucun run push n'est encore retourné à la vérification immédiate. HEAD PR #4 désormais a6a1eaced8f1475664b0d6ef47a09128009373b3, 65 fichiers, 205 commits, toujours OPEN/DRAFT. Vérifier les runs du commit et le diff site avant de conclure. L'échec build-check 48367143652 reste le dernier résultat prouvé; aucune correction de synchronisation n'est encore certifiée.
