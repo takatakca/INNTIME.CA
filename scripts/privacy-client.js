@@ -6,6 +6,14 @@
   es:["Privacidad","Exportar mis datos","Acceso","Rectificación","Eliminación","Retirar consentimiento","Solicitud registrada","Servicio no disponible","Nueva dirección de correo","Enviar confirmaciones","Revisa ambas bandejas de correo para confirmar."]
  }[lang];
  if(!t)return;
+ const reconnect=document.createElement("form");reconnect.className="privacy-reconnect";
+ const emailLabel=document.createElement("label");emailLabel.textContent=({fr:"Se reconnecter par courriel",en:"Sign in again by email",es:"Volver a entrar por correo"})[lang];
+ const emailInput=document.createElement("input");emailInput.type="email";emailInput.required=true;emailInput.maxLength=254;emailInput.autocomplete="email";
+ const localeInput=document.createElement("input");localeInput.type="hidden";localeInput.value=lang;
+ emailLabel.append(emailInput);const loginButton=document.createElement("button");loginButton.type="submit";loginButton.textContent=({fr:"Recevoir un lien sécurisé",en:"Send secure sign-in link",es:"Enviar enlace seguro"})[lang];reconnect.append(emailLabel,loginButton);
+ reconnect.onsubmit=async e=>{e.preventDefault();loginButton.disabled=true;try{const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({email:emailInput.value,locale:localeInput.value})});if(!r.ok)throw Error();status.textContent=({fr:"Si le compte existe, un lien sera envoyé.",en:"If the account exists, a link will be sent.",es:"Si la cuenta existe, se enviará un enlace."})[lang];}catch{status.textContent=t[7];}finally{loginButton.disabled=false;}};
+ document.querySelector("main")?.prepend(reconnect);
+
  const section=document.createElement("section");section.className="wrap";section.hidden=true;
  const h=document.createElement("h2");h.textContent=t[0];section.append(h);
  const status=document.createElement("p");status.setAttribute("role","status");status.setAttribute("aria-live","polite");
