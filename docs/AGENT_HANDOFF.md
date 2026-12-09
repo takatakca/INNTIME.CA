@@ -154,3 +154,15 @@ PR4 tête initiale 57125a83 CI 48137652924 SUCCESS; cf8eec1d 48137571719/4813757
 
 ## 2026-12-08 — email correction 7/7 PASS et raccord HTTP/SMTP
 31d5e7db intégration 48141368148 job147743608710 SUCCESS, log 19:23:33.9547799Z PASS dual mailbox email correction, token replay rejection, retention guard and single resolution; SMTP callback simulated. Huit CI 48141288186/48141288266/48141315048/48141314892/48141343303/48141343236/48141368185/48141368148 SUCCESS. 845762cb SMTP TLS adapter, 72085444 routes start/confirm, a854b3f4 client, 294526d2 server, fe67f5a3 preserve route, 88f2fd7a sync. Nouveaux tests non vérifiés. Interface start, SMTP réel correction, reconnexion, récupération ancienne boîte, retry, expiration, photos et LIVE restent. Aucun déploiement, fusion, DNS, modification boutique ou courriel TERMINÉ.
+
+## 2026-12-09 — correction de courriel localisée (travail en cours, PR #4 draft)
+
+Reprise exacte de la branche `taktak/pricing-language-20261207`, sans toucher à `main`, PR #3, domaine, DNS ou boutique existante. Accès Google Drive contrôlé : connecteur `google-drive` désactivé par l'administrateur (NOT_AVAILABLE); lecture/écriture Drive impossibles dans cette session. Les notes Drive déjà créées le 2026-12-06 restent liées plus haut, mais leur état actuel n'a pas pu être relu ni synchronisé.
+
+Défaut identifié dans `scripts/privacy-email.mjs`: les deux messages de confirmation d'une rectification de courriel omettaient la langue du client, et le transport SMTP retombait donc toujours au français. Correction : récupérer `locale` du compte dans la requête PostgreSQL et le passer aux deux défis (ancienne et nouvelle boîte). Ajout de `scripts/privacy-email.test.mjs` (test unitaire des deux destinataires, côtés et langue) et intégration du test dans `npm test`. Le workflow PostgreSQL ajoute aussi une assertion de langue espagnole sur les deux défis.
+
+Commits de cette passe : `d4e72be8` (claim WORKLOG), `06e3accb` (correction locale), `cb272ba3` (test unitaire), `d53a3043` (npm test), `b43ff20b` (assertion PostgreSQL), `7165f553` (déclenchement workflow d'intégration). GitHub Actions CI `48251585294`: journal vérifié, test Node 1/1 PASS, build 198 produits, check canonique 5 pages PASS, 16 requêtes HTTP locales PASS et comparaison du dossier `site/` PASS. Le workflow d'intégration PostgreSQL #22 (`48251585412`) est encore en cours au dernier contrôle; ne pas le déclarer réussi avant conclusion explicite.
+
+Aucune fusion ni publication. Restent : résultat PostgreSQL #22, vérification SMTP correction réel via sandbox (pas SMTP de production), interface client de démarrage rectification/récupération d'accès et retry/expiration, autres tâches de la PR #4, arbitrages commerciaux, photos officielles, coordonnées/durée Loi 25, hôte Coolify/Contabo, sauvegarde/rollback et conflit du domaine `inntime.ca`. Aucun courriel TERMINÉ envoyé.
+
+Prochaine action : attendre et vérifier le workflow PostgreSQL #22, corriger tout échec; ensuite poursuivre l'interface de rectification et ses tests. Maintenir PR #4 en brouillon. Aucun déploiement, DNS, fusion ou contact externe sans autorisation explicite par item.
