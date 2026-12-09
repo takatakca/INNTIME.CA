@@ -77,10 +77,11 @@ jobs:
               page.setDefaultTimeout(10000);page.setDefaultNavigationTimeout(15000);
               await page.goto('https://localhost:8765/'+(lang==='fr'?'':lang+'/'));
               await page.locator('dialog[open]').waitFor();
+              const beforeSignup=messages.length;
               await page.locator('dialog input').fill(lang+'@example.invalid');
               await page.locator('dialog button[type=submit], dialog button:not([type])').first().click();
               await page.waitForFunction(()=>document.querySelector('dialog [role=status]').textContent.length>0);
-              assert.equal(messages.length,['fr','en','es'].indexOf(lang)+1);
+              assert.equal(messages.length,beforeSignup+1,'one signup email must be sent per language');
               const decoded=messages.at(-1).replace(/=\r?\n/g,'').replace(/=([0-9A-F]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16)));
               const token=decoded.match(/token=([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/)?.[1];
               assert.ok(token);
