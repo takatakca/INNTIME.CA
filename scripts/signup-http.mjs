@@ -2,12 +2,12 @@ export function signupHttp({signup,sessions,origin,privacy,emailCorrection}) {
   const expectedOrigin=new URL(origin).origin;
   return async function handle(req,res) {
     const path=new URL(req.url,expectedOrigin).pathname;
-    if((path==="/verify"||path==="/verify-email") && req.method==="GET"){
+    if((path==="/verify"||path==="/verify-email"||path==="/login/verify") && req.method==="GET"){
       res.writeHead(200,{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Referrer-Policy":"strict-origin","Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"});
       res.end('<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Confirmation</title><main><h1>Confirmation / Confirmación</h1><button id="confirm" disabled>Confirmer / Confirm / Confirmar</button><p id="result" role="status"></p></main><script src="/assets/verify.js" defer></script></html>');
       return true;
     }
-    if (!["/api/signup","/api/verify","/api/session","/api/logout","/api/privacy/export","/api/privacy/request","/api/privacy/email/start","/api/privacy/email/confirm"].includes(path)) return false;
+    if (!["/api/signup","/api/verify","/api/login","/api/login/verify","/api/session","/api/logout","/api/privacy/export","/api/privacy/request","/api/privacy/email/start","/api/privacy/email/confirm"].includes(path)) return false;
     const send=(status,data,headers={})=>{res.writeHead(status,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...headers});res.end(JSON.stringify(data));return true;};
     const token=(req.headers.cookie||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("__Host-inntime_session="))?.split("=")[1];
     try {
@@ -31,6 +31,17 @@ export function signupHttp({signup,sessions,origin,privacy,emailCorrection}) {
         if(!await sessions.allow("email:"+body.email.trim().toLowerCase(),5))return send(429,{error:"rate limit"});
         await signup.register(body.email,body.locale);
         return send(202,{accepted:true});
+      }
+      if(path==="/api/login"){
+        if(typeof body.email!=="string"||!["fr","en","es"].includes(body.locale))return send(400,{error:"invalid input"});
+        if(!await sessions.allow("login:"+body.email.trim().toLowerCase(),3))return send(429,{error:"rate limit"});
+        await signup.requestLogin(body.email,body.locale);
+        return send(202,{accepted:true});
+      }
+      if(path==="/api/login/verify"){
+        const id=await signup.verifyLogin(body.token);
+        if(!id)return send(400,{error:"invalid or expired token"});
+        return send(200,{registered:true},{"Set-Cookie":await sessions.issue(id)});
       }
       if(path==="/api/verify"){
         const id=await signup.verify(body.token);
