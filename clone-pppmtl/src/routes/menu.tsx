@@ -11,6 +11,7 @@ import { CartPanel } from "@/components/order/cart-panel";
 import { ItemSheet } from "@/components/order/item-sheet";
 import { MenuRail } from "@/components/menu/menu-rail";
 import { ProductCard } from "@/components/menu/product-card";
+import { TakeoutPromos } from "@/components/order/takeout-promos";
 import { usePPP } from "@/context/ppp-store";
 import { menuRepository } from "@/lib/menu-repository";
 import { localizedName } from "@/lib/search";
@@ -40,7 +41,7 @@ export const Route = createFileRoute("/menu")({
 });
 
 function MenuPage() {
-  const { lang, locationId, t, openSearch } = usePPP();
+  const { lang, locationId, t, openSearch, mode } = usePPP();
   const categories = menuRepository.getCategories(locationId);
   const popular = menuRepository.getPopularItems(locationId, 14);
   const [active, setActive] = useState<MenuItem | null>(null);
@@ -169,6 +170,8 @@ function MenuPage() {
             </a>
           ))}
         </div>
+
+        <TakeoutPromos mode={mode} lang={lang} />
 
         <div data-rail-root>
           <MenuRail

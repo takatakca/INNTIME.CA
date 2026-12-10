@@ -13,6 +13,7 @@ import { MenuImage } from "@/components/menu/menu-item-image";
 import { DeliveryAddressSheet } from "@/components/order/delivery-address-sheet";
 import { usePPP, useSelectedLocation } from "@/context/ppp-store";
 import { menuRepository } from "@/lib/menu-repository";
+import { TakeoutPromos } from "@/components/order/takeout-promos";
 import { cartTotals, itemPriceForMode } from "@/lib/cart";
 import { useVoiceSearch } from "@/hooks/use-voice-search";
 import type { MenuItem } from "@/data/menu";
@@ -234,6 +235,8 @@ function OrderPage() {
             ))}
           </div>
         </div>
+
+        {!query && <TakeoutPromos mode={mode} lang={lang} />}
 
         {!query && popular.length > 0 && (
           <section className="mt-4">

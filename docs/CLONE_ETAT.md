@@ -61,3 +61,10 @@ Voir `docs/CLONE_CONCURRENT.md`.
 ## 2026-12-10 — panier livraison (Taktak)
 - Corrigé : en mode livraison l'interface affiche le prix que le serveur facture. Un écart d'1 ¢ (arrondi flottant) trouvé par test et corrigé. Vérifié : tsc 0, vitest 281 réussis / 14 ignorés, lint 0 erreur, build node-server OK.
 - État LIVE revérifié : inntime.ca = WordPress/WooCommerce (HTTP 200) ; non déployé ; PR #3 non fusionnée (aucune décision de Matt inventée).
+
+## 2026-12-10 — promos emporter ×3 affichées (Taktak)
+- `clone-pppmtl/src/data/takeout-promos.ts` + `components/order/takeout-promos.tsx`, affichés sur /menu et /order en mode ramassage seulement ; lien « Commander par téléphone » (450-999-4999). Aucun bouton, aucun panier, aucun id commandable : les 3 promos ne sont PAS des articles du menu, n'ont pas de créneau Clover, et un paiement qui en porte l'id est refusé (menu_changed) en ramassage comme en livraison.
+- Prix = prix v3 ramassage affichés tels quels (16,99 $ / 40,99 $ / 59,99 $, taxes en sus) ; textes FR = descriptions v3, EN = traduction de ces descriptions.
+- Tests : `src/data/__tests__/takeout-promos.test.tsx` (3 promos exactes, vide en livraison FR/EN, pas de bouton/panier, absent du menu et du dépôt, commande refusée x2 modes x3 promos).
+- Vérifié : tsc 0, vitest 286 réussis / 14 ignorés, lint 0 erreur, build node-server OK ; /menu servi par le build contient les promos ; /order n'est pas rendu côté serveur (vérifié par test du composant seulement).
+- Pas fait (décisions de Matt) : création des 11 articles Clover, logo, photos, offres/récompenses, courriel de marque, réseaux, Google, Uber Eats/Skip, alerte fraude, déploiement/DNS, fusion.

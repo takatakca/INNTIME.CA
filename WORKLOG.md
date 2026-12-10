@@ -1,5 +1,7 @@
 # WORKLOG — une ligne par travail, la plus récente en haut
 
+2026-12-10 | Taktak (Claude) | claude/build-inntime-site (PR #3) | done | Promos emporter x3 (16,99 / 40,99 / 59,99 $) affichées en mode ramassage seulement sur /menu et /order, appel au 450-999-4999, aucune commande en ligne ; tests (jamais en livraison, refusées au paiement) ; rien LIVE.
+
 2026-12-10 | Taktak (Claude) | claude/build-inntime-site (PR #3) | done | Panier/menu/fiche du clone affichent le prix du mode (ramassage x1,15 / livraison x1,20), re-tarification au changement de mode, arrondi en cents aligné sur le serveur + tests ; rien LIVE (inntime.ca = WooCommerce).
 
 2026-12-10 | Taktak (Muse Mail) | claude/build-inntime-site (PR #3) | done (notes) | Décisions Matt suite 2026-12-10 (mêmes règles que BMBD) : créer dans Clover 11 articles (gâteaux entiers ×2, brochettes ×2, extras ×7, prix v3 dans docs/CLOVER_ECART_2026-12-10.md) ; promos emporter ×3 téléphone seulement affichées sans commande en ligne ; bols ×3 marketing, hors menu en ligne ; logo = nouveau, librairie ChatGPT takatak.ca@gmail.com, jamais vieilles photos Canva (provenance du Logo Pizza Inntime.png Drive non vérifiée) ; Gâteau Oréo déjà 7,99 $ = autres gâteaux, pas de correction 8,00 $ | Création Clover + fusion PR #3 + déploiement + bascule DNS : session PC ÉCRAN 10 ; orthographe du nom toujours en attente de Matt ; rien payé, rien envoyé
