@@ -1,5 +1,7 @@
 # WORKLOG — une ligne par travail, la plus récente en haut
 
+2026-12-10 | Taktak (Muse Mail) | claude/build-inntime-site (PR #3) | done (notes) / fusion bloquée brouillon | Décisions de Matt du 2026-12-10 appliquées et notées : mise en ligne OUI (inntime.ca confirmé), ligne canonique = clone PPPMTL à grandeur, opérateur = Matthieu Wallace Barnard, logo retrouvé en Drive (dossier Pizza Inntime, Logo Pizza Inntime.png), comparaison Clover/v3 vérifiée (docs/CLOVER_ECART_2026-12-10.md : 30 fiches v3 absentes de Clover, 25 articles hors variantes absents du clone) | Fusion PR #3 impossible par API (405 draft) : passer « ready for review » puis fusionner (session PC ÉCRAN 10) ; déploiement Coolify/Contabo + bascule DNS ensuite ; rien payé, rien envoyé
+
 2026-12-09 | Taktak (Claude) | claude/build-inntime-site → PR #3 | done (draft, rien LIVE) | Clone pppmtl.com rebrandé placé dans clone-pppmtl/ (site statique intact), CI clone-ci.yml, docs/CLONE_ETAT.md ; tsc 0 erreur, 275 tests verts, npm test racine OK | Matt désigne la ligne canonique (statique vs clone) et tranche les blocages de docs/CLONE_ETAT.md
 
 2026-12-06 | ChatGPT GPT-6 | main | done (CI passed, LIVE host blocked) | Added source-priced pickup/delivery selector, anonymous device favorites, search/print and English UI/home/menu/locations/legal/404 on same canonical 198 item catalog. One competitor Pizza Pizza checked on official site | source 77f93d2c and 1b3c0a67; Actions 47666086605 and 47666299019 success; do not deploy until Matt decides competing domain ownership and verifies host/business terms
