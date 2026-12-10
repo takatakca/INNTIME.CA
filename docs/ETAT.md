@@ -1,6 +1,24 @@
 # État du projet inntime.ca — dernier état vérifié
 
-Mis à jour : 2026-12-06 — vérification GitHub et site public
+Mis à jour : 2026-12-10 — décisions de Matt appliquées et notées (vérification GitHub et Drive)
+
+## 2026-12-10 — décisions de Matt (ligne clone, mise en ligne)
+
+- **Mise en ligne : OUI** — `inntime.ca` confirmé, avancer sans redemander. **Ligne canonique : le clone de pppmtl.com (PR #3), à grandeur** — même menu complet, mêmes prix, même caisse Clover, mêmes adresses ; les noms de marques sont des noms de marketing enregistrés, les opérations sont identiques.
+- **Fusion PR #3 :** `mergeable_state: clean`, CI verte sur `49214f7`, mais l'API refuse la fusion d'une PR brouillon (405). Reste : passer « ready for review » dans GitHub puis fusionner (session PC ÉCRAN 10).
+- **Opérateur : Matthieu Wallace Barnard (Matt).** Logo officiel retrouvé en Drive (dossier « Pizza Inntime », « Logo Pizza Inntime.png », 77 Ko, 2026-12-08) — le logo-texte généré du clone est temporaire.
+- **Heures NDG : 11 h–23 h** (directive de Matt). **Code postal Hochelaga : H1W 3E4** appliqué.
+- **Écart Clover :** voir `docs/CLOVER_ECART_2026-12-10.md` — 30 fiches v3 absentes du registre Clover ; menu du clone : 167 articles, 25 articles hors variantes absents. Menu du clone PAS complet aujourd'hui.
+- **Déploiement :** Coolify/Contabo (ticket 16240531435) + bascule DNS à exécuter par la session PC ; WooCommerce de gâteaux toujours en place sur inntime.ca. Aucun achat, aucun envoi externe.
+
+### Suite 2026-12-10 — décisions de Matt sur les 25 (mêmes règles que BMBD)
+
+- **CRÉER dans Clover (11) :** gâteaux entiers ×2, brochettes ×2, extras ×7 — liste et prix dans `docs/CLOVER_ECART_2026-12-10.md` (session PC ÉCRAN 10, tableau de bord Clover).
+- **Promos emporter ×3 :** téléphone seulement, affichées sur le site, pas de commande en ligne.
+- **Bols ×3 :** marketing, n'apparaissent pas dans le menu en ligne.
+- **LOGO :** nouveau logo, librairie ChatGPT takatak.ca@gmail.com — jamais les vieilles photos de Canva (provenance du fichier Drive non vérifiée).
+- **Gâteau Oréo :** déjà 7,99 $ comme les autres gâteaux — pas de correction à 8,00 $ (état BMBD, pas Inntime).
+- **Orthographe du nom de Matt :** en attente de sa réponse.
 
 ## Reprise vérifiée du 6 décembre 2026
 
@@ -46,3 +64,14 @@ Concurrent direct unique examiné : Pizza Pizza (https://www.pizzapizza.ca/?ao=1
 Source Drive vérifiée : dossier Pizza Inntime, COMPANY-INFORMATION v3 et fiches NDG/Hochelaga. Conflits déjà relevés dans ce document maintenus sans inventer de nouvelle donnée.
 
 LIVE NON DÉPLOYÉ : https://inntime.ca affiche toujours une boutique de gâteaux WooCommerce différente du site Pizza Inntime. Le dépôt privé cake-concierge revendique le même domaine. Aucun achat, appel commercial, commande, paiement, message ou changement DNS réalisé.
+
+
+## 2026-12-09 — Clone pppmtl.com rebrandé (PR #3), ajouté SANS toucher au site statique
+
+Deux lignes de travail coexistent sur ce dépôt ; **Matt doit désigner la ligne canonique** :
+1. **Site statique** (racine : `site/`, `data/`, `scripts/`) — ce que `main` publie et vérifie en CI ; PR #4 l'étend (tarification, FR/EN/ES, inscription PostgreSQL).
+2. **Clone de pppmtl.com** (`clone-pppmtl/`) — directive de Matt « copie conforme de PPPMTL.COM » : TanStack Start + Clover + PostgreSQL, marque unique Pizza Inntime. Détails, blocages et vérifications : `docs/CLONE_ETAT.md`. Concurrent : `docs/CLONE_CONCURRENT.md` (Welat Pizza) ; l'étude Pizza Pizza reste dans `docs/COMPETITIVE_AUDIT_2026-12-06.md`.
+
+Aucun fichier du site statique n'est modifié par la PR #3 (le diff ne fait qu'AJOUTER `clone-pppmtl/`, `docs/CLONE_*`, `.github/workflows/clone-ci.yml`). Vérifié 2026-12-09 après fusion de `main` : `npm test` racine OK (198 fiches, 5 pages, 16 contrôles HTTP locaux) ; dans `clone-pppmtl/` : `tsc` 0 erreur, `vitest` 275 réussis / 14 ignorés.
+
+Rien n'est LIVE : inntime.ca sert toujours la boutique WooCommerce de gâteaux, `cake-concierge` revendique le même domaine, déploiement Coolify/Contabo non vérifié. Aucun achat, DNS, commande ni envoi client.
