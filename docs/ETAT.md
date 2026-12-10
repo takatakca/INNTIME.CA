@@ -11,6 +11,15 @@ Mis à jour : 2026-12-10 — décisions de Matt appliquées et notées (vérific
 - **Écart Clover :** voir `docs/CLOVER_ECART_2026-12-10.md` — 30 fiches v3 absentes du registre Clover ; menu du clone : 167 articles, 25 articles hors variantes absents. Menu du clone PAS complet aujourd'hui.
 - **Déploiement :** Coolify/Contabo (ticket 16240531435) + bascule DNS à exécuter par la session PC ; WooCommerce de gâteaux toujours en place sur inntime.ca. Aucun achat, aucun envoi externe.
 
+### Suite 2026-12-10 — décisions de Matt sur les 25 (mêmes règles que BMBD)
+
+- **CRÉER dans Clover (11) :** gâteaux entiers ×2, brochettes ×2, extras ×7 — liste et prix dans `docs/CLOVER_ECART_2026-12-10.md` (session PC ÉCRAN 10, tableau de bord Clover).
+- **Promos emporter ×3 :** téléphone seulement, affichées sur le site, pas de commande en ligne.
+- **Bols ×3 :** marketing, n'apparaissent pas dans le menu en ligne.
+- **LOGO :** nouveau logo, librairie ChatGPT takatak.ca@gmail.com — jamais les vieilles photos de Canva (provenance du fichier Drive non vérifiée).
+- **Gâteau Oréo :** déjà 7,99 $ comme les autres gâteaux — pas de correction à 8,00 $ (état BMBD, pas Inntime).
+- **Orthographe du nom de Matt :** en attente de sa réponse.
+
 ## Reprise vérifiée du 6 décembre 2026
 
 - La PR nº 2 de `takatakca/INNTIME.CA` a été fusionnée le 6 décembre 2026. Ancienne tête de fusion : `c133fbaf5171525e88aea66b23497c6c96ab2e4f`. GitHub Actions [47653899823](https://github.com/takatakca/INNTIME.CA/actions/runs/47653899823) : **success** ; `npm test` et comparaison des fichiers générés réussis.
