@@ -314,3 +314,16 @@ Drive : intégration `google-drive` contrôlée à nouveau, statut `DISABLED_BY_
 Barrières inchangées : pas d'accès vérifié Coolify/Contabo/SSH/DNS; aucune sauvegarde checksum, restauration testée ou procédure rollback prouvée; le dépôt privé `cake-concierge` revendique aussi le hostname. Ne pas toucher à WordPress/WooCommerce, au dépôt cake-concierge ou au DNS. Pas de paiement, signature, merge ou déploiement sans sauvegarde/restauration/rollback et cible d'hébergement confirmés. Pas d'email « TERMINÉ » tant que le domaine réel ne sert pas le site et que tous les contrôles LIVE ne sont pas réussis.
 
 Prochaines conditions pour Matt : fournir accès hébergement non payant et confirmation de l'origine actuelle du domaine; produire une sauvegarde vérifiable de la boutique existante et réussir un test de restauration isolé + rollback; résoudre le conflit de propriété/configuration entre les deux dépôts; fournir validation des données métier manquantes et autoriser explicitement une cible de préproduction isolée. Statut global : NON FINALISÉ / LIVE BLOQUÉ.
+
+
+## 2026-12-10 01:42 EST — diagnostic CI et correction du scénario de récupération
+
+PR #4 relue : OPEN/DRAFT/UNMERGED, HEAD observé `f048949d4d7e213cd5d0f3a491d96772b1ebb946`, 68 fichiers, 234 commits, mergeable=false, aucune review ni commentaire. Le HEAD a évolué pendant la session; toujours re-fetch avant toute autre écriture.
+
+Sur le HEAD précédent `f09f4685f0b14f17dedf26c9775289a0fceb2b76`, build run 48488804554 SUCCESS (npm test + parité site). Intégration run 48488804459 FAILURE : le scénario de récupération mailbox a levé `ReferenceError: secondOperatorToken is not defined` après le test de rejet du doublon du premier opérateur. Les tests antérieurs dans le job avaient passé (PostgreSQL, export, correction double boîte, reconnexion), mais le job complet n'est pas vert.
+
+Correction poussée dans `.github/workflows/signup-integration.yml` : création et insertion d'un second opérateur avec un jeton distinct avant l'approbation 2. Commit de correction `f048949d4d7e213cd5d0f3a491d96772b1ebb946`. Aucun code de production ni boutique existante modifié. À la vérification immédiate, aucun run push/pull_request n'était encore retourné pour ce nouveau HEAD; ne pas annoncer la correction comme testée avant nouvelle CI verte.
+
+Production toujours NON LIVE : ouverture directe https://inntime.ca/ inaccessible via Web; résultat indexé le mois dernier affiche WooCommerce de gâteaux (source turn963394search0, cache ancien seulement). Aucun test LIVE frais ne confirme Pizza Inntime. Pas d'accès Coolify/Contabo/SSH/DNS; sauvegarde checksum, restauration et rollback non prouvés; cake-concierge revendique aussi le hostname. Aucune modification DNS, aucun merge, aucun déploiement, aucun paiement/signature et aucune intervention sur WooCommerce.
+
+Drive contrôlé : google-drive DISABLED_BY_ADMIN, installation NOT_AVAILABLE, installed=false; notes Drive impossibles à relire/écrire. Statut NON FINALISÉ. Email TERMINÉ non envoyé. Conditions Matt : accès d'hébergement et cible isolée, backup + restauration + rollback vérifiés, arbitrage entre dépôts/hostname, validations métier et autorisation de publication distincte.
