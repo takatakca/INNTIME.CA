@@ -116,7 +116,7 @@ jobs:
               const beforeCorrection=messages.length;
               await correctionForm.locator('button[type=submit]').click();
               const correctionStatus={fr:'Consultez les deux boîtes courriel pour confirmer.',en:'Check both email inboxes to confirm.',es:'Revisa ambas bandejas de correo para confirmar.'}[lang];
-              await page.waitForFunction(expected=>document.querySelector('main [role=status]')?.textContent===expected && !document.querySelector('form.privacy-email-correction'),correctionStatus);
+              await page.waitForFunction(expected=>document.querySelector('main section.wrap [role=status]')?.textContent===expected && !document.querySelector('form.privacy-email-correction'),correctionStatus);
               assert.equal(messages.length,beforeCorrection+2,'both old and new mailboxes must receive a challenge');
               const decodeMail=raw=>raw.replace(/=\r?\n/g,'').replace(/=([0-9A-F]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16)));
               const correctionTokens=messages.slice(-2).map(raw=>decodeMail(raw).match(/token=([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/ )?.[1]);
