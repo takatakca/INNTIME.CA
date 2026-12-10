@@ -142,6 +142,15 @@ jobs:
             assert.equal((await privacy.export(id)).profile.email,'recovered@example.invalid');
             assert.equal(await sessions.identify(oldSession.split(';')[0].split('=')[1]),null);
             console.log('PASS old-mailbox recovery requires two distinct operators, evidence reference, retention review and revokes old sessions');
+            const recoveryLoginMessages=[];
+            const recoveryLogin=signupService(pool,async m=>recoveryLoginMessages.push(m));
+            await recoveryLogin.requestLogin('recovered@example.invalid','fr');
+            assert.equal(recoveryLoginMessages.length,1);
+            const recoveredCustomer=await recoveryLogin.verifyLogin(recoveryLoginMessages[0].token);
+            assert.equal(recoveredCustomer,id);
+            const recoveredCookie=await sessions.issue(recoveredCustomer);
+            assert.equal((await sessions.identify(recoveredCookie.split(';')[0].split('=')[1])).id,id);
+            console.log('PASS passwordless reconnect to recovered mailbox after two-operator recovery; SMTP callback simulated');
             await resolvePrivacyRequest(pool,{...opts,requestId:req('deletion'),retentionCleared:true});
             assert.equal((await privacy.export(id)).profile,undefined);
             assert.equal((await pool.query("SELECT count(*)::int AS n FROM inntime_privacy_decisions")).rows[0].n,5);
