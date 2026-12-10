@@ -3,6 +3,7 @@
  * slot gets the price, the options, the availability and the photo of the Clover item named in
  * `src/config/clover-item-map.ts`. Isomorphic (no secrets): the snapshot is the public menu.
  */
+import { modePrice } from "@/lib/mode-pricing";
 import snapshotJson from "./inventory.snapshot.json";
 import { cloverPhotoIds } from "./photos.generated";
 import { cloverItemMap } from "@/config/clover-item-map";
@@ -52,7 +53,9 @@ export function withClover<T extends GeneratedItem>(item: T): T & CloverMenuFiel
   if (!clover) return { ...item, cloverItemId: null, isAvailable: false };
   return {
     ...item,
-    price: clover.price / 100,
+    // `price` is the default-mode (pickup) online price; `affiche` is the register price (see lib/pricing).
+    price: modePrice(clover.price / 100, "pickup", { name: clover.name }),
+    affiche: clover.price / 100,
     compareAtPrice: null,
     descriptionFr: clover.description ?? item.descriptionFr.replace(PRICED_BY_KITCHEN, ""),
     descriptionEn: item.descriptionEn.replace(PRICED_BY_KITCHEN, ""),

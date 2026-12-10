@@ -13,3 +13,4 @@
 2026-12-05 | Taktak (Claude) | claude/build-inntime-site → PR | done, PR ouverte | Site statique inntime.ca (menu catalogue v3, adresses, mentions légales), tests de prix et données canoniques | Matt tranche docs/ETAT.md (heures NDG, code postal Hochelaga, courriel, snippet fraude, photos)
 
 2026-12-06 | ChatGPT GPT-6 | main | done (Drive readback verified) | Created Pizza Inntime technical handoff Google Doc in the preexisting project folder, checked title and key sections, linked record in GitHub | https://docs.google.com/document/d/1Hgc--ppO8g54Zjr04S0GwVY-YxslweU9RBESeIudogE/edit?usp=drivesdk | no external sends or deploy; latest CI for source and docs verified previously
+- 2026-12-10 — Taktak : prix en ligne codés dans le clone (ramassage ×1,15, livraison ×1,20, Bol ×1,40, serveur Clover + commande, tests) ; PR #3.

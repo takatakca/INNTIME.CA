@@ -12,6 +12,7 @@
  * order FAILED with a human reason instead of inventing an order number.
  */
 
+import { modeFromOrderType, modePrice } from "@/lib/mode-pricing";
 import { randomUUID } from "node:crypto";
 import { restaurantLocations } from "@/config/locations";
 import { mappingForLocation } from "@/config/integration-locations";
@@ -169,7 +170,11 @@ function buildItems(request: CheckoutRequest): {
       providerProductId: item.cloverItemId ?? null,
       name: item.nameEn,
       quantity: line.quantity,
-      unitPrice: toCents(item.price),
+      unitPrice: toCents(
+        item.affiche != null
+          ? modePrice(item.affiche, modeFromOrderType(request.orderType), { name: item.nameEn })
+          : item.price,
+      ),
       modifiers,
       notes: (line.notes ?? "").slice(0, 240),
     });

@@ -57,6 +57,8 @@ export interface MenuItem {
   image: string;
   /** CAD. null when pricing is configured per location and not confirmed here. */
   price: number | null;
+  /** Poster (register) price in CAD; online prices derive from it with `modePrice`. */
+  affiche?: number | null;
   /** Struck-through reference price when a configured promo is active. */
   compareAtPrice?: number | null;
   isAvailable: boolean;

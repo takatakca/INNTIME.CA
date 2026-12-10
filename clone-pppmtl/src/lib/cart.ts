@@ -1,3 +1,4 @@
+import { modePrice, type PriceMode } from "@/lib/mode-pricing";
 import type { MenuItem, OrderMode } from "@/data/menu";
 import {
   checkSelections,
@@ -125,9 +126,15 @@ export function reconcileSavedCart(
 }
 
 /** One unit of the item with these options, in dollars (null without a published price). */
-export function unitPriceFor(item: MenuItem, selections: LineSelections): number | null {
+export function unitPriceFor(
+  item: MenuItem,
+  selections: LineSelections,
+  mode: PriceMode = "pickup",
+): number | null {
   if (item.price === null) return null;
-  return Math.round((item.price + optionsTotal(item.modifierGroups ?? [], selections)) * 100) / 100;
+  const base =
+    item.affiche != null ? modePrice(item.affiche, mode, { name: item.nameEn }) : item.price;
+  return Math.round((base + optionsTotal(item.modifierGroups ?? [], selections)) * 100) / 100;
 }
 
 export function newLine(

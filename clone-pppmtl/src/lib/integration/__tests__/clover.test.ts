@@ -1,3 +1,4 @@
+import { modePrice } from "@/lib/mode-pricing";
 import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cloverItemMap } from "@/config/clover-item-map";
@@ -215,7 +216,8 @@ describe("site slot -> Clover item map", () => {
     for (const item of menuItems) {
       const clover = cloverSnapshot.items.find((c) => c.id === cloverSlotFor(item.id))!;
       expect(item.cloverItemId).toBe(clover.id);
-      expect(item.price).toBe(clover.price / 100);
+      expect(item.affiche).toBe(clover.price / 100);
+      expect(item.price).toBe(modePrice(clover.price / 100, "pickup", { name: clover.name }));
       expect(item.compareAtPrice).toBeNull();
       expect(item.modifierGroups?.length).toBe(siteGroupsFor(cloverSnapshot, clover.id).length);
       if (cloverPhotoIds.includes(clover.id)) {
@@ -347,7 +349,7 @@ describe("options (modifiers) nested in each item", () => {
     const full = pitaCombo();
     expect(checkSelections(groups, full).ok).toBe(true);
     expect(optionsTotal(groups, full)).toBe(5);
-    expect(unitPriceFor(pita(), full)).toBe(13.49);
+    expect(unitPriceFor(pita(), full)).toBe(14.76);
     expect(checkSelections(groups, { ...full, nope: "x" }).unknown).toEqual(["nope"]);
   });
 
@@ -392,11 +394,11 @@ describe("cart -> Clover Hosted Checkout", () => {
     if (!priced.ok) return;
     expect(priced.lines[0]).toMatchObject({
       cloverItemId: "MKHYNCFYDQXQY",
-      basePrice: 849,
-      unitPrice: 1349,
+      basePrice: 976, // 8.49 affiche x 1.15 (pickup)
+      unitPrice: 1476,
       quantity: 2,
     });
-    expect(priced.subtotal).toBe(2698);
+    expect(priced.subtotal).toBe(2952);
   });
 
   it("refuses a missing required option, an unknown item and an 86'd item", () => {
@@ -452,7 +454,7 @@ describe("cart -> Clover Hosted Checkout", () => {
     const line = body.shoppingCart.lineItems[0]!;
     expect(line).toMatchObject({
       name: "Pita / Wrap Mixte — Shish Taouk & Shawarma",
-      price: 1349,
+      price: 1476,
       unitQty: 1,
       taxRates: [
         { name: "TPS", rate: 500000 },
@@ -641,7 +643,7 @@ describe("order -> Clover Hosted Checkout -> webhook (fetch mocked)", () => {
     expect(headers["X-Clover-Merchant-Id"]).toBe("MTEST");
     expect(headers["Authorization"]).toBe("Bearer priv_test");
     const sent = JSON.parse(String(checkoutCall.init!.body));
-    expect(sent.shoppingCart.lineItems[0].price).toBe(1349);
+    expect(sent.shoppingCart.lineItems[0].price).toBe(1476);
     expect(sent.redirectUrls.success).toContain(`/orders/${created.data.id}?paid=1`);
 
     // Clover calls back: the order is paid; with a REST token the Clover order is titled and printed once.
@@ -705,15 +707,15 @@ describe("order -> Clover Hosted Checkout -> webhook (fetch mocked)", () => {
     expect(submitted.ok).toBe(true);
     const sent = JSON.parse(String(calls.find((c) => c.url.includes("/checkouts"))!.init!.body));
     const [food, fee, tip] = sent.shoppingCart.lineItems;
-    expect(food).toMatchObject({ price: 1349, unitQty: 1 });
+    expect(food).toMatchObject({ price: 1519, unitQty: 1 }); // 8.49 x 1.20 (delivery) + 5.00 TRIO
     expect(fee).toMatchObject({ name: "Livraison / Delivery", price: 500, note: address });
     expect(fee.taxRates).toHaveLength(2);
     expect(tip).toEqual({ name: "Pourboire / Tip", price: 202, unitQty: 1 });
     expect(sent.customer.email).toBe("marie@example.com");
     // Taxes on food + delivery, never on the tip.
-    const taxes = taxesFor(1349 + 500, QUEBEC_TAX_RATES);
+    const taxes = taxesFor(1519 + 500, QUEBEC_TAX_RATES);
     if (submitted.ok) {
-      expect(submitted.data).toMatchObject({ tax: taxes, total: 1349 + 500 + taxes + 202 });
+      expect(submitted.data).toMatchObject({ tax: taxes, total: 1519 + 500 + taxes + 202 });
     }
 
     vi.stubEnv("CLOVER_API_TOKEN", "rest_test");

@@ -49,3 +49,11 @@ Voir `docs/CLONE_CONCURRENT.md`.
 - **Gâteau Oréo :** déjà 7,99 $ partout (comme les autres gâteaux) — pas de correction à 8,00 $ (c'était l'état BMBD).
 - **Sous-marins ×8 :** déjà dans le menu du clone (prix 7 po). Variantes 14 po : question ouverte.
 - **Orthographe du nom de Matt :** en attente de sa réponse.
+
+## Prix en ligne — codés (2026-12-10, Taktak)
+- Source de vérité = prix affiche de Clover (caisse). `clone-pppmtl/src/lib/mode-pricing.ts` : ramassage = affiche × 1,15 ; livraison = affiche × 1,20 ; Bol Choix du Chef × 1,40 (règle codée + testée ; les 3 bols ne sont pas au menu en ligne, décision de Matt).
+- Options DUO +2,50 $ / TRIO +5 $ / COMBO +7 $ : montants fixes déjà portés par les groupes d'options Clover (non multipliés).
+- Serveur : `priceCloverCart` (Clover) et `order-service` (catalogue) recalculent selon `orderType` (PICKUP/DELIVERY) ; jamais depuis le navigateur. Menu affiché = prix ramassage (mode par défaut).
+- Correction d'une note antérieure : le prix du catalogue n'est PAS le prix Clover ; Clover = affiche, l'ancien catalogue = livraison (17 écarts d'origine PPP).
+- Limite connue : le panier client affiche le prix ramassage ; le prix livraison est facturé côté serveur (total checkout). Affichage du prix livraison dans l'UI = reste à faire.
+- Vérifié : tsc 0 erreur ; vitest 278 réussis / 14 ignorés (PG) ; lint 0 erreur.
