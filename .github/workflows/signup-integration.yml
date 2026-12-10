@@ -78,6 +78,8 @@ jobs:
             assert.equal(await sessions.allow('test'),false);
             const operatorToken=randomBytes(32).toString('base64url');
             await pool.query("INSERT INTO inntime_privacy_operators(credential_hash) VALUES ($1)",[createHash('sha256').update(operatorToken).digest()]);
+            const secondOperatorToken=randomBytes(32).toString('base64url');
+            await pool.query("INSERT INTO inntime_privacy_operators(credential_hash) VALUES ($1)",[createHash('sha256').update(secondOperatorToken).digest()]);
             const {rows:requests}=await pool.query("SELECT id,kind FROM inntime_privacy_requests WHERE customer_id=$1",[id]);
             const req=kind=>requests.find(r=>r.kind===kind).id;
             const opts={operatorToken,identityVerified:true,decision:'complete'};
