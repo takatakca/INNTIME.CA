@@ -17,7 +17,14 @@ describe("MontrealHub app catalog", () => {
   it("lists the real menu with absolute photo links", () => {
     expect(catalog.items.length).toBeGreaterThan(100);
     for (const item of catalog.items) {
-      expect(item.image.startsWith("https://inntime.ca/")).toBe(true);
+      if (item.id === "brochette-de-porc" || item.id === "brochette-de-poulet") {
+        expect(item.thumb).toBe(item.image);
+        expect(item.image).toBe("");
+        expect(item.price).toBe(5.75);
+        expect(item.orderable).toBe(true);
+      } else {
+        expect(item.image.startsWith("https://inntime.ca/")).toBe(true);
+      }
       expect(item.name.fr.length).toBeGreaterThan(0);
     }
     expect(catalog.categories.every((c) => c.count > 0)).toBe(true);

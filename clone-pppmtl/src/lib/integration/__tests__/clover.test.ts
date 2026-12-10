@@ -2,7 +2,6 @@ import { modePrice } from "@/lib/mode-pricing";
 import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cloverItemMap } from "@/config/clover-item-map";
-import { generatedItems } from "@/data/catalog.generated";
 import { menuItems } from "@/data/menu";
 import { cloverSlotFor, cloverSnapshot } from "@/data/clover/overlay";
 import { cloverPhotoIds } from "@/data/clover/photos.generated";
@@ -203,13 +202,13 @@ describe("site slot -> Clover item map", () => {
     const clovers = cloverItemMap.map((s) => s.clover);
     expect(new Set(sites).size).toBe(sites.length);
     expect(new Set(clovers).size).toBe(clovers.length);
-    const unmapped = generatedItems.filter((i) => !sites.includes(i.id)).map((i) => i.id);
+    const unmapped = menuItems.filter((i) => !sites.includes(i.id)).map((i) => i.id);
     expect(unmapped).toEqual([]);
     const byId = new Map(cloverSnapshot.items.map((i) => [i.id, i]));
     for (const slot of cloverItemMap) {
       expect(byId.get(slot.clover)?.name, slot.site).toBe(slot.cloverName);
     }
-    expect(cloverItemMap).toHaveLength(generatedItems.length);
+    expect(cloverItemMap).toHaveLength(menuItems.length);
   });
 
   it("gives every site item its real Clover price, options and (when there is one) photo", () => {
@@ -245,9 +244,7 @@ describe("site slot -> Clover item map", () => {
       "trio-4-2-burgers-poulet-frite-breuvage-gazeuse",
       "trio-1-2-hamburgers-frite-breuvage-gazeuse",
     ];
-    const drift = generatedItems.filter(
-      (i) => !corrected.includes(i.id) && siteSlug(i.nameFr) !== i.id,
-    );
+    const drift = menuItems.filter((i) => !corrected.includes(i.id) && siteSlug(i.nameFr) !== i.id);
     expect(drift.map((i) => i.id)).toEqual([]);
   });
 });
@@ -255,8 +252,14 @@ describe("site slot -> Clover item map", () => {
 describe("Clover inventory rules", () => {
   it("never lets a staff-only, in-store or archived category into the snapshot", () => {
     expect(cloverSnapshot.categories.some((c) => INTERNAL_CATEGORY.test(c.name))).toBe(false);
-    // 176 sold in Clover + 2 mapped items Clover stopped selling, kept unavailable.
-    expect(cloverSnapshot.items).toHaveLength(178);
+    // The two discontinued mapped items stay unavailable for saved carts.
+    expect(cloverSnapshot.items.filter((i) => i.available)).toHaveLength(195);
+    expect(
+      cloverSnapshot.items
+        .filter((i) => !i.available)
+        .map((i) => i.name)
+        .sort(),
+    ).toEqual(["CLEAN WATER", "Cheesecake CHOCOLAT CHIPS"]);
     expect(cloverSnapshot.categories).toHaveLength(18);
   });
 

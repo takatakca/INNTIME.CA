@@ -98,6 +98,7 @@ export function MenuItemImage({
   const markStatus = (next: MenuImageLoadStatus) => {
     setLoadState((previous) => markImageStatus(previous, src, next));
   };
+  if (!src) return null;
   const box = BOX[variant ?? size];
 
   return (
