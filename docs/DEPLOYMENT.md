@@ -18,3 +18,14 @@ npm test génère maintenant les pages françaises et site/en/ depuis les mêmes
 Une publication autorisée doit inclure site/en/, site/assets/menu.js, site/assets/style.css et sitemap.xml ; le serveur doit servir /en/ via /en/index.html. FR et EN utilisent la même source de prix et des préférences favorites locales uniquement.
 
 Une CI verte n'est pas une preuve LIVE. inntime.ca continue de servir WooCommerce; l'autre dépôt cake-concierge revendique aussi le domaine. Sans accord de Matt, preuve de sauvegarde/restauration, hôte réel et vérification des liens de commande, NE PAS modifier DNS, encaisser, commander, déployer ou envoyer de messages.
+
+
+## 2026-12-09 20:19 EST — Matt a confirmé le domaine; nouveaux contrôles de mise en ligne
+
+Matt, 2026-12-09 17:37: « (d) Pizza Inntime : avancer la mise en ligne, domaine confirmé par Matt, sans rien payer. »
+
+Le domaine cible de Pizza Inntime est maintenant confirmé par Matt; l'ancien préalable « obtenir le choix du domaine » est clos pour ce projet. Les autres barrières restent obligatoires : accès vérifié à l'hébergement, identification de l'origine qui sert actuellement WooCommerce, sauvegarde checksum et restauration réellement testée, rollback documenté, validation des données commerciales, puis tests sur une cible de préproduction approuvée. Le dépôt privé `takatakca/cake-concierge` revendique aussi le domaine et son runbook indique que son déploiement Cloudflare est manuel et désactivé par défaut. Aucune modification de ce dépôt ou de la boutique existante n'est autorisée dans cette reprise.
+
+PR #4 HEAD `732103383ac5a978b1b3d3ffbdfe24d9ee95e567`; CI PR #48447151744 et push #48447144219 SUCCESS (npm test + vérification des artefacts `site/`). Cela vérifie le build commité, pas l'hôte public. La lecture directe du domaine a échoué dans l'accès Web et l'index public encore disponible affiche la boutique de gâteaux. Aucun accès Coolify/Contabo/SSH/DNS n'est exposé par les outils présents; aucune voie de déploiement de production n'est configurée dans les fichiers de workflow de cette PR.
+
+Aucun paiement, aucun achat, aucune modification DNS, aucun merge ni déploiement n'a été fait. Ne pas déclarer LIVE et ne pas envoyer le courriel TERMINÉ avant vérification réelle du domaine.
