@@ -270,3 +270,18 @@ Photos Canva DAGS5jMYusE et DAGT3QM8EBE : les deux pages déjà inspectées ne s
 Production : conflit domaine inchangé; aucune décision ni preuve d'accès Coolify/Contabo, aucune sauvegarde/checksum/restauration/rollback. Domaine public pas certifié Pizza Inntime. Aucun DNS, merge, déploiement, commande ou paiement. Les tests locaux/CI ne sont pas une preuve LIVE.
 
 Journaux GitHub et Drive mis à jour dans cette reprise. Statut global NON FINALISÉ; ne pas envoyer TERMINÉ.
+
+
+## 2026-12-09 20:19 EST — décision de domaine confirmée; préparation LIVE poursuivie, publication bloquée
+
+Matt, 2026-12-09 17:37: « (d) Pizza Inntime : avancer la mise en ligne, domaine confirmé par Matt, sans rien payer. »
+
+Interprétation actuelle : Matt a confirmé `inntime.ca` comme domaine cible de Pizza Inntime dans ce dépôt `takatakca/INNTIME.CA`. L'ancien point « choix du domaine par Matt en attente » est donc supersédé. Cette décision n'est ni une preuve de sauvegarde/restauration, ni une preuve que l'hôte est prêt, ni une autorisation de payer, de modifier DNS, de fusionner ou de déployer un changement non vérifié.
+
+Vérifications de cette reprise : PR #4 OPEN, DRAFT, UNMERGED; 65 fichiers, 219 commits avant les mises à jour documentaires, HEAD `732103383ac5a978b1b3d3ffbdfe24d9ee95e567`; aucune review ni commentaire. CI PR #48447151744 et push #48447144219 SUCCESS sur ce SHA; les deux jobs `build-check` ont exécuté `npm test` et `git diff --exit-code -- site` avec succès. Le statut combiné GitHub ne retourne aucun contexte. La PR ne contient aucun workflow de déploiement de production dans sa liste de fichiers modifiés.
+
+Le domaine public n'est pas certifié Pizza Inntime : la lecture HTTP directe via l'accès Web n'a pas abouti; l'index public disponible, exploré le mois dernier, montre encore l'ancienne boutique WooCommerce de gâteaux. Le dépôt privé `takatakca/cake-concierge` existe et son README revendique également `https://inntime.ca`; il décrit un déploiement Cloudflare manuel, désactivé par défaut et conditionné à des variables/secrets/environnement approuvés. Aucun accès Coolify/Contabo/SSH ou tableau de bord DNS/hébergement n'est disponible via les outils de cette session. La sauvegarde avec checksum, restauration testée et rollback de l'actuelle boutique n'est pas prouvée. Ne pas modifier `cake-concierge`, WordPress/WooCommerce ou l'hébergement existant.
+
+Google Drive a été recontrôlé via le répertoire de plugins : `google-drive` = `DISABLED_BY_ADMIN`, `installation_policy=NOT_AVAILABLE`, `installed=false`. Les notes Drive n'ont donc pas pu être relues ni synchronisées; seul un administrateur de l'espace peut réactiver l'intégration.
+
+Aucune dépense, aucun paiement, aucun changement DNS, aucun merge, aucun déploiement, aucun changement à la boutique de gâteaux et aucun email TERMINÉ. Les données commerciales non résolues (courriel de marque, horaires/adresses conflictuels, exceptions de prix, visuels approuvés) demeurent des points de validation avant certification. Prochaine étape bloquante : obtenir accès/confirmation de l'hôte, un backup restaurable et un rollback vérifié; ensuite préparer une publication statique non destructive sur une cible approuvée, tester cette cible, puis seulement envisager le cutover après approbations spécifiques.
