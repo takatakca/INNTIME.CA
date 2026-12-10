@@ -33,3 +33,26 @@ Maintenir la règle : aucun achat ni opération externe LIVE sans oui spécifiqu
 - **Alerte fraude « appel en cours » :** snippet non fourni, rien inventé ; à câbler quand le snippet est fourni.
 - **Textes secondaires du clone (FAQ, aide, légal, /offers, /rewards) :** relecture humaine texte par texte reste à faire ; /offers et /rewards reprennent la mécanique PPP en attendant les vraies offres Inntime.
 - **Articles Clover manquants — comparaison vérifiée le 2026-12-10** (snapshot Clover 2026-10-29 dans `clone-pppmtl/src/data/clover/inventory.snapshot.json` vs catalogue v3, 198 fiches, `data/menu.json`) : voir `docs/CLOVER_ECART_2026-12-10.md`. Résumé : 30 fiches v3 absentes du registre Clover (dont 16 variantes de taille des 8 sous-marins présents sans taille ; hors variantes : 14). Menu du clone : 167 articles ; 53 fiches v3 absentes du clone (dont 25 hors variantes de nom/taille). Le menu du clone n'est donc PAS complet aujourd'hui — à compléter par la session PC. Matt doit dire lesquels des articles listés sont les bons (il s'attendait à un menu déjà finalisé).
+
+## 2026-12-10 — décisions de Matt (suite, mêmes règles que BMBD)
+
+- **CRÉER dans Clover (11 articles, prix v3 ramassage = prix Clover) :**
+  - Gâteau entier — au choix (Desserts) — 58,95 $
+  - Cheesecake entier — au choix (Desserts) — 60,00 $
+  - Brochette de Porc (Pita / Wrap / Assiette) — 5,00 $
+  - Brochette de Poulet (Pita / Wrap / Assiette) — 5,00 $
+  - Sauce extra (EXTRA) — 1,50 $
+  - Extra garniture — salades (EXTRA) — 3,50 $
+  - Extra sauce — burgers (EXTRA) — 1,00 $
+  - Extra pizza — Fromage (EXTRA) — 3,99 $
+  - Extra pizza — Garniture (EXTRA) — 2,00 $
+  - Extra pizza — Viande (EXTRA) — 3,99 $
+  - Substitution — petite poutine (EXTRA) — 4,00 $
+  Matt : les extras ne doivent jamais manquer. Création à faire là où Clover est accessible (session PC ÉCRAN 10, tableau de bord Clover) — pas d'accès Clover depuis le nuage ; après création, rafraîchir le snapshot Clover et régénérer le catalogue du clone.
+- **Promos emporter ×3 — téléphone seulement, affichées sur le site, pas de commande en ligne :** Promo — Repas familial (40,99 $) ; Promo — Super familial (59,99 $) ; Promo — Une pizza large 14" (16,99 $). Prix v3 ramassage. Le site les affiche (mode ramassage) sans commande en ligne.
+- **Bols Choix du Chef ×3 — promotions/marketing, n'apparaissent PAS dans le menu en ligne :** Salade régulière (6,99 $) ; Salade César (8,99 $) ; Salade grecque (10,99 $) — prix v3/Clover. Ils sont déjà dans Clover (disponibles) et déjà absents du menu du clone : à garder ainsi. Non achetables en ligne.
+- **LOGO : le nouveau logo vient de la librairie ChatGPT de takatak.ca@gmail.com — jamais les vieilles photos de Canva.** Correction de la note du 2026-12-10 01:33 : le fichier Drive « Logo Pizza Inntime.png » retrouvé dans le dossier Pizza Inntime est de provenance non vérifiée (peut être un ancien export Canva) — ne pas le poser sans l'avoir confirmé identique à la version de la librairie ChatGPT. La session PC récupère le nouveau logo dans la librairie et le pose.
+- **Gâteau Oréo :** déjà 7,99 $ dans v3 et dans Clover, comme tous les autres gâteaux (7,99 $ ; cheesecakes 8,25 $) — la règle de Matt (« même prix que les autres gâteaux ») est déjà respectée pour Inntime. AUCUNE correction à 8,00 $ : le 8,00 $ était l'état Clover de BMBD, pas celui d'Inntime. Ne pas appliquer.
+- **Sous-marins ×8 :** déjà en ligne dans le menu du clone (entrées uniques, prix 7 po : 9,00–9,50 $). Les variantes 14 po de v3 (16,00–17,50 $) ne sont pas des articles Clover distincts — question ouverte : Matt doit dire s'il veut les 14 po créés comme articles séparés.
+- **Orthographe du nom de Matt :** toujours en attente de sa réponse (Barnard vs Bernard, Matthieu vs Mathieu) — ne rien changer en attendant.
+- **Suite :** fusion PR #3 via ÉCRAN 10, déploiement Coolify/Contabo, bascule DNS, vérification en ligne, puis avis TERMINÉ. Pas d'avis TERMINÉ avant la preuve en ligne.
