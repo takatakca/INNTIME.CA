@@ -29,7 +29,9 @@ export function OrderSheet() {
   const direct = channels.find((c) => c.id === "direct");
   const pppPhone = channels.find((c) => c.id === "phone");
   const phone =
-    brand.id === DEFAULT_BRAND_ID ? pppPhone : { ...pppPhone, href: `tel:${brandPhone(brand).e164}` };
+    brand.id === DEFAULT_BRAND_ID
+      ? pppPhone
+      : { ...pppPhone, href: `tel:${brandPhone(brand).e164}` };
 
   const beginDirect = () => {
     const result = startOrder({ locationId, mode, channel: "direct" });

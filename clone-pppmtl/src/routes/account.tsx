@@ -19,7 +19,8 @@ export const Route = createFileRoute("/account")({
       { name: "robots", content: "noindex" },
       {
         name: "description",
-        content: "Your Pizza Inntime NDG account: recent orders, rewards points, favourites and gift cards.",
+        content:
+          "Your Pizza Inntime NDG account: recent orders, rewards points, favourites and gift cards.",
       },
       { property: "og:title", content: "My Pizza Inntime Account" },
       { property: "og:description", content: "Recent orders, rewards, favourites and gift cards." },

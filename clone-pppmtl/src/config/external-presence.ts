@@ -55,7 +55,8 @@ export const orderingChannels: OrderingChannelConfig[] = [
     id: "doordash",
     name: "DoorDash",
     // Store 28519423 (6280 av. Somerled), public menu verified 2026-12-05.
-    orderingUrl: "https://www.doordash.com/en-US/store/pizza-intime-24-7-montr%C3%A9al-nord-28519423/",
+    orderingUrl:
+      "https://www.doordash.com/en-US/store/pizza-intime-24-7-montr%C3%A9al-nord-28519423/",
     supportUrl: "https://help.doordash.com/en-ca/consumers",
     trackingUrl: "https://www.doordash.com/orders/",
     logo: "/brands/doordash.svg",

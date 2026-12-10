@@ -17,7 +17,9 @@ import {
   type Brand,
   type ExtraItem,
   type Kitchen,
-  type KitchenId, DEFAULT_BRAND_ID } from "@/config/brands";
+  type KitchenId,
+  DEFAULT_BRAND_ID,
+} from "@/config/brands";
 import { cloverItemMap } from "@/config/clover-item-map";
 import { menuRepository } from "@/lib/menu-repository";
 import type { MenuItem } from "@/data/menu";
@@ -46,7 +48,11 @@ export function googleMapsUrl(cid: string): string {
 /** Brands cooking in one kitchen (Pizza Inntime first, then A–Z). */
 export function brandsInKitchen(kitchen: KitchenId): Brand[] {
   return BRANDS.filter((b) => b.kitchens.some((k) => k.kitchen === kitchen)).sort((a, b) =>
-    a.id === DEFAULT_BRAND_ID ? -1 : b.id === DEFAULT_BRAND_ID ? 1 : a.name.localeCompare(b.name, "fr"),
+    a.id === DEFAULT_BRAND_ID
+      ? -1
+      : b.id === DEFAULT_BRAND_ID
+        ? 1
+        : a.name.localeCompare(b.name, "fr"),
   );
 }
 

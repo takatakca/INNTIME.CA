@@ -18,7 +18,8 @@ export const Route = createFileRoute("/account_/sign-in")({
       { title: "Sign in to Pizza Inntime | Pizza Inntime NDG" },
       {
         name: "description",
-        content: "Sign in to your Pizza Inntime account to reorder faster from Pizza Inntime in NDG.",
+        content:
+          "Sign in to your Pizza Inntime account to reorder faster from Pizza Inntime in NDG.",
       },
       { property: "og:title", content: "Sign in to Pizza Inntime" },
       { property: "og:description", content: "Reorder faster with your Pizza Inntime account." },

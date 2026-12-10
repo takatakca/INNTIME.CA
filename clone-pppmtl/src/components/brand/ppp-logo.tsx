@@ -36,13 +36,13 @@ export function PPPLogo({
   const brand = useBrand();
   return (
     <span className="flex items-center gap-2">
-      {(
+      {
         <span
           className={`block shrink-0 [&>svg]:h-full [&>svg]:w-full ${MARK_BOX[variant]} ${className}`}
           // Built from the brand config only (no user input).
           dangerouslySetInnerHTML={{ __html: brandMarkSvg(brand) }}
         />
-      )}
+      }
       {withWordmark && (
         <span className="font-display text-lg uppercase leading-none tracking-wide">
           {brand.name}

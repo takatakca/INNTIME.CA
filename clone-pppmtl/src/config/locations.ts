@@ -107,9 +107,20 @@ const emptySocial: LocationSocial = { facebook: null, instagram: null, tiktok: n
 
 export const NDG_LOCATION_ID = "loc-ndg-somerled";
 
-const HOURS_ALL_DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] as const;
+const HOURS_ALL_DAYS = [
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+] as const;
 const dailyHours = (opens: string, closes: string) =>
-  Object.fromEntries(HOURS_ALL_DAYS.map((d) => [d, [{ opens, closes }]])) as Record<string, { opens: string; closes: string }[]>;
+  Object.fromEntries(HOURS_ALL_DAYS.map((d) => [d, [{ opens, closes }]])) as Record<
+    string,
+    { opens: string; closes: string }[]
+  >;
 
 function inntimeLocation(input: {
   id: string;
@@ -138,9 +149,21 @@ function inntimeLocation(input: {
     statusNote: null,
     openingHours: input.hours ? dailyHours(input.hours.opens, input.hours.closes) : null,
     specialHours: null,
-    google: { listingUrl: null, reviewsUrl: null, ...mapsFor(full), rating: null, reviewCount: null, lastSyncedAt: null },
+    google: {
+      listingUrl: null,
+      reviewsUrl: null,
+      ...mapsFor(full),
+      rating: null,
+      reviewCount: null,
+      lastSyncedAt: null,
+    },
     social: emptySocial,
-    ordering: { ...emptyOrdering, direct: input.direct, doorDash: input.doorDash, clover: externalPresence.ordering.clover },
+    ordering: {
+      ...emptyOrdering,
+      direct: input.direct,
+      doorDash: input.doorDash,
+      clover: externalPresence.ordering.clover,
+    },
     discovery: { birdeye: null, restoEnLigne: null },
     legacy: {},
     support: {

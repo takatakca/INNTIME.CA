@@ -22,7 +22,9 @@ import {
   formatTime,
   type Brand,
   type ExtraItem,
-  type KitchenId, DEFAULT_BRAND_ID } from "@/config/brands";
+  type KitchenId,
+  DEFAULT_BRAND_ID,
+} from "@/config/brands";
 import {
   brandItems,
   brandsInKitchen,
@@ -449,10 +451,7 @@ function SameKitchen({ brand }: { brand: Brand }) {
           >
             {t("Same kitchen, more restaurants", "Même cuisine, d’autres restaurants")}
           </h2>
-          <Link
-            to="/menu"
-            className="shrink-0 text-sm font-semibold text-accent focus-ppp"
-          >
+          <Link to="/menu" className="shrink-0 text-sm font-semibold text-accent focus-ppp">
             {t("See all", "Tout voir")}
           </Link>
         </div>

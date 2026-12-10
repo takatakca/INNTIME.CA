@@ -20,7 +20,15 @@ describe("brand registry", () => {
   });
 
   it("resolves every host (brand domain, www, preview, unknown) to Pizza Inntime", () => {
-    for (const host of ["inntime.ca", "www.inntime.ca", "preview.inntime.ca", "localhost:3000", "x.sslip.io", "", null]) {
+    for (const host of [
+      "inntime.ca",
+      "www.inntime.ca",
+      "preview.inntime.ca",
+      "localhost:3000",
+      "x.sslip.io",
+      "",
+      null,
+    ]) {
       expect(resolveBrandId(host)).toBe("inntime");
     }
     expect(isPreviewHost("preview.inntime.ca")).toBe(true);

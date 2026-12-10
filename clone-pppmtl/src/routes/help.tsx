@@ -182,7 +182,11 @@ function HelpPage() {
                     to="/account"
                     className="press-tap bg-primary px-6 py-3.5 font-display text-xl uppercase leading-none text-primary-foreground focus-ppp"
                   >
-                    {t("Open My Pizza Inntime", "Ouvrir Mon Pizza Inntime", "Abrir Mi Pizza Inntime")}
+                    {t(
+                      "Open My Pizza Inntime",
+                      "Ouvrir Mon Pizza Inntime",
+                      "Abrir Mi Pizza Inntime",
+                    )}
                   </Link>
                   <Link
                     to="/account/forgot-password"

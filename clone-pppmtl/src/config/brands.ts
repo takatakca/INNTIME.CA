@@ -233,7 +233,12 @@ export const BRANDS: Brand[] = [
     heroItems: [],
     kitchens: both(
       [
-        { platform: "doordash", store: "28519423", live: true, note: "public menu verified 2026-12-05" },
+        {
+          platform: "doordash",
+          store: "28519423",
+          live: true,
+          note: "public menu verified 2026-12-05",
+        },
         {
           platform: "ubereats",
           uuid: "5d836bb5-7e95-5c65-a28f-d0066818349e",

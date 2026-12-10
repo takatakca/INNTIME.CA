@@ -108,7 +108,9 @@ function AboutPage() {
           <div className="mx-auto grid max-w-[80rem] items-center gap-8 px-3 py-10 sm:px-6 sm:py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:py-20">
             <div>
               <Reveal>
-                <Eyebrow>{t("Pizza Inntime — our story", "Pizza Inntime — notre histoire")}</Eyebrow>
+                <Eyebrow>
+                  {t("Pizza Inntime — our story", "Pizza Inntime — notre histoire")}
+                </Eyebrow>
               </Reveal>
               <Reveal delay={90}>
                 <h1 className="clip-rise mt-3 font-display text-[2.6rem] uppercase leading-[0.86] sm:text-7xl lg:text-8xl">
@@ -148,7 +150,7 @@ function AboutPage() {
 
             <Reveal delay={140} className="relative">
               <div className="clip-rise relative aspect-[4/3] overflow-hidden border border-border sm:aspect-[5/4]">
-<div className="h-full w-full bg-card" aria-hidden="true" />
+                <div className="h-full w-full bg-card" aria-hidden="true" />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent" />
                 <span className="absolute bottom-3 left-3 bg-background/85 px-2 py-1 font-display text-[0.55rem] uppercase tracking-[0.3em]">
                   {t("Montréal", "Montréal")}
@@ -166,7 +168,10 @@ function AboutPage() {
               <h2 className="mt-2 font-display text-4xl uppercase leading-[0.88] sm:text-6xl">
                 {openCount === 2
                   ? t("Two kitchens. One Pizza Inntime.", "Deux cuisines. Un seul Pizza Inntime.")
-                  : t("Pizza Inntime is growing across Montréal.", "Pizza Inntime grandit à travers Montréal.")}
+                  : t(
+                      "Pizza Inntime is growing across Montréal.",
+                      "Pizza Inntime grandit à travers Montréal.",
+                    )}
               </h2>
             </Reveal>
             <div className="mt-8 flex flex-col gap-px bg-border">

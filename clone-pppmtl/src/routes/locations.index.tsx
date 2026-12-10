@@ -22,7 +22,8 @@ export const Route = createFileRoute("/locations/")({
       { property: "og:title", content: "Pizza Inntime Locations" },
       {
         property: "og:description",
-        content: "Find an open Pizza Inntime, see what's coming soon, and read our location history.",
+        content:
+          "Find an open Pizza Inntime, see what's coming soon, and read our location history.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: canonicalUrl("/locations") },

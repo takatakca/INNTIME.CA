@@ -46,7 +46,7 @@ export function LocationsSection() {
         {/* Store visual + map */}
         <Reveal className="relative">
           <div className="relative h-56 overflow-hidden lg:h-[22rem]">
-<div className="h-full w-full bg-card" aria-hidden="true" />
+            <div className="h-full w-full bg-card" aria-hidden="true" />
             <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/25 to-transparent" />
             <p className="absolute bottom-3 left-4 font-display text-4xl uppercase leading-[0.85] lg:text-6xl">
               {t("Your Pizza Inntime", "Votre Pizza Inntime")}

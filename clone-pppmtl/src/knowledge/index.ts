@@ -189,7 +189,6 @@ export const knowledgeFacts: KnowledgeFact[] = [
     keywords: ["rewards", "points", "recompenses", "recompensas", "loyalty", "fidelite"],
     confidence: "confirmed",
   },
-
 ];
 
 export function factsForTopic(topic: KnowledgeTopic): KnowledgeFact[] {

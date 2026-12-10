@@ -86,7 +86,10 @@ export const pppBusiness = {
 
   hours: {
     weekly: Object.fromEntries(
-      ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"].map((d) => [d, [{ opens: "11:00", closes: "23:00" }]]),
+      ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"].map((d) => [
+        d,
+        [{ opens: "11:00", closes: "23:00" }],
+      ]),
     ) as HoursConfig["weekly"],
     specialHours: null,
     holidayHours: null,

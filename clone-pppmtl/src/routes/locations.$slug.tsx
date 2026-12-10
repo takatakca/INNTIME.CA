@@ -131,7 +131,10 @@ function LocationDetailPage() {
               to="/locations"
               className="mt-4 inline-block bg-primary px-5 py-3 font-display text-lg uppercase leading-none text-primary-foreground focus-ppp"
             >
-              {t("Find another Pizza Inntime location", "Trouver un autre emplacement Pizza Inntime")}
+              {t(
+                "Find another Pizza Inntime location",
+                "Trouver un autre emplacement Pizza Inntime",
+              )}
             </Link>
           </div>
         )}

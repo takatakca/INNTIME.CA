@@ -101,7 +101,10 @@ export function DeliveryAddressForm({
             onChange={(e) => set("save", e.target.checked)}
             className="h-4 w-4 accent-[oklch(0.55_0.2_25)]"
           />
-          {t("Save this address to my Pizza Inntime account", "Enregistrer cette adresse à mon compte Pizza Inntime")}
+          {t(
+            "Save this address to my Pizza Inntime account",
+            "Enregistrer cette adresse à mon compte Pizza Inntime",
+          )}
         </label>
       )}
 
