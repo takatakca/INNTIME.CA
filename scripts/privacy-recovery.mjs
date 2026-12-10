@@ -30,3 +30,5 @@ export async function approveMailboxRecovery(pool,{recoveryId,operatorToken,rete
   await client.query("COMMIT");return {approved:2,completed:true,customer};
  }catch(e){await client.query("ROLLBACK");throw e;}finally{client.release();}
 }
+
+// Dual-operator recovery is intentionally offline-only; never expose approval through customer HTTP routes.
