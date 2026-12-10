@@ -48,6 +48,8 @@ jobs:
           set -euxo pipefail
           NODE_EXTRA_CA_CERTS=/tmp/test-cert.pem node --input-type=module <<'JS'
           import pg from 'pg';
+          import {randomBytes,createHash} from 'node:crypto';
+          import {resolvePrivacyRequest} from './scripts/privacy-resolution.mjs';
           import {createServer as createHttpsServer} from 'node:https';
           import nodemailer from 'nodemailer';
           import {SMTPServer} from 'smtp-server';
@@ -67,7 +69,9 @@ jobs:
           await new Promise(r=>smtp.listen(587,'127.0.0.1',r));
           let server,browser;
           try{
-            for(const f of ['signup-schema.sql','signup-session.sql','privacy-schema.sql','privacy-email.sql'])await pool.query(readFileSync('scripts/'+f,'utf8'));
+            for(const f of ['signup-schema.sql','signup-session.sql','privacy-schema.sql','privacy-email.sql','privacy-operator.sql'])await pool.query(readFileSync('scripts/'+f,'utf8'));
+            const operatorToken=randomBytes(32).toString('base64url');
+            await pool.query('INSERT INTO inntime_privacy_operators(credential_hash) VALUES ($1)',[createHash('sha256').update(operatorToken).digest()]);
             const origin='https://localhost:8765';
             const send=smtpVerification(nodemailer,{host:'localhost',port:587,user:'test',password:'isolated',from:'test@example.invalid',origin});
             const sessions=customerSessions(pool,'isolated-test-secret-not-for-production-123');
@@ -122,10 +126,27 @@ jobs:
                 const [confirmation]=await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/privacy/email/confirm')&&r.request().method()==='POST',{timeout:10000}),page.locator('#confirm').click()]);
                 assert.equal(confirmation.status(),200);
               }
-              const {rows:[challenge]}=await pool.query("SELECT old_confirmed,new_confirmed FROM inntime_email_corrections c JOIN inntime_privacy_requests r ON r.id=c.request_id JOIN inntime_customers u ON u.id=r.customer_id WHERE u.email=$1 AND c.new_email=$2", [lang+'@example.invalid','new-'+lang+'@example.invalid']);
+              const {rows:[challenge]}=await pool.query("SELECT r.id AS request_id,old_confirmed,new_confirmed FROM inntime_email_corrections c JOIN inntime_privacy_requests r ON r.id=c.request_id JOIN inntime_customers u ON u.id=r.customer_id WHERE u.email=$1 AND c.new_email=$2", [lang+'@example.invalid','new-'+lang+'@example.invalid']);
               assert.equal(challenge.old_confirmed,true);
               assert.equal(challenge.new_confirmed,true);
               console.log('PASS localized dual-mailbox correction UI and confirmation '+lang);
+              await resolvePrivacyRequest(pool,{requestId:challenge.request_id,decision:'complete',operatorToken,identityVerified:true,retentionCleared:true,correctEmail:true});
+              assert.equal(await page.evaluate(async()=> (await (await fetch('/api/session')).json()).registered),false);
+              const beforeLogin=messages.length;
+              const loginResponse=await page.evaluate(async lang=>{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'new-'+lang+'@example.invalid',locale:lang})});return r.status;},lang);
+              assert.equal(loginResponse,202);
+              assert.equal(messages.length,beforeLogin+1);
+              const loginMail=decodeMail(messages.at(-1));
+              assert.ok(loginMail.includes('/login/verify'));
+              const loginToken=loginMail.match(/token=([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/)?.[1];
+              assert.ok(loginToken);
+              await page.goto(origin+'/login/verify?token='+loginToken);
+              const [loginConfirmation]=await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/login/verify')&&r.request().method()==='POST',{timeout:10000}),page.locator('#confirm').click()]);
+              assert.equal(loginConfirmation.status(),200);
+              assert.equal(await page.evaluate(async()=> (await (await fetch('/api/session')).json()).registered),true);
+              const replay=await page.evaluate(async token=>(await fetch('/api/login/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})})).status,loginToken);
+              assert.equal(replay,400);
+              console.log('PASS real SMTP TLS reconnect after correction and replay rejection '+lang);
               await page.goto('https://localhost:8765/'+(lang==='fr'?'':lang+'/'));
               await page.locator('.customer-help button').click({timeout:10000});
               assert.equal(await page.locator('.customer-help button').getAttribute('aria-expanded'),'true');
