@@ -43,3 +43,8 @@ Aucune opération d'hébergement, DNS, merge, paiement ou déploiement. Aucun ac
 ## 2026-12-10 01:42 EST — nouveau résultat d'intégration
 
 Le build du HEAD précédent est vert (48488804554); l'intégration PostgreSQL/SMTP a échoué au scénario de récupération mailbox car le workflow test ne créait pas le second opérateur référencé. Un second opérateur distinct est maintenant créé dans le workflow de test (commit f048949d4d7e213cd5d0f3a491d96772b1ebb946); CI de ce commit non encore disponible. Aucune preuve LIVE, aucun accès hébergement ou sauvegarde/restauration/rollback. Le domaine public n'a pas pu être ouvert directement; l'index ancien montre la boutique de gâteaux. Ne pas déployer ni toucher à l'existant.
+
+
+## 2026-12-10 01:45 EST — retest CI en cours
+
+Le workflow d'intégration contenait deux déclarations `const secondOperatorToken` à la suite d'une mise à jour concurrente; l'une a été supprimée, en conservant le second opérateur distinct nécessaire au test de récupération. Nouveau HEAD de code `a78f8d8e1a9aed561905714997e25b45afd3ec29`; runs build 48489000447 et intégration 48489000505 en cours. Le run précédent échouait sur SyntaxError duplicate declaration. Aucune preuve LIVE, accès hébergement ou sauvegarde/restauration/rollback. Aucune action production.
