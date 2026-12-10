@@ -1,0 +1,53 @@
+name: Mobile layout
+on:
+  push:
+    branches: [taktak/pricing-language-20261207]
+    paths: ['.github/workflows/mobile-layout.yml','scripts/build.mjs','scripts/help-client.js']
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          import {createSiteServer} from './scripts/serve.mjs';
+          const server=createSiteServer();
+          await new Promise(r=>server.listen(8765,'127.0.0.1',r));
+          const browser=await chromium.launch();
+          try{
+            for(const lang of ['fr','en','es'])for(const width of [320,390,768]){
+              const context=await browser.newContext({locale:lang,viewport:{width,height:844}});
+              await context.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+              const page=await context.newPage();
+              for(const file of ['','menu.html','adresses.html','mentions-legales.html']){
+                await page.goto('http://127.0.0.1:8765/'+(lang==='fr'?'':lang+'/')+file);
+                await page.locator('.customer-help button').waitFor();
+                for(const fraction of [0,.5,1]){
+                  const result=await page.evaluate(async fraction=>{
+                    window.scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*fraction);
+                    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+                    const h=document.querySelector('.customer-help button').getBoundingClientRect();
+                    const visible=h.top<innerHeight&&h.bottom>0;
+                    const overlap=visible&&[...document.querySelectorAll('main a,main button')].some(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<h.bottom&&r.bottom>h.top&&r.left<h.right&&r.right>h.left;});
+                    return {overlap,overflow:document.documentElement.scrollWidth>innerWidth,offenders:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(e=>e.tagName+'.'+String(e.className))};
+                  },fraction);
+                  assert.equal(result.overlap,false,lang+' '+width+' '+file+' '+fraction+' overlap');
+                  assert.equal(result.overflow,false,lang+' '+width+' '+file+' overflow '+JSON.stringify(result.offenders));
+                }
+                console.log('PASS layout '+lang+' '+width+' '+(file||'home'));
+              }
+              await context.close();
+            }
+          }finally{await browser.close();await new Promise(r=>server.close(r));}
+          JS

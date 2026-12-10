@@ -1,14 +1,32 @@
 // Static site generator for inntime.ca. Zero dependencies. Run: node scripts/build.mjs
 // Inputs : data/menu.json (from the master catalogue v3), data/site.json (canonical company data)
 // Outputs: site/*.html, site/assets/*, sitemap.xml, robots.txt
+import { privacyNotice } from "./privacy-policy.mjs";
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { spanishPages } from "./es-pages.mjs";
 import { englishPages } from "./en-pages.mjs";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "site");
 const menu = JSON.parse(readFileSync(join(root, "data/menu.json"), "utf8"));
+// Keep source v3 intact; derive DoorDash pickup from the original base in cents.
+for (const c of menu.categories) for (const i of c.items) {
+  if (i.formats) {
+    i.formats = i.formats.replace(/(\d+,\d{2})\s*\$\s*→\s*(\d+,\d{2})\s*\$/g, (_, base, delivery) => {
+      const cents = Math.round(Number(base.replace(",", ".")) * 100);
+      const pickup = (Math.round(cents * 115 / 100) / 100).toFixed(2).replace(".", ",");
+      return base + " $ / " + pickup + " $ / " + delivery + " $";
+    });
+  }
+  const baseCents = Math.round(i.pickup * 100);
+  i.pickup = Math.round(baseCents * 115 / 100) / 100;
+  // Preserve documented exceptions pending owner arbitration.
+  if (c.name !== "Bol Choix du Chef" && !["Poutine Steak", "Gâteau Oréo", "(2) FROMAGE FETA"].includes(i.name)) {
+    i.delivery = Math.round(baseCents * 120 / 100) / 100;
+  }
+}
 const S = JSON.parse(readFileSync(join(root, "data/site.json"), "utf8"));
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -113,7 +131,7 @@ a{color:var(--red-d)}a:focus-visible,button:focus-visible,input:focus-visible{ou
 .hero{background:linear-gradient(135deg,var(--red),var(--red-d));color:#fff;padding:3.5rem 1.25rem}
 .hero>div{max-width:60rem;margin:auto}.hero h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.1;margin:.2rem 0 1rem}.hero .tag{display:inline-block;background:var(--yellow);color:var(--red-d);font-weight:800;padding:.2rem .7rem;border-radius:2rem}
 .wrap{max-width:60rem;margin:auto;padding:2rem 1.25rem}.wrap h2{font-size:1.6rem;margin-top:2rem}
-.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.1rem}.card h3{margin:.1rem 0 .4rem}
 .chips{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0;position:sticky;top:3.6rem;background:var(--bg);padding:.5rem 0;z-index:5}.chips a{border:1px solid var(--line);background:#fff;border-radius:2rem;padding:.25rem .8rem;text-decoration:none;font-size:.9rem}
 .search{width:100%;padding:.8rem 1rem;border:2px solid var(--line);border-radius:.8rem;font-size:1rem}
@@ -121,7 +139,7 @@ a{color:var(--red-d)}a:focus-visible,button:focus-visible,input:focus-visible{ou
 .price{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.price b{display:block;font-size:1.1rem}.price span{display:block;font-size:.82rem;color:var(--mute)}
 .fmt{font-size:.82rem;color:var(--mute)}.empty{padding:1rem;background:#fff;border:1px dashed var(--line);border-radius:.8rem}[hidden]{display:none!important}
 .note{background:#fff3c4;border:1px solid #e8cf6a;border-radius:.8rem;padding:.8rem 1rem;margin:1rem 0}
-.foot{background:#1d1a17;color:#eee;padding:2rem 1.25rem;margin-top:3rem}.foot a{color:#ffd23f}.foot-grid{max-width:60rem;margin:auto;display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))}.foot p{margin:.3rem 0}.small{max-width:60rem;margin:1.5rem auto 0;font-size:.85rem;color:#bbb}
+.foot{background:#1d1a17;color:#eee;padding:2rem 1.25rem;margin-top:3rem}.foot a{color:#ffd23f}.foot-grid{max-width:60rem;margin:auto;display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}.foot p{margin:.3rem 0}.small{max-width:60rem;margin:1.5rem auto 0;font-size:.85rem;color:#bbb}
 `);
 writeFileSync(join(out, "assets/menu.js"), readFileSync(join(root, "scripts/menu-client.js"), "utf8"));
 writeFileSync(join(out, "assets/style.css"), readFileSync(join(out, "assets/style.css"), "utf8") +
@@ -152,16 +170,16 @@ urls.push(page({
   </div>
   <h2>Nos adresses</h2>
   <div class="grid">${S.locations.map((l) => `<div class="card"><h3>${esc(l.name)}</h3><p>${esc(addr(l))}</p><p><a href="${phoneHref}">${esc(S.phone)}</a></p></div>`).join("")}</div>
-  <p class="note">Prix en succursale = ramassage. Prix en livraison (plateformes) = prix en succursale + 20 %. Taxes en sus.</p>
+  <p class="note">Ramassage DoorDash = prix de base + 15 %. Livraison = prix de base + 20 %, sauf exceptions du catalogue. Taxes en sus.</p>
 </section>`,
 }));
 
 const menuNav = menu.categories.map((c) => `<a href="#${slug(c.name)}">${esc(c.name)}</a>`).join("");
 const itemHtml = (c, i, idx) => `
 <article class="item" data-item-key="${slug(c.name)}-${idx + 1}">
-  <div class="item-info"><h3>${esc(i.name)}</h3>${i.description ? `<p>${esc(i.description)}</p>` : ""}${i.formats ? `<p class="fmt">Formats (succursale → livraison) : ${esc(i.formats)}</p>` : ""}</div>
+  <div class="item-info"><h3>${esc(i.name)}</h3>${i.description ? `<p>${esc(i.description)}</p>` : ""}${i.formats ? `<p class="fmt">Formats (base / ramassage DoorDash / livraison) : ${esc(i.formats)}</p>` : ""}</div>
   <div class="item-actions"><button type="button" class="favorite-toggle" aria-pressed="false" aria-label="Ajouter ${esc(i.name)} aux favoris" title="Ajouter aux favoris">☆</button>
-  <div class="price">${i.formats ? "<span>dès</span>" : ""}<b class="price-pickup">${money(i.pickup)}</b><b class="price-delivery" hidden>${money(i.delivery)}</b><span class="price-pickup-caption">ramassage</span><span class="price-delivery-caption" hidden>livraison — avant frais</span></div></div>
+  <div class="price">${i.formats ? "<span>dès</span>" : ""}<b class="price-pickup">${money(i.pickup)}</b><b class="price-delivery" hidden>${money(i.delivery)}</b><span class="price-pickup-caption">ramassage DoorDash</span><span class="price-delivery-caption" hidden>livraison — avant frais</span></div></div>
 </article>`;
 urls.push(page({
   file: "menu.html", cur: "/menu.html",
@@ -225,7 +243,7 @@ writeFileSync(join(out, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${S.ur
 console.log(`built ${urls.length} pages, ${menu.categories.reduce((n, c) => n + c.items.length, 0)} menu items -> site/`);
 
 // English UI built from the SAME catalogue; no invented products or prices.
-const english = englishPages(S,menu);
+const english = {...englishPages(S,menu), ...spanishPages(S,menu)};
 for (const [relative,html] of Object.entries(english)) {
   const target = join(out,relative);
   mkdirSync(dirname(target),{recursive:true});
@@ -233,6 +251,29 @@ for (const [relative,html] of Object.entries(english)) {
 }
 const mapBefore = readFileSync(join(out,"sitemap.xml"),"utf8");
 const enUrls = Object.keys(english).filter(name => !name.endsWith("404.html"))
-  .map(name => S.url.replace(/\/$/,"") + "/" + (name === "en/index.html" ? "en/" : name));
+  .map(name => S.url.replace(/\/$/,"") + "/" + (name.endsWith("/index.html") ? name.replace("index.html","") : name));
 writeFileSync(join(out,"sitemap.xml"),mapBefore.replace("</urlset>",
   enUrls.map(url => "<url><loc>"+url+"</loc></url>").join("\n") + "\n</urlset>"));
+
+ // Attach language controls to every generated FR/EN page. Spanish routes are
+ // enabled only after their corresponding pages exist.
+ const languageSource = readFileSync(join(root,"scripts/language-client.js"),"utf8");
+ writeFileSync(join(out,"assets/language.js"),languageSource);
+ writeFileSync(join(out,"assets/signup.js"),readFileSync(join(root,"scripts/signup-client.js"),"utf8"));
+ writeFileSync(join(out,"assets/verify.js"),readFileSync(join(root,"scripts/verify-client.js"),"utf8"));
+ writeFileSync(join(out,"assets/help.js"),readFileSync(join(root,"scripts/help-client.js"),"utf8"));
+ writeFileSync(join(out,"assets/privacy.js"),readFileSync(join(root,"scripts/privacy-client.js"),"utf8"));
+ writeFileSync(join(out,"assets/consent.js"),readFileSync(join(root,"scripts/consent-client.js"),"utf8"));
+ const cssPath=join(out,"assets/style.css");
+ writeFileSync(cssPath,readFileSync(cssPath,"utf8")+"\n.customer-help{position:relative;display:flex;flex-direction:column;align-items:flex-end;padding:8px 12px;background:var(--bg,#fff);max-width:100%;box-sizing:border-box}.customer-help button{min-height:44px;padding:8px 16px;border-radius:24px}.customer-help div{padding:8px;max-width:100%}.customer-help div[hidden]{display:none}\n@media(max-width:480px){header,nav,.wrap,main,section{min-width:0;max-width:100%;box-sizing:border-box}header,nav{flex-wrap:wrap}.language-control{max-width:100%;display:flex;flex-wrap:wrap;gap:4px}select,button,input,img{max-width:100%;box-sizing:border-box}main,footer{overflow-wrap:anywhere}.grid>*{min-width:0}}\n");
+ for (const file of ["index.html","menu.html","adresses.html","mentions-legales.html","404.html"]) {
+   for (const lang of ["fr","en","es"]) {
+     const relative = lang==="fr"?file:lang+"/"+file;
+     const target=join(out,relative);
+     const suffix=file==="index.html"?"":file;
+     const routes={fr:"/"+suffix,en:"/en/"+suffix,es:"/es/"+suffix};
+     const control='<label class="language-control"><span>FR / EN / ES</span> <select data-language-select data-routes="'+esc(JSON.stringify(routes))+'" aria-label="'+(lang==="fr"?"Langue":lang==="es"?"Idioma":"Language")+'"><option value="fr"'+(lang==="fr"?" selected":"")+'>Français</option><option value="en"'+(lang==="en"?" selected":"")+'>English</option><option value="es"'+(lang==="es"?" selected":"")+'>Español</option></select></label>';
+     const html=readFileSync(target,"utf8").replace("</header>",control+"</header>").replace("</body>",'<script src="/assets/language.js" defer></script><script src="/assets/signup.js" defer></script><script src="/assets/help.js" defer></script><script src="/assets/privacy.js" defer></script><script src="/assets/consent.js" defer></script></body>');
+     writeFileSync(target,file==="mentions-legales.html"?html.replace("</main>",'<section class="wrap"><h2>'+esc(privacyNotice[lang].title)+'</h2>'+privacyNotice[lang].paragraphs.map(p=>"<p>"+esc(p)+"</p>").join("")+"</section></main>"):html);
+   }
+ }
