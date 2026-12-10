@@ -285,3 +285,10 @@ Le domaine public n'est pas certifié Pizza Inntime : la lecture HTTP directe vi
 Google Drive a été recontrôlé via le répertoire de plugins : `google-drive` = `DISABLED_BY_ADMIN`, `installation_policy=NOT_AVAILABLE`, `installed=false`. Les notes Drive n'ont donc pas pu être relues ni synchronisées; seul un administrateur de l'espace peut réactiver l'intégration.
 
 Aucune dépense, aucun paiement, aucun changement DNS, aucun merge, aucun déploiement, aucun changement à la boutique de gâteaux et aucun email TERMINÉ. Les données commerciales non résolues (courriel de marque, horaires/adresses conflictuels, exceptions de prix, visuels approuvés) demeurent des points de validation avant certification. Prochaine étape bloquante : obtenir accès/confirmation de l'hôte, un backup restaurable et un rollback vérifié; ensuite préparer une publication statique non destructive sur une cible approuvée, tester cette cible, puis seulement envisager le cutover après approbations spécifiques.
+
+
+## 2026-12-09 20:19 EST — contrôle après mises à jour documentaires
+
+Les trois notes GitHub ont été écrites et relues : `docs/AGENT_HANDOFF.md`, `WORKLOG.md`, `docs/DEPLOYMENT.md`. Les commits documentaires successifs sont `179396642b71bf9e84a92031b63421b69355784a`, `9c580d9471556996e54b9800bd10ce31efb67024` et `feae15fa162762adc6ee923a6bd467c256218ab7`. Après ces écritures, PR #4 reste OPEN/DRAFT/UNMERGED; HEAD `feae15fa162762adc6ee923a6bd467c256218ab7`, 66 fichiers, 222 commits, zéro review et zéro commentaire. La nouvelle exécution push `48447678081` a terminé SUCCESS; job `build-check`, étapes `npm test` et vérification que `site/` correspond au build toutes deux SUCCESS. Aucun run `pull_request` n'est encore retourné pour ce dernier SHA; aucun contexte de statut combiné distinct. Cette réussite reste une preuve CI seulement, pas LIVE.
+
+Drive reste inaccessible (`DISABLED_BY_ADMIN` / `NOT_AVAILABLE`). Aucun paiement, merge, DNS, déploiement ou email TERMINÉ. Statut : NON FINALISÉ / publication bloquée par absence d'accès hébergement, backup/restauration/rollback vérifiés et preuve LIVE.
