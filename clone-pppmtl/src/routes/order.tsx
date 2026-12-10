@@ -15,6 +15,7 @@ import { usePPP, useSelectedLocation, useSelectedRestaurantLocation } from "@/co
 import { canOrder } from "@/config/locations";
 import { menuRepository } from "@/lib/menu-repository";
 import { localizedName, localizedDescription } from "@/lib/search";
+import { TakeoutPromos } from "@/components/order/takeout-promos";
 import { cartTotals, itemPriceForMode } from "@/lib/cart";
 import { useVoiceSearch } from "@/hooks/use-voice-search";
 import type { MenuItem } from "@/data/menu";
@@ -296,6 +297,8 @@ function OrderPage() {
             ))}
           </div>
         </div>
+
+        {!query && <TakeoutPromos mode={mode} lang={lang} />}
 
         {!query && popular.length > 0 && (
           <section className="mt-4">
