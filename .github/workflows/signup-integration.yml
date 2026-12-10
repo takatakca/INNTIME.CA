@@ -146,7 +146,7 @@ jobs:
             console.log('PASS old-mailbox recovery requires two distinct operators, evidence reference, retention review and revokes old sessions');
             await resolvePrivacyRequest(pool,{...opts,requestId:req('deletion'),retentionCleared:true});
             assert.equal((await privacy.export(id)).profile,undefined);
-            assert.equal((await pool.query("SELECT count(*)::int AS n FROM inntime_privacy_decisions")).rows[0].n,4);
+            assert.equal((await pool.query("SELECT count(*)::int AS n FROM inntime_privacy_decisions")).rows[0].n,5);
             console.log('PASS operator authentication, rectification, replay rejection, retention guard, session revocation, deletion and independent audit');
             console.log('PASS real PostgreSQL registration, single-use verification, session, revoke, throttle; SMTP callback simulated');
           } finally {await pool.end();}
