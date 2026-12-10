@@ -175,3 +175,54 @@ Dans le clone mais ABSENTS de v3 (22):
   pas comme articles autonomes — c'est attendu, pas un manque.
 - Fiches à vérifier (écart règle ×1,20, déjà signalées dans le catalogue) : Poutine Steak, (2) FROMAGE FETA, Gâteau Oréo.
 - Catalogue v3, incohérence interne : l'en-tête annonce 199 fiches, le décompte réel est 198 (Desserts : titre « 17 », 16 fiches).
+
+## Suite 2026-12-10 — décisions de Matt sur les 25 (mêmes règles que BMBD)
+
+### À CRÉER dans Clover (11 articles, prix v3 ramassage = prix Clover)
+
+- Gâteau entier — au choix (Desserts) — 58,95 $
+- Cheesecake entier — au choix (Desserts) — 60,00 $
+- Brochette de Porc (Pita / Wrap / Assiette) — 5,00 $
+- Brochette de Poulet (Pita / Wrap / Assiette) — 5,00 $
+- Sauce extra (EXTRA) — 1,50 $
+- Extra garniture — salades (EXTRA) — 3,50 $
+- Extra sauce — burgers (EXTRA) — 1,00 $
+- Extra pizza — Fromage (EXTRA) — 3,99 $
+- Extra pizza — Garniture (EXTRA) — 2,00 $
+- Extra pizza — Viande (EXTRA) — 3,99 $
+- Substitution — petite poutine (EXTRA) — 4,00 $
+
+Création par la session PC ÉCRAN 10 (tableau de bord Clover — pas d'accès Clover depuis le nuage).
+Après création : rafraîchir `clone-pppmtl/src/data/clover/inventory.snapshot.json` et régénérer
+le catalogue du clone, puis vérifier que les 11 apparaissent dans le menu en ligne.
+
+### Promos emporter ×3 — téléphone seulement, affichées, pas de commande en ligne
+
+- Promo — Repas familial (emporter seulement) — 40,99 $
+- Promo — Super familial (emporter seulement) — 59,99 $
+- Promo — Une pizza large 14" (emporter seulement) — 16,99 $
+
+Le site les affiche (mode ramassage) ; aucune commande en ligne pour ces trois-là.
+
+### Bols Choix du Chef ×3 — promotions/marketing, hors menu en ligne
+
+- Bol Choix du Chef — Salade régulière — 6,99 $
+- Bol Choix du Chef — Salade César — 8,99 $
+- Bol Choix du Chef — Salade grecque — 10,99 $
+
+Déjà dans Clover (disponibles) et déjà absents du menu du clone : à garder ainsi.
+Non achetables en ligne. (Note : les prix BMBD 8,16 $ / 10,49 $ pour régulière/César ne sont
+pas ceux d'Inntime — v3 et Clover Inntime disent 6,99 $ / 8,99 $ ; seule la grecque est
+identique partout à 10,99 $.)
+
+### Gâteau Oréo — pas de correction pour Inntime
+
+Gâteau Oréo : 7,99 $ dans v3 et dans Clover, comme tous les autres gâteaux (7,99 $ ;
+cheesecakes 8,25 $). La règle de Matt est déjà respectée. Le 8,00 $ était l'état Clover
+de BMBD, pas celui d'Inntime — ne pas appliquer.
+
+### Sous-marins ×8 — déjà en ligne
+
+Les 8 sous-marins sont dans le menu du clone (entrées uniques, prix 7 po : 9,00–9,50 $)
+et dans Clover aux mêmes prix. Les variantes 14 po de v3 (16,00–17,50 $) ne sont pas des
+articles Clover distincts — question ouverte à Matt.
