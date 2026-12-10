@@ -7,6 +7,7 @@
  * by Clover's webhook (webhook.ts), which also titles and prints it in Clover.
  * Pickup, or delivery (flat fee, config/delivery.ts): the restaurant books the courier after payment.
  */
+import { modeFromOrderType } from "@/lib/mode-pricing";
 import type { OrderAdapter, OrderQuote } from "@/lib/integration/core/adapter";
 import type {
   CapabilityStatus,
@@ -102,7 +103,12 @@ async function quote(draft: UniversalOrderDraft): Promise<IntegrationResult<Orde
   if (cloverEnvironment() === "production" && source !== "live") {
     return { ok: false, code: "provider_error", message: "Live Clover inventory unavailable" };
   }
-  const priced = priceCloverCart(draftLines(draft), inventory, cloverSlotFor);
+  const priced = priceCloverCart(
+    draftLines(draft),
+    inventory,
+    cloverSlotFor,
+    modeFromOrderType(draft.orderType),
+  );
   if (!priced.ok) return { ok: false, code: "invalid_request", message: priced.code };
   const { deliveryFee, tip } = extrasFor(draft);
   const taxes = taxesFor(priced.subtotal + deliveryFee, await taxRatesForCheckout());
@@ -166,7 +172,12 @@ async function priceDraft(
   if (cloverEnvironment() === "production" && source !== "live") {
     return orderFailure("provider_unavailable");
   }
-  const priced = priceCloverCart(draftLines(draft), inventory, cloverSlotFor);
+  const priced = priceCloverCart(
+    draftLines(draft),
+    inventory,
+    cloverSlotFor,
+    modeFromOrderType(draft.orderType),
+  );
   if (!priced.ok) {
     // Which item or option the Clover menu no longer matches: the snapshot may need a refresh.
     logIntegrationEvent({
