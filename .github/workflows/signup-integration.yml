@@ -29,6 +29,7 @@ jobs:
           import {randomBytes,createHash} from 'node:crypto';
           import {emailCorrection} from './scripts/privacy-email.mjs';
           import {resolvePrivacyRequest} from './scripts/privacy-resolution.mjs';
+          import {requestMailboxRecovery,approveMailboxRecovery} from './scripts/privacy-recovery.mjs';
           import {privacyService} from './scripts/privacy-service.mjs';
           import {signupHttp} from './scripts/signup-http.mjs';
           import {createSiteServer} from './scripts/serve.mjs';
@@ -38,7 +39,7 @@ jobs:
           import {customerSessions} from './scripts/signup-session.mjs';
           const pool=new pg.Pool({connectionString:'postgres://postgres:isolated_test_only@127.0.0.1:5432/inntime_test'});
           try {
-            for(const file of ['signup-schema.sql','signup-session.sql','privacy-schema.sql','privacy-operator.sql','privacy-email.sql']) await pool.query(readFileSync('scripts/'+file,'utf8'));
+            for(const file of ['signup-schema.sql','signup-session.sql','privacy-schema.sql','privacy-operator.sql','privacy-email.sql','privacy-recovery.sql']) await pool.query(readFileSync('scripts/'+file,'utf8'));
             let token;
             const signup=signupService(pool,async m=>{token=m.token;});
             const sessions=customerSessions(pool,'isolated-test-secret-not-for-production-123');
@@ -127,6 +128,18 @@ jobs:
             console.log('PASS passwordless reconnect after email correction and single-use login token');
             await assert.rejects(resolvePrivacyRequest(pool,change),/pending/);
             console.log('PASS dual mailbox email correction, token replay rejection, retention guard and single resolution; SMTP callback simulated');
+            const recoveryRequest=await privacy.request(id,'rectification');
+            const recovery=await requestMailboxRecovery(pool,{requestId:recoveryRequest.id,newEmail:'recovered@example.invalid',evidenceRef:'CASE-IDENTITY-VERIFIED-2026-001'});
+            const oldSession=await sessions.issue(id);
+            const firstApproval=await approveMailboxRecovery(pool,{recoveryId:recovery.id,operatorToken});
+            assert.deepEqual(firstApproval,{approved:1,completed:false});
+            await assert.rejects(approveMailboxRecovery(pool,{recoveryId:recovery.id,operatorToken}),/duplicate key/);
+            const secondApproval=await approveMailboxRecovery(pool,{recoveryId:recovery.id,operatorToken:secondOperatorToken,retentionCleared:true});
+            assert.equal(secondApproval.approved,2);
+            assert.equal(secondApproval.completed,true);
+            assert.equal((await privacy.export(id)).profile.email,'recovered@example.invalid');
+            assert.equal(await sessions.identify(oldSession.split(';')[0].split('=')[1]),null);
+            console.log('PASS old-mailbox recovery requires two distinct operators, evidence reference, retention review and revokes old sessions');
             await resolvePrivacyRequest(pool,{...opts,requestId:req('deletion'),retentionCleared:true});
             assert.equal((await privacy.export(id)).profile,undefined);
             assert.equal((await pool.query("SELECT count(*)::int AS n FROM inntime_privacy_decisions")).rows[0].n,4);
