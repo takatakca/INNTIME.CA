@@ -29,3 +29,12 @@ Le domaine cible de Pizza Inntime est maintenant confirmé par Matt; l'ancien pr
 PR #4 HEAD `732103383ac5a978b1b3d3ffbdfe24d9ee95e567`; CI PR #48447151744 et push #48447144219 SUCCESS (npm test + vérification des artefacts `site/`). Cela vérifie le build commité, pas l'hôte public. La lecture directe du domaine a échoué dans l'accès Web et l'index public encore disponible affiche la boutique de gâteaux. Aucun accès Coolify/Contabo/SSH/DNS n'est exposé par les outils présents; aucune voie de déploiement de production n'est configurée dans les fichiers de workflow de cette PR.
 
 Aucun paiement, aucun achat, aucune modification DNS, aucun merge ni déploiement n'a été fait. Ne pas déclarer LIVE et ne pas envoyer le courriel TERMINÉ avant vérification réelle du domaine.
+
+
+## 2026-12-10 01:36 EST — contrôle LIVE et limites de publication
+
+PR #4 reste OPEN/DRAFT/UNMERGED (HEAD `f09f4685f0b14f17dedf26c9775289a0fceb2b76`, 68 fichiers, 229 commits). CI push build run 48488804554 SUCCESS (npm test + parité artefacts site); run d'intégration 48488804459 toujours IN_PROGRESS au dernier contrôle. Aucun run PR ni statut combiné n'a fourni un feu vert additionnel.
+
+Le 10 décembre, l'ouverture directe de https://inntime.ca/ est inaccessible à l'outil Web; le seul résultat indexé disponible, daté du mois dernier, affiche encore WooCommerce de gâteaux. Il ne prouve pas l'état HTTP courant, mais aucune preuve de Pizza Inntime LIVE n'existe. Google Drive est DISABLED_BY_ADMIN / NOT_AVAILABLE.
+
+Aucune opération d'hébergement, DNS, merge, paiement ou déploiement. Aucun accès Coolify/Contabo/SSH; backup checksum, restauration et rollback non vérifiés; dépôt cake-concierge partage toujours la revendication de hostname. Protection stricte de la boutique WooCommerce. Ne pas basculer avant sauvegarde restaurable vérifiée, rollback éprouvé, cible isolée approuvée et accès réel. Aucun email TERMINÉ.
