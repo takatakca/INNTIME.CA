@@ -1,6 +1,6 @@
 # État du projet inntime.ca — clone de pppmtl.com
 
-Mis à jour : 2026-12-06 — signé Taktak
+Mis à jour : 2026-12-10 — décisions de Matt appliquées, signé Taktak
 
 ## Méthode
 Copie de la base de code `takatakca/pppmtl` (TanStack Start, Clover, PostgreSQL, i18n fr/en/es), puis changement de : logo, nom (« Pizza Inntime »), textes de marque, menu et données. La plateforme est ramenée à UNE marque (`inntime`, domaine inntime.ca) ; les autres marques de franchise, les pages « marques », « carrières », « franchise », « connect » et « around-the-web » sont retirées.
@@ -27,3 +27,15 @@ Copie de la base de code `takatakca/pppmtl` (TanStack Start, Clover, PostgreSQL,
 
 ## Concurrent analysé
 Voir `docs/CLONE_CONCURRENT.md`.
+
+
+## 2026-12-10 — décisions de Matt (réponses à l'avis « TERMINÉ — Inntime »)
+
+- **Ligne canonique : le clone, à grandeur.** Copie de PPPMTL.com : même menu complet, mêmes prix, même caisse Clover, mêmes adresses. Noms de marques = noms de marketing enregistrés ; opérations identiques.
+- **Mise en ligne : OUI** (inntime.ca confirmé, sans redemander). Fusion PR #3 : `mergeable_state: clean`, CI verte sur `49214f7`, mais API 405 (brouillon) — passer « ready for review » puis fusionner (session PC ÉCRAN 10).
+- **Logo : RETROUVÉ en Drive** — dossier « Pizza Inntime », « Logo Pizza Inntime.png » (77 Ko, modifié 2026-12-08 00:56). La mention « aucun fichier de logo trouvé » ci-dessus (blocage nº 1) est périmée. Le logo-texte généré reste temporaire ; les vraies photos Inntime restent à récupérer (Canva / Drive, dossier de la marque).
+- **Opérateur : Matthieu Wallace Barnard (Matt)** — à appliquer aux champs opérateur/légal du clone. (REQ : Pierre Lévesque, président — divergence préservée.)
+- **Heures NDG : 11 h–23 h** (directive de Matt). **Hochelaga : H1W 3E4** appliqué.
+- **Écart Clover rapproché fiche par fiche le 2026-12-10** (blocage nº 3 — voir `docs/CLOVER_ECART_2026-12-10.md`) : snapshot Clover 2026-10-29 = 178 articles ; catalogue v3 = 198 fiches ; communs 168. 30 fiches v3 absentes de Clover (16 = variantes 7"/14" des 8 sous-marins présents sans taille ; hors variantes : 3 promos emporter, 2 gâteaux entiers, 2 brochettes, 7 extras). Menu du clone : 167 articles, 145 communs avec v3 ; 53 fiches v3 absentes du clone, dont 25 hors variantes (Bols Choix du Chef ×3, Combos Promo #3/#4/A/B/C ×5, 2x Pizza ×3, brochettes ×2, gâteaux entiers ×2, promos emporter ×3, extras ×7). Le menu du clone n'est PAS complet aujourd'hui. Le snapshot Clover date du 2026-10-29 — un registre Clover plus récent peut différer. Le clone sert aussi 2 articles marqués indisponibles dans Clover (Cheesecake CHOCOLAT CHIPS, CLEAN WATER).
+- **Prix :** ramassage ×1,15, DUO +2,50 $, TRIO +5 $, COMBO +7 $, Bol ×1,40 toujours non codés (le clone reprend les prix Clover).
+- **Déploiement (blocage nº 10) :** domaine attribué par Matt ; restent la fusion PR #3, le déploiement Coolify/Contabo (ticket 16240531435) et la bascule DNS avec sauvegarde/retour arrière du WooCommerce (session PC ÉCRAN 10). Aucun achat, aucun envoi externe.
