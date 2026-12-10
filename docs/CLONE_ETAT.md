@@ -39,3 +39,13 @@ Voir `docs/CLONE_CONCURRENT.md`.
 - **Écart Clover rapproché fiche par fiche le 2026-12-10** (blocage nº 3 — voir `docs/CLOVER_ECART_2026-12-10.md`) : snapshot Clover 2026-10-29 = 178 articles ; catalogue v3 = 198 fiches ; communs 168. 30 fiches v3 absentes de Clover (16 = variantes 7"/14" des 8 sous-marins présents sans taille ; hors variantes : 3 promos emporter, 2 gâteaux entiers, 2 brochettes, 7 extras). Menu du clone : 167 articles, 145 communs avec v3 ; 53 fiches v3 absentes du clone, dont 25 hors variantes (Bols Choix du Chef ×3, Combos Promo #3/#4/A/B/C ×5, 2x Pizza ×3, brochettes ×2, gâteaux entiers ×2, promos emporter ×3, extras ×7). Le menu du clone n'est PAS complet aujourd'hui. Le snapshot Clover date du 2026-10-29 — un registre Clover plus récent peut différer. Le clone sert aussi 2 articles marqués indisponibles dans Clover (Cheesecake CHOCOLAT CHIPS, CLEAN WATER).
 - **Prix :** ramassage ×1,15, DUO +2,50 $, TRIO +5 $, COMBO +7 $, Bol ×1,40 toujours non codés (le clone reprend les prix Clover).
 - **Déploiement (blocage nº 10) :** domaine attribué par Matt ; restent la fusion PR #3, le déploiement Coolify/Contabo (ticket 16240531435) et la bascule DNS avec sauvegarde/retour arrière du WooCommerce (session PC ÉCRAN 10). Aucun achat, aucun envoi externe.
+
+## 2026-12-10 — décisions de Matt (suite, mêmes règles que BMBD)
+
+- **CRÉER dans Clover (11 articles) :** gâteaux entiers ×2 (58,95 $ / 60,00 $), brochettes ×2 (5,00 $ chacune), extras ×7 (1,00–4,00 $) — liste exacte avec prix dans `docs/CLOVER_ECART_2026-12-10.md`. Les extras ne doivent jamais manquer. Création par la session PC ÉCRAN 10 (tableau de bord Clover) ; ensuite rafraîchir le snapshot et régénérer le catalogue du clone.
+- **Promos emporter ×3 :** téléphone seulement, affichées sur le site (mode ramassage), pas de commande en ligne (Repas familial 40,99 $, Super familial 59,99 $, Une pizza large 14" 16,99 $).
+- **Bols Choix du Chef ×3 :** promotions/marketing, n'apparaissent PAS dans le menu en ligne (régulière 6,99 $, César 8,99 $, grecque 10,99 $). Déjà dans Clover, déjà absents du menu du clone : à garder ainsi.
+- **LOGO : nouveau logo, librairie ChatGPT takatak.ca@gmail.com — jamais les vieilles photos de Canva.** Correction : la provenance du « Logo Pizza Inntime.png » trouvé en Drive n'est pas vérifiée — ne pas le poser sans confirmation qu'il s'agit de la version de la librairie.
+- **Gâteau Oréo :** déjà 7,99 $ partout (comme les autres gâteaux) — pas de correction à 8,00 $ (c'était l'état BMBD).
+- **Sous-marins ×8 :** déjà dans le menu du clone (prix 7 po). Variantes 14 po : question ouverte.
+- **Orthographe du nom de Matt :** en attente de sa réponse.
