@@ -13,7 +13,7 @@ import { MenuImage } from "@/components/menu/menu-item-image";
 import { DeliveryAddressSheet } from "@/components/order/delivery-address-sheet";
 import { usePPP, useSelectedLocation } from "@/context/ppp-store";
 import { menuRepository } from "@/lib/menu-repository";
-import { cartTotals } from "@/lib/cart";
+import { cartTotals, itemPriceForMode } from "@/lib/cart";
 import { useVoiceSearch } from "@/hooks/use-voice-search";
 import type { MenuItem } from "@/data/menu";
 import { pppBusiness } from "@/config/business";
@@ -258,8 +258,8 @@ function OrderPage() {
                         {lang === "fr" ? item.nameFr : item.nameEn}
                       </span>
                       <span className="mt-1 block font-display text-lg leading-none text-flame">
-                        {item.price !== null
-                          ? `$${item.price.toFixed(2)}`
+                        {itemPriceForMode(item, mode) !== null
+                          ? `$${(itemPriceForMode(item, mode) as number).toFixed(2)}`
                           : t("See price", "Voir le prix")}
                       </span>
                     </span>
@@ -346,8 +346,8 @@ function OrderPage() {
                     </span>
                     <span className="mt-1.5 flex items-baseline gap-2">
                       <span className="font-display text-xl leading-none text-flame">
-                        {item.price !== null
-                          ? `$${item.price.toFixed(2)}`
+                        {itemPriceForMode(item, mode) !== null
+                          ? `$${(itemPriceForMode(item, mode) as number).toFixed(2)}`
                           : t("See price", "Voir le prix")}
                       </span>
                       {item.compareAtPrice != null && (

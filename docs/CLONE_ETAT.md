@@ -55,5 +55,9 @@ Voir `docs/CLONE_CONCURRENT.md`.
 - Options DUO +2,50 $ / TRIO +5 $ / COMBO +7 $ : montants fixes déjà portés par les groupes d'options Clover (non multipliés).
 - Serveur : `priceCloverCart` (Clover) et `order-service` (catalogue) recalculent selon `orderType` (PICKUP/DELIVERY) ; jamais depuis le navigateur. Menu affiché = prix ramassage (mode par défaut).
 - Correction d'une note antérieure : le prix du catalogue n'est PAS le prix Clover ; Clover = affiche, l'ancien catalogue = livraison (17 écarts d'origine PPP).
-- Limite connue : le panier client affiche le prix ramassage ; le prix livraison est facturé côté serveur (total checkout). Affichage du prix livraison dans l'UI = reste à faire.
+- Interface (2026-12-10, 2e commit) : menu, fiche article et panier suivent le mode choisi (ramassage ×1,15 / livraison ×1,20) ; le panier est re-tarifé au changement de mode et à la restauration ; arrondi par cents identique à celui du serveur (test sur tous les articles, 2 modes).
 - Vérifié : tsc 0 erreur ; vitest 278 réussis / 14 ignorés (PG) ; lint 0 erreur.
+
+## 2026-12-10 — panier livraison (Taktak)
+- Corrigé : en mode livraison l'interface affiche le prix que le serveur facture. Un écart d'1 ¢ (arrondi flottant) trouvé par test et corrigé. Vérifié : tsc 0, vitest 281 réussis / 14 ignorés, lint 0 erreur, build node-server OK.
+- État LIVE revérifié : inntime.ca = WordPress/WooCommerce (HTTP 200) ; non déployé ; PR #3 non fusionnée (aucune décision de Matt inventée).

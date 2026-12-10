@@ -72,6 +72,7 @@ export function reconcileSavedCart(
   saved: unknown,
   findItem: (itemId: string) => MenuItem | null,
   locationId: string | null,
+  mode: PriceMode = "pickup",
 ): ReconciledCart {
   const result: ReconciledCart = { lines: [], removed: 0, updated: 0 };
   if (!Array.isArray(saved)) return result;
@@ -101,7 +102,7 @@ export function reconcileSavedCart(
       result.removed++;
       continue;
     }
-    const unitPrice = unitPriceFor(item, selections);
+    const unitPrice = unitPriceFor(item, selections, mode);
     const lineId =
       typeof line.lineId === "string" && line.lineId.length > 0 && !seenLineIds.has(line.lineId)
         ? line.lineId
@@ -142,15 +143,34 @@ export function newLine(
   quantity: number,
   instructions: string,
   selections: LineSelections = {},
+  mode: PriceMode = "pickup",
 ): CartLine {
   return {
     lineId: `${item.id}:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 7)}`,
     itemId: item.id,
     quantity,
     instructions,
-    unitPrice: unitPriceFor(item, selections),
+    unitPrice: unitPriceFor(item, selections, mode),
     selections,
   };
+}
+
+/** Online price shown for an item in the chosen mode (the server charges the same rule). */
+export function itemPriceForMode(item: MenuItem, mode: PriceMode): number | null {
+  if (item.price === null) return null;
+  return item.affiche != null ? modePrice(item.affiche, mode, { name: item.nameEn }) : item.price;
+}
+
+/** Re-price every cart line for the chosen mode (pickup x1.15 / delivery x1.20) from the verified catalog. */
+export function repriceCart(
+  lines: CartLine[],
+  mode: PriceMode,
+  findItem: (itemId: string) => MenuItem | null,
+): CartLine[] {
+  return lines.map((line) => {
+    const item = findItem(line.itemId);
+    return item ? { ...line, unitPrice: unitPriceFor(item, line.selections, mode) } : line;
+  });
 }
 
 /** Human-readable summary of a line's chosen options, in the active language. */

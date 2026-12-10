@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Heart, Minus, Plus, X } from "lucide-react";
 import type { MenuItem } from "@/data/menu";
+import { itemPriceForMode } from "@/lib/cart";
 import { usePPP } from "@/context/ppp-store";
 import { MenuImage } from "@/components/menu/menu-item-image";
 import type { LineSelections } from "@/lib/cart";
@@ -33,7 +34,8 @@ export function ItemSheet({
   /** When set, the dish is shown without "Add to order" (a kitchen without online ordering): call or apps instead. */
   orderAlternative?: { note: string; href: string; label: string };
 }) {
-  const { lang, t, addToCart, locationId, isFavourite, addFavourite, removeFavourite } = usePPP();
+  const { lang, t, addToCart, locationId, isFavourite, addFavourite, removeFavourite, mode } =
+    usePPP();
   const [qty, setQty] = useState(1);
   const [notes, setNotes] = useState("");
   const [selections, setSelections] = useState<LineSelections>({});
@@ -57,7 +59,8 @@ export function ItemSheet({
 
   const groups = useMemo(() => item?.modifierGroups ?? [], [item]);
   const missing = checkSelections(groups, selections).missing;
-  const unitPrice = item?.price != null ? item.price + optionsTotal(groups, selections) : null;
+  const basePrice = item ? itemPriceForMode(item, mode) : null;
+  const unitPrice = basePrice != null ? basePrice + optionsTotal(groups, selections) : null;
   const unpricedOptions = groups.some((g) => g.choices.some((c) => c.priceDelta === null));
   const pairings = useMemo(
     () => (item ? menuRepository.getRelatedItems(item.id, locationId, 6) : []),
@@ -120,7 +123,7 @@ export function ItemSheet({
 
           <p className="mt-4 flex items-baseline gap-2">
             <span className="font-display text-3xl leading-none text-accent">
-              {item.price !== null ? `$${item.price.toFixed(2)}` : t("See price", "Voir le prix")}
+              {basePrice !== null ? `$${basePrice.toFixed(2)}` : t("See price", "Voir le prix")}
             </span>
             {item.compareAtPrice != null && item.price !== null && (
               <span className="text-sm text-muted-foreground line-through">

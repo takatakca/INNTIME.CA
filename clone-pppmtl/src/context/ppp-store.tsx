@@ -15,6 +15,7 @@ import {
   canAddCartLine,
   newLine,
   reconcileSavedCart,
+  repriceCart,
   unitPriceFor,
   type CartLine,
   type LineSelections,
@@ -172,6 +173,7 @@ export function PPPProvider({ children }: { children: ReactNode }) {
             savedCart,
             menuRepository.getItem,
             stored.locationId ?? defaults.locationId,
+            stored.mode === "delivery" ? "delivery" : "pickup",
           );
           stored.cart = recovery.lines;
           const removed = recovery.removed + (Array.isArray(savedCart) ? 0 : 1);
@@ -217,7 +219,11 @@ export function PPPProvider({ children }: { children: ReactNode }) {
       },
       setMode: (mode) => {
         track("order_mode_selected", { mode });
-        persist({ ...state, mode });
+        persist({
+          ...state,
+          mode,
+          cart: repriceCart(state.cart, mode, menuRepository.getItem),
+        });
       },
       setSupportContext: (channel, locId) => {
         persist({
@@ -242,7 +248,10 @@ export function PPPProvider({ children }: { children: ReactNode }) {
         track("cart_item_added", { itemId, quantity });
         persist({
           ...state,
-          cart: [...state.cart, newLine(item, quantity, instructions, selections ?? {})],
+          cart: [
+            ...state.cart,
+            newLine(item, quantity, instructions, selections ?? {}, state.mode),
+          ],
         });
         setCartOpen(true);
       },
@@ -314,7 +323,7 @@ export function PPPProvider({ children }: { children: ReactNode }) {
           if (!item) continue;
           const selections = keepKnownSelections(item.modifierGroups ?? [], line.selections ?? {});
           if (!canAddCartLine(item, line.quantity, selections, state.locationId)) continue;
-          cart.push(newLine(item, line.quantity, line.notes, selections));
+          cart.push(newLine(item, line.quantity, line.notes, selections, state.mode));
           added.push(item.id);
         }
         if (added.length > 0) {

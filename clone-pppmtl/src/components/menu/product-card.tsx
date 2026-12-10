@@ -1,5 +1,6 @@
 import { Heart, Plus } from "lucide-react";
 import type { MenuItem } from "@/data/menu";
+import { itemPriceForMode } from "@/lib/cart";
 import { usePPP } from "@/context/ppp-store";
 import { MenuImage } from "@/components/menu/menu-item-image";
 import { localizedName } from "@/lib/search";
@@ -22,7 +23,8 @@ export function ProductCard({
   index?: number;
   fluid?: boolean;
 }) {
-  const { lang, t, isFavourite, addFavourite, removeFavourite } = usePPP();
+  const { lang, t, isFavourite, addFavourite, removeFavourite, mode } = usePPP();
+  const shownPrice = itemPriceForMode(item, mode);
   const name = localizedName(item, lang);
   const favourited = isFavourite(item.id);
   const discount =
@@ -73,7 +75,7 @@ export function ProductCard({
           </span>
           <span className="mt-1 flex items-baseline gap-1.5">
             <span className="font-display text-lg leading-none text-flame">
-              {item.price !== null ? `$${item.price.toFixed(2)}` : t("See price", "Voir le prix")}
+              {shownPrice !== null ? `$${shownPrice.toFixed(2)}` : t("See price", "Voir le prix")}
             </span>
             {item.compareAtPrice != null && (
               <span className="text-[0.65rem] text-muted-foreground line-through">
