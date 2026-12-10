@@ -327,3 +327,14 @@ Correction poussée dans `.github/workflows/signup-integration.yml` : création 
 Production toujours NON LIVE : ouverture directe https://inntime.ca/ inaccessible via Web; résultat indexé le mois dernier affiche WooCommerce de gâteaux (source turn963394search0, cache ancien seulement). Aucun test LIVE frais ne confirme Pizza Inntime. Pas d'accès Coolify/Contabo/SSH/DNS; sauvegarde checksum, restauration et rollback non prouvés; cake-concierge revendique aussi le hostname. Aucune modification DNS, aucun merge, aucun déploiement, aucun paiement/signature et aucune intervention sur WooCommerce.
 
 Drive contrôlé : google-drive DISABLED_BY_ADMIN, installation NOT_AVAILABLE, installed=false; notes Drive impossibles à relire/écrire. Statut NON FINALISÉ. Email TERMINÉ non envoyé. Conditions Matt : accès d'hébergement et cible isolée, backup + restauration + rollback vérifiés, arbitrage entre dépôts/hostname, validations métier et autorisation de publication distincte.
+
+
+## 2026-12-10 01:45 EST — correction du doublon dans le test de récupération, CI relancée
+
+Le run d'intégration 48488921142 a échoué immédiatement à la compilation du script inline : `SyntaxError: Identifier 'secondOperatorToken' has already been declared`. La modification précédente avait été appliquée alors qu'une autre mise à jour concurrente avait déjà ajouté le même opérateur; le workflow contenait donc deux déclarations identiques. Le doublon a été retiré, en conservant exactement un second opérateur distinct pour la seconde approbation. Correction sur le HEAD `a78f8d8e1a9aed561905714997e25b45afd3ec29`.
+
+Nouvelle CI push déclenchée pour ce HEAD : build run `48489000447` et intégration run `48489000505`; les deux étaient encore IN_PROGRESS/initialisation lors de la mise à jour. Le build précédent `48488921160` était SUCCESS (npm test + parité site), mais le job d'intégration de ce précédent run avait échoué sur la déclaration dupliquée. Aucun run PR dédié n'est retourné. Ne pas déclarer CI entièrement verte avant conclusion du nouveau run d'intégration.
+
+PR #4 toujours OPEN/DRAFT/UNMERGED, HEAD observé `a78f8d8e1a9aed561905714997e25b45afd3ec29`, 68 fichiers, 239 commits, mergeable=false. Aucun merge ni déploiement.
+
+Production : toujours pas de preuve Pizza Inntime LIVE; accès Web direct au hostname inaccessible et l'index ancien montre la boutique de gâteaux. Aucun accès hébergement/DNS/SSH, aucune sauvegarde restaurable ni rollback testé; cake-concierge revendique aussi le domaine. Drive toujours DISABLED_BY_ADMIN / NOT_AVAILABLE; aucun accès aux notes Drive. Pas de dépense, signature, DNS, déploiement, modification de la boutique ou courriel TERMINÉ.
