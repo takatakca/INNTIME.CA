@@ -23,13 +23,8 @@ export function isBolChoixDuChef(name: string): boolean {
 
 /** Online price of one item in dollars, from its poster price. */
 export function modePrice(affiche: number, mode: PriceMode, opts?: { name?: string }): number {
-  const factor =
-    opts?.name && isBolChoixDuChef(opts.name)
-      ? BOL_FACTOR
-      : mode === "delivery"
-        ? DELIVERY_FACTOR
-        : PICKUP_FACTOR;
-  return Math.round(affiche * 100 * factor) / 100;
+  // Go through whole cents so the screen and the server always agree to the cent.
+  return modePriceCents(Math.round(affiche * 100), mode, opts) / 100;
 }
 
 /** Same rule in cents, for the server. */

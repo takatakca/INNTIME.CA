@@ -15,7 +15,7 @@ import { usePPP, useSelectedLocation, useSelectedRestaurantLocation } from "@/co
 import { canOrder } from "@/config/locations";
 import { menuRepository } from "@/lib/menu-repository";
 import { localizedName, localizedDescription } from "@/lib/search";
-import { cartTotals } from "@/lib/cart";
+import { cartTotals, itemPriceForMode } from "@/lib/cart";
 import { useVoiceSearch } from "@/hooks/use-voice-search";
 import type { MenuItem } from "@/data/menu";
 import { pppBusiness } from "@/config/business";
@@ -320,8 +320,8 @@ function OrderPage() {
                         {localizedName(item, lang)}
                       </span>
                       <span className="mt-1 block font-display text-lg leading-none text-flame">
-                        {item.price !== null
-                          ? `$${item.price.toFixed(2)}`
+                        {itemPriceForMode(item, mode) !== null
+                          ? `$${(itemPriceForMode(item, mode) as number).toFixed(2)}`
                           : t("See price", "Voir le prix", "Ver el precio")}
                       </span>
                     </span>
@@ -411,8 +411,8 @@ function OrderPage() {
                     </span>
                     <span className="mt-1.5 flex items-baseline gap-2">
                       <span className="font-display text-xl leading-none text-flame">
-                        {item.price !== null
-                          ? `$${item.price.toFixed(2)}`
+                        {itemPriceForMode(item, mode) !== null
+                          ? `$${(itemPriceForMode(item, mode) as number).toFixed(2)}`
                           : t("See price", "Voir le prix", "Ver el precio")}
                       </span>
                       {item.compareAtPrice != null && (

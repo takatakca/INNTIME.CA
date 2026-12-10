@@ -18,3 +18,37 @@ describe("mode pricing rules", () => {
     expect(modeFromOrderType("PICKUP")).toBe("pickup");
   });
 });
+
+import { itemPriceForMode, newLine, repriceCart, unitPriceFor } from "@/lib/cart";
+import { menuItems } from "@/data/menu";
+
+describe("cart shows the price the server charges", () => {
+  const item = menuItems.find((i) => i.affiche != null && i.price !== null && i.isAvailable)!;
+  const find = (id: string) => menuItems.find((i) => i.id === id) ?? null;
+
+  it("item price follows the mode", () => {
+    expect(itemPriceForMode(item, "pickup")).toBe(
+      modePrice(item.affiche!, "pickup", { name: item.nameEn }),
+    );
+    expect(itemPriceForMode(item, "delivery")).toBe(
+      modePrice(item.affiche!, "delivery", { name: item.nameEn }),
+    );
+    expect(itemPriceForMode(item, "delivery")!).toBeGreaterThan(itemPriceForMode(item, "pickup")!);
+  });
+  it("a new line is priced for the active mode and re-priced when the mode changes", () => {
+    const line = newLine(item, 2, "", {}, "delivery");
+    expect(line.unitPrice).toBe(unitPriceFor(item, {}, "delivery"));
+    const back = repriceCart([line], "pickup", find)[0]!;
+    expect(back.unitPrice).toBe(unitPriceFor(item, {}, "pickup"));
+    expect(repriceCart([back], "delivery", find)[0]!.unitPrice).toBe(line.unitPrice);
+  });
+  it("UI cents equal server cents for every orderable item, in both modes", () => {
+    for (const it of menuItems.filter((i) => i.affiche != null && i.price !== null)) {
+      for (const mode of ["pickup", "delivery"] as const) {
+        const ui = Math.round((itemPriceForMode(it, mode) as number) * 100);
+        const server = modePriceCents(Math.round(it.affiche! * 100), mode, { name: it.nameEn });
+        expect(ui).toBe(server);
+      }
+    }
+  });
+});
