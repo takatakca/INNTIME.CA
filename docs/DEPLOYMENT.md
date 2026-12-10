@@ -38,3 +38,8 @@ PR #4 reste OPEN/DRAFT/UNMERGED (HEAD `f09f4685f0b14f17dedf26c9775289a0fceb2b76`
 Le 10 décembre, l'ouverture directe de https://inntime.ca/ est inaccessible à l'outil Web; le seul résultat indexé disponible, daté du mois dernier, affiche encore WooCommerce de gâteaux. Il ne prouve pas l'état HTTP courant, mais aucune preuve de Pizza Inntime LIVE n'existe. Google Drive est DISABLED_BY_ADMIN / NOT_AVAILABLE.
 
 Aucune opération d'hébergement, DNS, merge, paiement ou déploiement. Aucun accès Coolify/Contabo/SSH; backup checksum, restauration et rollback non vérifiés; dépôt cake-concierge partage toujours la revendication de hostname. Protection stricte de la boutique WooCommerce. Ne pas basculer avant sauvegarde restaurable vérifiée, rollback éprouvé, cible isolée approuvée et accès réel. Aucun email TERMINÉ.
+
+
+## 2026-12-10 01:42 EST — nouveau résultat d'intégration
+
+Le build du HEAD précédent est vert (48488804554); l'intégration PostgreSQL/SMTP a échoué au scénario de récupération mailbox car le workflow test ne créait pas le second opérateur référencé. Un second opérateur distinct est maintenant créé dans le workflow de test (commit f048949d4d7e213cd5d0f3a491d96772b1ebb946); CI de ce commit non encore disponible. Aucune preuve LIVE, aucun accès hébergement ou sauvegarde/restauration/rollback. Le domaine public n'a pas pu être ouvert directement; l'index ancien montre la boutique de gâteaux. Ne pas déployer ni toucher à l'existant.
