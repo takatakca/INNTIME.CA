@@ -26,4 +26,4 @@ Copie de la base de code `takatakca/pppmtl` (TanStack Start, Clover, PostgreSQL,
 11. Catalogue v3 : en-tête 199 fiches, 198 réelles (Desserts 16 au lieu de 17).
 
 ## Concurrent analysé
-Voir `docs/CONCURRENT.md`.
+Voir `docs/CLONE_CONCURRENT.md`.

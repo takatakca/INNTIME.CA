@@ -1,18 +1,24 @@
-name: PPPMTL CI
+name: Clone pppmtl CI
 
 on:
   push:
     branches: [main]
+    paths: ["clone-pppmtl/**"]
   pull_request:
     branches: [main]
+    paths: ["clone-pppmtl/**"]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pppmtl-ci-${{ github.ref }}
+  group: clone-ci-${{ github.ref }}
   cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: clone-pppmtl
 
 jobs:
   quality:
