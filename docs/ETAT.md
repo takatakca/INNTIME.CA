@@ -1,6 +1,15 @@
 # État du projet inntime.ca — dernier état vérifié
 
-Mis à jour : 2026-12-06 — vérification GitHub et site public
+Mis à jour : 2026-12-10 — décisions de Matt appliquées et notées (vérification GitHub et Drive)
+
+## 2026-12-10 — décisions de Matt (ligne clone, mise en ligne)
+
+- **Mise en ligne : OUI** — `inntime.ca` confirmé, avancer sans redemander. **Ligne canonique : le clone de pppmtl.com (PR #3), à grandeur** — même menu complet, mêmes prix, même caisse Clover, mêmes adresses ; les noms de marques sont des noms de marketing enregistrés, les opérations sont identiques.
+- **Fusion PR #3 :** `mergeable_state: clean`, CI verte sur `49214f7`, mais l'API refuse la fusion d'une PR brouillon (405). Reste : passer « ready for review » dans GitHub puis fusionner (session PC ÉCRAN 10).
+- **Opérateur : Matthieu Wallace Barnard (Matt).** Logo officiel retrouvé en Drive (dossier « Pizza Inntime », « Logo Pizza Inntime.png », 77 Ko, 2026-12-08) — le logo-texte généré du clone est temporaire.
+- **Heures NDG : 11 h–23 h** (directive de Matt). **Code postal Hochelaga : H1W 3E4** appliqué.
+- **Écart Clover :** voir `docs/CLOVER_ECART_2026-12-10.md` — 30 fiches v3 absentes du registre Clover ; menu du clone : 167 articles, 25 articles hors variantes absents. Menu du clone PAS complet aujourd'hui.
+- **Déploiement :** Coolify/Contabo (ticket 16240531435) + bascule DNS à exécuter par la session PC ; WooCommerce de gâteaux toujours en place sur inntime.ca. Aucun achat, aucun envoi externe.
 
 ## Reprise vérifiée du 6 décembre 2026
 
