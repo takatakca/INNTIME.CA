@@ -251,3 +251,22 @@ Aucune modification de production, DNS ou déploiement. Notes GitHub mises à jo
 
 ## 2026-12-09 — reprise 20:10 HNE
 Tête initiale c2f70fde CI 48410779588 SUCCESS, PR4 draft non fusionnée. Drive relu. 2e71302c feedback login visible hors section masquée; 6c205d7c scénario SMTP TLS local après résolution administrative, HTTP200 login, session et replay400 FR/EN/ES; 06796f49 sélecteur statut correction; 3750ab76 sync. Tests nouveaux non certifiés. Récupération sans ancienne boîte demeure procédure humaine non implémentée, photos 0/2, arbitrages et domaine/hébergement/sauvegarde non résolus. Aucun changement production ni courriel TERMINÉ.
+
+
+## 2026-12-09 — reprise 20:15 HNE — synchronisation, décision domaine et production
+
+Relecture avant travail : PR #4 et notes GitHub (AGENT_HANDOFF, WORKLOG, ETAT) relues; journal Drive natif relu. PR #4 reste OPEN/DRAFT/non fusionnée, branche taktak/pricing-language-20261207, HEAD observé 8ec105aa29a10b910d571080e6ee6bc45131df34, 65 fichiers, 217 commits.
+
+Synchronisation générée : workflow isolated-build-sync.yml contient les déclencheurs de rebuild pour privacy.js/verify.js et feedback reconnect. Le run CI 48446356215 sur le HEAD courant est COMPLETED/ACTION_REQUIRED; aucun job disponible à lire, donc aucun succès de synchronisation vérifiable. Run antérieur 48410779588 (sur c2f70fde, rapporté dans la relève 20:10) SUCCESS, mais ne certifie pas les nouveaux changements HEAD. Des notifications Gmail rapportent plusieurs échecs CI/Signup SMTP-browser de la branche, dont build-check, sans preuve qu'ils soient tous résolus. Ne pas annoncer la génération synchronisée tant que les checks requis ne sont pas exécutés et verts.
+
+Expiration/retry/reconnexion : la dernière intégration PostgreSQL observée 48367143716 SUCCESS (logs 17:54Z) prouve expiration rejetée, réémission, anciens jetons invalides, double confirmation, révocation session et reconnexion passwordless par jeton unique; SMTP callback simulé. La reprise 20:10 rapporte en plus un test SMTP TLS local avec HTTP200/session/replay400 FR/EN/ES (6c205d7c), mais cette assertion n'a pas été relue indépendamment ici. Pas de SMTP réel ni DB production. Récupération si ancienne boîte inaccessible reste une procédure humaine, non implémentée/certifiée; ne pas contourner double confirmation.
+
+Décision Matt : recherche Gmail directe from:matt@takatak.ca newer_than:1d = 0 message. Aucune décision écrite trouvée pour l'attribution de inntime.ca contre cake-concierge, l'hôte, les sauvegardes, le rollback ou les données commerciales. Aucun contact externe envoyé.
+
+Alerte Wordfence reçue le 9 décembre à 23:09 UTC pour le site actuel Inntime (WordPress/WooCommerce de gâteaux) : Elementor Pro 4.3.0 → 4.4.3 à mettre à niveau; 15 problèmes existants réapparaissent. Ce site est la boutique existante protégée; ne pas effectuer de mise à jour ni de modification sans attribution/autorisation du propriétaire et plan de sauvegarde.
+
+Photos Canva DAGS5jMYusE et DAGT3QM8EBE : les deux pages déjà inspectées ne sont pas certifiées comme photos produit officielles sans prix/mentions; 0/2. Aucune photo authentique approuvée nouvelle fournie, aucun export.
+
+Production : conflit domaine inchangé; aucune décision ni preuve d'accès Coolify/Contabo, aucune sauvegarde/checksum/restauration/rollback. Domaine public pas certifié Pizza Inntime. Aucun DNS, merge, déploiement, commande ou paiement. Les tests locaux/CI ne sont pas une preuve LIVE.
+
+Journaux GitHub et Drive mis à jour dans cette reprise. Statut global NON FINALISÉ; ne pas envoyer TERMINÉ.
