@@ -1,5 +1,7 @@
 # WORKLOG — une ligne par travail, la plus récente en haut
 
+2026-12-10 17 h 13 HNE | Codex | claude/build-inntime-site → PR nº 3 | Code ff625eb5 et CI 48659619071/48659619130 vérifiés. Registre Clover 11/11, 175 fiches web/mobile, 32 audits locaux et 255 chemins internes. Production WooCommerce gâteaux. Relève et prochaine action dans docs/AGENT_HANDOFF.md. Avis TERMINÉ non envoyé.
+
 2026-12-10 | Taktak (Claude) | claude/build-inntime-site (PR #3) | done | Promos emporter x3 (16,99 / 40,99 / 59,99 $) affichées en mode ramassage seulement sur /menu et /order, appel au 450-999-4999, aucune commande en ligne ; tests (jamais en livraison, refusées au paiement) ; rien LIVE.
 
 2026-12-10 | Taktak (Claude) | claude/build-inntime-site (PR #3) | done | Panier/menu/fiche du clone affichent le prix du mode (ramassage x1,15 / livraison x1,20), re-tarification au changement de mode, arrondi en cents aligné sur le serveur + tests ; rien LIVE (inntime.ca = WooCommerce).

@@ -226,3 +226,19 @@ de BMBD, pas celui d'Inntime — ne pas appliquer.
 Les 8 sous-marins sont dans le menu du clone (entrées uniques, prix 7 po : 9,00–9,50 $)
 et dans Clover aux mêmes prix. Les variantes 14 po de v3 (16,00–17,50 $) ne sont pas des
 articles Clover distincts — question ouverte à Matt.
+
+
+## Vérification de la caisse commune du 10 décembre à 17 h 04 HNE
+
+L’export public documenté dans `clone-pppmtl/scripts/clover/snapshot.ts` a répondu en JSON. Sa source est `clover-api` et son horodatage est `2026-12-10T22:04:31.897Z`. Les 195 articles sont disponibles. L’export comporte 18 catégories et 226 groupes de modificateurs. Le fichier du clone conserve aussi deux identifiants retirés comme indisponibles pour les anciens paniers. Il contient donc 197 entrées. [Source de la caisse commune](https://pppmtl.com/api/public/clover-menu)
+
+| Rapprochement avec le catalogue maître v3 | Résultat |
+| --- | --- |
+| Deux gâteaux entiers, deux brochettes et sept extras ou substitutions | 11 noms exacts et 11 prix de caisse concordants au cent. Aucun article à recréer. |
+| Deux brochettes à l’unité | Références Clover reliées au menu web et mobile. Prix de caisse 5,00 $, ramassage 5,75 $, livraison 6,00 $ avant taxes. Aucune photo officielle attribuée à ces deux fiches. |
+| Huit sous-marins de 14 pouces | Huit fiches distinctes dans la caisse. Pour chaque sous-marin, le prix de caisse du format 14 pouces concorde avec le prix de base plus le supplément de taille existant. Le menu conserve un choix de taille par sous-marin. |
+| Combos nº 3, nº 4, A, B, C et trois doubles pizzas | Les huit identifiants de caisse figurent déjà dans la table du clone. |
+| Gâteau Oréo | 7,99 $ en caisse. |
+| Deux gâteaux entiers et sept extras ou substitutions | Présents en caisse. Aucun des neuf articles ne porte un groupe de modificateurs dans cet export. Pour l’achat direct, rapprocher les parfums, les associations plat/extra, les formats et les suppléments des groupes effectivement applicables sur la caisse commune. |
+
+Après intégration, 175 fiches disponibles passent par le catalogue web et mobile du clone. Les trois bols sont exclus du menu. Les trois promotions à emporter ont un lien téléphonique distinct du panier. Le registre et les tests de la branche sont consultables dans les [modifications du catalogue](https://github.com/takatakca/INNTIME.CA/commit/a54e25d71e2fedb422bc0beaf4dac1bbf64000fa).

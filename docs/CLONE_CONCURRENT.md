@@ -21,3 +21,10 @@ Données lues dans des annuaires publics (RestoMontréal, RestoEnLigne) le 2026-
 
 ## Ajouté dans le code
 Rien : aucune des améliorations utiles ne repose sur un fait vérifié pour Inntime. Elles sont listées comme décisions à prendre plutôt qu'inventées.
+
+
+## Vérification sur le site du restaurant, 10 décembre 2026
+
+Le restaurant du 6509, avenue Somerled se présente sous le nom Pizza Velat. Son site publie deux menus, son téléphone et les heures par jour. Il affiche des boutons Skip, Uber et DoorDash. Au moment de la lecture, le bouton intitulé Uber renvoyait vers le domaine de Skip. La comparaison du 6 décembre sous-estimait donc ses canaux affichés. [Site du restaurant](https://www.velatpizza.ca/)
+
+Pour Pizza Inntime, la relève attribue le magasin DoorDash 28519423 au 6280, avenue Somerled. Les trois offres à emporter du clone indiquent le téléphone et les prix de la marque. Les liens Uber Eats et Skip propres à Pizza Inntime restent à confirmer avant affichage.
