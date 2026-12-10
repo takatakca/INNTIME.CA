@@ -65,17 +65,17 @@ export const Route = createFileRoute("/")({
 function pppHomeHead() {
   return {
     meta: [
-      { title: "Pizza Inntime | Pizza, Chicken & Poutine in NDG" },
+      { title: "Pizza Inntime | Pizza et poutine à Notre-Dame-de-Grâce" },
       {
         name: "description",
         content:
-          "Order pickup or delivery from Pizza Inntime in Notre-Dame-de-Grâce, 6280 Av. Somerled. Pizza, rotisserie chicken, poutine, shawarma and combo deals.",
+          "Consultez le menu de Pizza Inntime au 6280, avenue Somerled à Montréal. Pizzas, poutines et sous-marins pour le ramassage ou la livraison.",
       },
       { property: "og:title", content: "Pizza Inntime NDG | Poulet · Pizza · Poutine" },
       {
         property: "og:description",
         content:
-          "Voice and text food search, pickup or delivery, combos and Inntime Rewards — 6280 Av. Somerled, Notre-Dame-de-Grâce.",
+          "Pizzas, poutines et sous-marins au 6280, avenue Somerled, à Notre-Dame-de-Grâce. Consultez le menu et les prix.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -6,7 +6,6 @@ import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
 import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
-import { CallbackSheet } from "@/components/support/callback-sheet";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { canonicalUrl } from "@/config/site";
 
@@ -17,7 +16,7 @@ export const Route = createFileRoute("/phone-order")({
       {
         name: "description",
         content:
-          "Call your Pizza Inntime location directly to place an order. See hours, what to have ready and how to request a callback.",
+          "Call your Pizza Inntime location directly to place an order. See what to have ready when you call.",
       },
       { property: "og:title", content: "Order by phone" },
       {
@@ -85,8 +84,8 @@ function PhoneOrderPage() {
                   </p>
                   <p className="mt-2">
                     {t(
-                      "This location's phone number hasn't been confirmed for the site yet. Use directions or the callback request below, or choose another location.",
-                      "Le numéro de téléphone de cet emplacement n'a pas encore été confirmé pour le site. Utilisez l'itinéraire ou la demande de rappel ci-dessous, ou choisissez un autre emplacement.",
+                      "This location's phone number hasn't been confirmed for the site yet. Get directions or choose another location.",
+                      "Le numéro de téléphone de cet emplacement n'a pas encore été confirmé pour le site. Consultez l’itinéraire ou choisissez un autre emplacement.",
                     )}
                   </p>
                   <Link
@@ -141,19 +140,7 @@ function PhoneOrderPage() {
             </div>
 
             <div className="border border-border p-5">
-              <h2 className="font-display text-xl uppercase leading-none">
-                {t("Can't call right now?", "Impossible d'appeler maintenant?")}
-              </h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {t(
-                  "Leave your details and ask for a callback. Callbacks are coming soon — calling the restaurant is still the fastest way to order.",
-                  "Laissez vos coordonnées et demandez un rappel. Les rappels arrivent bientôt — appeler le restaurant reste le plus rapide.",
-                )}
-              </p>
-              <div className="mt-4">
-                <CallbackSheet defaultReason="phone_order" defaultLocationSlug={location.slug} />
-              </div>
-              <div className="mt-6 border-t border-border pt-4">
+              <div>
                 <p className="text-[0.65rem] font-bold uppercase tracking-[0.3em] text-muted-foreground">
                   {t("Prefer to order online instead?", "Préférez commander en ligne?")}
                 </p>

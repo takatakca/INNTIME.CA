@@ -136,9 +136,6 @@ export function OrderSheet() {
               <span className="block font-display text-2xl uppercase leading-none text-primary-foreground">
                 {t("Order direct with Pizza Inntime", "Commander direct avec Pizza Inntime")}
               </span>
-              <span className="mt-1 block text-xs uppercase tracking-widest text-primary-foreground/80">
-                {t("Best price · earn points", "Meilleur prix · gagnez des points")}
-              </span>
             </span>
             <Sparkles className="h-5 w-5 shrink-0 text-primary-foreground" />
           </button>

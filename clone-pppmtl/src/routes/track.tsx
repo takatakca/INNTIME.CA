@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Bike,
@@ -15,7 +15,6 @@ import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
 import { SearchOverlay } from "@/components/search/search-overlay";
 import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
-import { CallbackSheet } from "@/components/support/callback-sheet";
 import { OrderTimeline } from "@/components/order/order-timeline";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { trackExternalOrder, trackProviderSelected } from "@/lib/analytics";
@@ -86,7 +85,12 @@ function TrackPage() {
   const [lookupError, setLookupError] = useState<string | null>(null);
   const [foundOrder, setFoundOrder] = useState<OrderView | null>(null);
 
+  const lookupVersion = useRef(0);
+  const [pending, setPending] = useState(false);
+
   function choose(p: Exclude<Provider, null>) {
+    lookupVersion.current++;
+    setPending(false);
     setProvider(p);
     setFoundOrder(null);
     setLookupError(null);
@@ -99,7 +103,8 @@ function TrackPage() {
 
   async function handleLookup(e: React.FormEvent) {
     e.preventDefault();
-    setLookupTried(true);
+    const version = ++lookupVersion.current;
+    setLookupTried(false);
     setFoundOrder(null);
     const digits = phone.replace(/\D/g, "");
     if (digits.length < 10 || code.trim().length < 4) {
@@ -112,6 +117,7 @@ function TrackPage() {
       return;
     }
     setLookupError(null);
+    setPending(true);
     try {
       const result = await listMyOrders({ data: { customerId: null, phone: digits } });
       const match = result.orders.find(
@@ -119,9 +125,21 @@ function TrackPage() {
           o.orderNumber?.toLowerCase() === code.trim().toLowerCase() ||
           o.id.toLowerCase().endsWith(code.trim().toLowerCase()),
       );
-      if (match) setFoundOrder(match);
+      if (version !== lookupVersion.current) return;
+      setFoundOrder(match ?? null);
+      setLookupTried(true);
     } catch {
-      /* leave not found */
+      if (version === lookupVersion.current) {
+        setLookupError(
+          t(
+            "Tracking is unavailable. Please try again.",
+            "Le suivi est indisponible. Veuillez réessayer.",
+            "El seguimiento no está disponible. Inténtalo de nuevo.",
+          ),
+        );
+      }
+    } finally {
+      if (version === lookupVersion.current) setPending(false);
     }
   }
 
@@ -187,36 +205,54 @@ function TrackPage() {
                 )}
               </p>
               <form onSubmit={handleLookup} className="mt-5 grid max-w-md gap-3">
-                <input
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  type="tel"
-                  placeholder={t(
+                <label className="grid gap-1 text-sm">
+                  {t(
                     "Phone number used for the order",
                     "Numéro utilisé pour la commande",
+                    "Teléfono del pedido",
                   )}
-                  className="h-10 border border-border bg-background px-3 text-sm focus-ppp"
-                />
-                <input
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  placeholder={t("Order code", "Code de commande")}
-                  className="h-10 border border-border bg-background px-3 text-sm focus-ppp"
-                />
-                {lookupError && <p className="text-xs text-destructive">{lookupError}</p>}
+                  <input
+                    type="tel"
+                    autoComplete="tel"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="h-10 border border-border bg-background px-3 text-sm focus-ppp"
+                  />
+                </label>
+                <label className="grid gap-1 text-sm">
+                  {t("Order code", "Code de commande", "Código del pedido")}
+                  <input
+                    required
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    className="h-10 border border-border bg-background px-3 text-sm focus-ppp"
+                  />
+                </label>
+                {lookupError && (
+                  <p role="alert" className="text-xs text-destructive">
+                    {lookupError}
+                  </p>
+                )}
                 {lookupTried && !lookupError && !foundOrder && (
-                  <p className="border border-border bg-card/50 p-3 text-xs text-muted-foreground">
+                  <p
+                    role="status"
+                    className="border border-border bg-card/50 p-3 text-xs text-muted-foreground"
+                  >
                     {t(
-                      "We couldn't find a Inntime Direct order with those details. Phone and marketplace orders are tracked in the app you used.",
+                      "We couldn't find an Inntime Direct order with those details. Phone and marketplace orders are tracked in the app you used.",
                       "Nous n'avons pas trouvé de commande Inntime Direct avec ces détails. Les commandes téléphoniques et par plateforme se suivent dans l'application utilisée.",
                     )}
                   </p>
                 )}
                 <button
+                  disabled={pending}
                   type="submit"
                   className="press-tap h-10 bg-primary font-display text-sm uppercase leading-none text-primary-foreground focus-ppp"
                 >
-                  {t("Check status", "Vérifier l'état")}
+                  {pending
+                    ? t("Checking…", "Vérification…", "Consultando…")
+                    : t("Check status", "Vérifier l'état", "Consultar estado")}
                 </button>
               </form>
 
@@ -250,7 +286,6 @@ function TrackPage() {
                 >
                   {t("Place a Inntime Direct order", "Passer une commande Inntime Direct")}
                 </Link>
-                <CallbackSheet defaultReason="order_issue" />
               </div>
             </div>
           )}
@@ -258,7 +293,11 @@ function TrackPage() {
           {provider === "phone" && (
             <div className="mt-8 border border-border p-5">
               <h2 className="font-display text-2xl uppercase leading-none">
-                {t("Look up a phone order", "Consulter une commande téléphonique")}
+                {t(
+                  "Track a phone order",
+                  "Suivre une commande téléphonique",
+                  "Consultar un pedido telefónico",
+                )}
               </h2>
               <p className="mt-2 max-w-xl text-sm text-muted-foreground">
                 {t(
@@ -266,40 +305,16 @@ function TrackPage() {
                   "Les commandes téléphoniques ne sont pas encore enregistrées en ligne chez Pizza Inntime. Pour une réponse en temps réel, veuillez appeler l'établissement directement.",
                 )}
               </p>
-              <form onSubmit={handleLookup} className="mt-5 grid max-w-md gap-3">
-                <input
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  type="tel"
-                  placeholder={t(
-                    "Phone number used for the order",
-                    "Numéro utilisé pour la commande",
-                  )}
-                  className="h-10 border border-border bg-background px-3 text-sm focus-ppp"
-                />
-                <input
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  placeholder={t("Order code", "Code de commande")}
-                  className="h-10 border border-border bg-background px-3 text-sm focus-ppp"
-                />
-                {lookupError && <p className="text-xs text-destructive">{lookupError}</p>}
-                {lookupTried && !lookupError && !foundOrder && (
-                  <p className="border border-border bg-card/50 p-3 text-xs text-muted-foreground">
-                    {t(
-                      "Thanks — phone order lookup isn't available yet, so we can't show a status here. Please call the location directly for an update.",
-                      "Merci — la consultation des commandes téléphoniques n'est pas encore disponible, nous ne pouvons donc pas afficher d'état ici. Veuillez appeler l'établissement directement pour un suivi.",
-                    )}
-                  </p>
-                )}
-                <button
-                  type="submit"
-                  className="press-tap h-10 bg-primary font-display text-sm uppercase leading-none text-primary-foreground focus-ppp"
-                >
-                  {t("Check status", "Vérifier l'état")}
-                </button>
-              </form>
               <div className="mt-4 flex flex-wrap gap-2">
+                {location.phone && (
+                  <a
+                    href={`tel:${location.phone.e164}`}
+                    className="inline-flex items-center gap-2 border border-border px-4 py-2.5 font-bold focus-ppp"
+                  >
+                    <Phone aria-hidden className="h-4 w-4" />
+                    {t("Call", "Appeler", "Llamar")} · {location.phone.display}
+                  </a>
+                )}
                 <Link
                   to="/phone-order"
                   className="press-tap inline-flex items-center gap-2 border border-border px-4 py-2.5 font-display text-sm uppercase leading-none hover:border-primary focus-ppp"
@@ -307,7 +322,6 @@ function TrackPage() {
                   <Phone className="h-4 w-4 text-primary" />
                   {t("Phone ordering info", "Infos pour commander par téléphone")}
                 </Link>
-                <CallbackSheet defaultReason="order_issue" />
               </div>
             </div>
           )}

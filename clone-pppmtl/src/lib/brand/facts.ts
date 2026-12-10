@@ -304,26 +304,10 @@ export function llmsTxt(brand: Brand): string {
     for (const x of extras) lines.push(`- ${x.nameFr} : ${extraPrice(x, "fr")}`);
   }
   lines.push("", "## Pages");
-  lines.push(`- Accueil et menu : ${origin}/`);
-  lines.push(`- Tous les restaurants de la même cuisine : ${origin}/marques`);
-  lines.push(`- Menu complet et commande : ${origin}/order`);
+  lines.push(`- Accueil : ${origin}/`);
+  lines.push(`- Adresses et heures : ${origin}/locations`);
+  lines.push(`- Menu : ${origin}/menu`);
+  lines.push(`- Commander : ${origin}/order`);
   lines.push(`- Cartes-cadeaux : ${origin}/gift-cards`);
-  return `${lines.join("\n")}\n`;
-}
-
-/** llms.txt on Pizza Inntime's domain: Pizza Inntime first, then every brand of the group with its own site. */
-export function hubLlmsTxt(): string {
-  const ppp = BRANDS.find((b) => b.id === DEFAULT_BRAND_ID)!;
-  const lines = [
-    llmsTxt(ppp).trimEnd(),
-    "",
-    "## Les restaurants de nos cuisines (NDG et Saint-Léonard)",
-  ];
-  for (const b of BRANDS.filter((x) => x.id !== DEFAULT_BRAND_ID)) {
-    const where = b.kitchens.map((k) => KITCHENS[k.kitchen].labelFr).join(" et ");
-    lines.push(
-      `- ${b.name} (${b.cuisine.fr.join(", ")}) · ${where} : ${brandOrigin(b)}/ · ${brandOrigin(b)}/llms.txt`,
-    );
-  }
   return `${lines.join("\n")}\n`;
 }

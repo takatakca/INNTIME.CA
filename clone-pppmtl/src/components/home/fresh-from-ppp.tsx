@@ -11,9 +11,12 @@ export function FreshFromPPP() {
   const { t } = usePPP();
   const location = useSelectedRestaurantLocation();
   const social = locationSocial(location);
-  const posts = getSocialPosts(location.id, 8);
+  // The inherited editorial cards have no approved Inntime photo or post URL.
+  const posts = getSocialPosts(location.id, 8).filter((post) => post.href);
 
   const socials = pppSocials.filter((s) => Object.values(social).includes(s.href));
+
+  if (!posts.length && !socials.length) return null;
 
   return (
     <section className="mx-auto max-w-[110rem] px-3 py-10 sm:px-6 lg:py-14">

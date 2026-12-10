@@ -40,6 +40,8 @@ jobs:
       # Generate the routes before tsc checks new file-based routes.
       - name: Build Nitro Node server and generate route types
         run: bun run build
+      - name: Verify the built storefront routes and release identity
+        run: node scripts/check-public-pages.mjs
       - name: Validate TypeScript
         run: bun run typecheck
       - name: Lint

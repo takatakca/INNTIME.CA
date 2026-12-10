@@ -20,11 +20,22 @@ describe("takeout promos are phone-only, pickup-display-only", () => {
     expect(takeoutPromosFor("delivery")).toHaveLength(0);
     const pickup = renderToStaticMarkup(<TakeoutPromos mode="pickup" lang="fr" />);
     expect(pickup).toContain("Repas familial");
-    expect(pickup).toContain("40.99");
+    expect(pickup).toContain("40,99");
     expect(pickup).toContain("tel:");
     expect(pickup).toContain("450-999-4999");
     expect(renderToStaticMarkup(<TakeoutPromos mode="delivery" lang="fr" />)).toBe("");
     expect(renderToStaticMarkup(<TakeoutPromos mode="delivery" lang="en" />)).toBe("");
+    expect(renderToStaticMarkup(<TakeoutPromos mode="delivery" lang="es" />)).toBe("");
+  });
+
+  it("shows all three Spanish descriptions and the restaurant phone link", () => {
+    const html = renderToStaticMarkup(<TakeoutPromos mode="pickup" lang="es" />);
+    expect(html).toContain("Pedir por teléfono");
+    expect(html).toContain('href="tel:+14509994999"');
+    for (const promo of takeoutPromos) {
+      expect(html).toContain(promo.nameEs);
+      expect(html).toContain(promo.descriptionEs);
+    }
   });
 
   it("offers no way to order online (no button, no cart link)", () => {
