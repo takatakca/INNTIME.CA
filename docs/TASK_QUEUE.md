@@ -1,5 +1,18 @@
 # Pizza Inntime — next verified work
 
+## État actuel — 14 décembre 2026
+
+| Priority | Actual state | Next authorized action |
+| --- | --- | --- |
+| P0 | **CODE CORRIGÉ — CI clone en attente** | PR #3 exige maintenant un `PPP_TENANT_ID` explicite; trois tests couvrent absent/vide/valeur nettoyée. Ne pas choisir l'identifiant avant preuve du mapping réel. |
+| P0 | **COPY CORRIGÉE — validation légale requise** | La page de confidentialité du clone identifie Pizza Inntime au lieu de MontrealHub; relecture juridique avant publication. |
+| P0 | **NO-GO LIVE** | `inntime.ca` sert toujours la boutique WooCommerce de gâteaux. Identifier la cible Coolify et le conflit de routage avec `cake-concierge`; ne pas basculer le domaine. |
+| P0 | **BLOQUÉ — sauvegarde/hébergement** | Obtenir preuve d'une sauvegarde WooCommerce propre à Inntime, checksum, restauration isolée et retour arrière; confirmer l'application/branche/ressource Coolify. |
+| P0 | **BLOQUÉ — base/tenant** | Confirmer la cible PostgreSQL, version, rôle limité sans SUPERUSER/BYPASSRLS et mapping explicite du tenant; aucun secret dans les notes. |
+| P0 | **BLOQUÉ — Clover** | Refaire le snapshot autorisé et certifier les associations parent/option/taxe des neuf fiches; aucune écriture marchande sans autorisation. |
+
+Les lignes ci-dessous sont le registre historique des tâches antérieures; les statuts ci-dessus prévalent pour la reprise du 14 décembre.
+
 | Priority | Actual state | Next authorized action |
 | --- | --- | --- |
 | P0 | **COMPLETE** | Merge PR #2 verified at `c133fbaf`, Actions 47653899823 success |

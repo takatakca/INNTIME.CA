@@ -1,6 +1,33 @@
 # État du projet inntime.ca — clone de pppmtl.com
 
-Mis à jour : 2026-12-10 — décisions de Matt appliquées, signé Taktak
+Mis à jour : 2026-12-14 — checkpoint de relève, signé ChatGPT
+
+## 2026-12-14 — reprise indépendante et état frais
+
+Le chantier DroneAir a été laissé à son autre fil après détection de la PR documentaire #14 ouverte le 14 décembre à 08:15 HNE et d'un audit encore en cours. Le projet indépendant retenu pour cette relève est `takatakca/INNTIME.CA`, PR #3, branche `claude/build-inntime-site`.
+
+### Corrections sur le candidat PR #3
+- Commit `8f9037379cc34a381730b2f337b6ee87cc2ca9fb` : `pppTenantId()` ne choisit plus silencieusement `pppmtl`. Une variable `PPP_TENANT_ID` absente ou vide provoque une erreur explicite; `.env.example` la marque obligatoire; trois tests couvrent l'absence, la valeur blanche et la valeur explicite.
+- Commit `4261895aaf8b49af3605ae484cc78cf349af48fa` : la page de confidentialité du clone identifie désormais le site Pizza Inntime plutôt que « MontrealHub », en FR/EN. La date affichée est actualisée. Cette page reste un brouillon candidat et doit être relue juridiquement avant toute publication.
+- Le présent commit aligne le README racine et les documents de relève sur la décision de Matt : le clone est la ligne canonique; le site statique racine est une archive.
+
+### Vérification publique fraîche
+Le 14 décembre, `https://inntime.ca/` renvoie au lecteur public une page intitulée INNTIME avec « Cakes 1hr Delivery 7 days a week », panier et produits de gâteaux (« Strawberry Shortcake », « White Chocolate Brownie », « Vanilla Crepe »). C'est toujours la boutique WooCommerce de gâteaux, pas Pizza Inntime. `/healthz` et `www.inntime.ca` n'ont pas été accessibles via le lecteur; aucun statut HTTP/DNS n'est inféré de ces erreurs d'outil.
+
+### CI
+- CI générale sur `4261895aaf8b49af3605ae484cc78cf349af48fa` : run `49298330142` SUCCESS.
+- Clone pppmtl CI sur le même SHA : run `49298330210` encore en cours au moment de ce checkpoint; son résultat doit être relu avant toute conclusion sur le candidat.
+- Aucun de ces runs ne constitue une preuve LIVE.
+
+### Blocages de production — NO-GO
+1. Cible Coolify/Contabo de l'application Pizza Inntime non identifiée et non vérifiée en lecture seule.
+2. Sauvegarde spécifique de la boutique WooCommerce, checksum, restauration isolée et retour arrière non prouvés.
+3. Mapping `PPP_TENANT_ID` vers le tenant exact, base cible, version PostgreSQL et rôle limité non fournis; aucune connexion à la base de production.
+4. Les associations Clover des neuf fiches restantes ne sont pas certifiées; le snapshot Clover du dépôt date du 29 octobre 2026. Aucun accès marchand/écriture Clover effectué.
+5. Le contenu légal de la page de confidentialité, les textes secondaires, le logo officiel et les photos originales restent à valider avant publication.
+
+Aucun merge, déploiement, changement DNS, achat, paiement, commande, courriel, SMS, accès protégé ou modification de données de production n'a été effectué. PR #3 reste DRAFT/non fusionnée. Verdict : **NO-GO LIVE**.
+
 
 ## Méthode
 Copie de la base de code `takatakca/pppmtl` (TanStack Start, Clover, PostgreSQL, i18n fr/en/es), puis changement de : logo, nom (« Pizza Inntime »), textes de marque, menu et données. La plateforme est ramenée à UNE marque (`inntime`, domaine inntime.ca) ; les autres marques de franchise, les pages « marques », « carrières », « franchise », « connect » et « around-the-web » sont retirées.

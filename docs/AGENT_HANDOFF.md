@@ -1,4 +1,17 @@
-# Pizza Inntime — agent handoff, 2026-12-06
+# Pizza Inntime — agent handoff (actualisé le 2026-12-14)
+
+## 2026-12-14 — priorité de relève et statut actuel (à lire avant action)
+
+Le fil DroneAir concurrent a été laissé intact après détection de la PR #14 et de son audit en cours. Projet indépendant retenu : INNTIME.CA, branche de travail `claude/build-inntime-site`, PR #3 DRAFT. Dernier commit au moment de ce checkpoint : `4261895aaf8b49af3605ae484cc78cf349af48fa`; aucun merge ni déploiement.
+
+- **Tenant** : le repli silencieux `PPP_TENANT_ID || "pppmtl"` est supprimé dans `8f9037379cc34a381730b2f337b6ee87cc2ca9fb`. Le tenant doit maintenant être configuré explicitement; trois tests ont été ajoutés. Ne pas inventer l'identifiant Inntime : obtenir le mapping et le rôle limité auprès d'un opérateur autorisé.
+- **Confidentialité** : l'identité « MontrealHub » est remplacée par Pizza Inntime dans la page candidate FR/EN (commit `4261895aaf8b49af3605ae484cc78cf349af48fa`). Validation juridique et opérateur encore requise.
+- **Production** : vérification publique fraîche du 14 décembre : `inntime.ca` sert toujours la boutique WooCommerce de gâteaux. Matt a approuvé le domaine Pizza Inntime, mais le dépôt `cake-concierge` le revendique aussi. Aucun changement DNS ni bascule ne doit être fait sans identification Coolify, sauvegarde WooCommerce restaurable et rollback éprouvé.
+- **CI** : run général `49298330142` SUCCESS; clone CI `49298330210` en cours à l'instant du checkpoint. Relire l'état final des jobs sur le SHA exact avant de qualifier le candidat.
+- **Clover** : les neuf associations parent/option/taxe et le snapshot courant restent à confirmer sur une session marchande autorisée; ne pas créer ou modifier d'articles.
+
+Prochaine action sûre : attendre et relire le run Clone CI, puis poursuivre les tests et la revue de code non destructifs. Les preuves Coolify, base/tenant, backup/restore/rollback et Clover restent des gates externes. Aucun courriel, achat, paiement, commande, reset, déconnexion, fusion, migration, déploiement ou changement DNS.
+
 
 ## Pizza Inntime — 10 décembre 2026, 17 h 13 HNE
 
