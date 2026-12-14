@@ -3,10 +3,11 @@
  *
  *   DATABASE_URL   postgres://ppp_app:…@<host>:5432/pppmtl — the limited application role (no SUPERUSER,
  *                  no BYPASSRLS), never the migration/admin user. Schema: db/migrations/0001 → 0003.
- *   PPP_TENANT_ID  optional; the restaurant tenant this deployment serves (default "pppmtl").
+ *   PPP_TENANT_ID  required; the explicitly approved restaurant tenant for this deployment.
  *
  * The tenant is server configuration for this single-merchant site: one Clover merchant, one tenant. It is never
- * read from the browser. When TAKATAK entitlements serve several restaurants, they replace pppTenantId().
+ * inferred or defaulted to another restaurant's tenant, and is never read from the browser. When TAKATAK
+ * entitlements serve several restaurants, they replace pppTenantId().
  *
  * `pg` is imported lazily so no driver code can reach a browser bundle.
  */
@@ -17,7 +18,9 @@ export function durableOrderStoreConfigured(): boolean {
 }
 
 export function pppTenantId(): string {
-  return process.env["PPP_TENANT_ID"]?.trim() || "pppmtl";
+  const tenantId = process.env["PPP_TENANT_ID"]?.trim();
+  if (!tenantId) throw new Error("PPP_TENANT_ID must be explicitly configured");
+  return tenantId;
 }
 
 interface PgPoolLike {
