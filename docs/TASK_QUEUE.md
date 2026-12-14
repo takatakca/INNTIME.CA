@@ -4,7 +4,7 @@
 
 | Priority | Actual state | Next authorized action |
 | --- | --- | --- |
-| P0 | **CODE CORRIGÉ — CI clone en attente** | PR #3 exige maintenant un `PPP_TENANT_ID` explicite; trois tests couvrent absent/vide/valeur nettoyée. Ne pas choisir l'identifiant avant preuve du mapping réel. |
+| P0 | **CODE CORRIGÉ — CI SUCCESS** | PR #3 exige maintenant un `PPP_TENANT_ID` explicite; trois tests couvrent absent/vide/valeur nettoyée; Clone CI 49298989241 SUCCESS. Ne pas choisir l'identifiant avant preuve du mapping réel. |
 | P0 | **COPY CORRIGÉE — validation légale requise** | La page de confidentialité du clone identifie Pizza Inntime au lieu de MontrealHub; relecture juridique avant publication. |
 | P0 | **NO-GO LIVE** | `inntime.ca` sert toujours la boutique WooCommerce de gâteaux. Identifier la cible Coolify et le conflit de routage avec `cake-concierge`; ne pas basculer le domaine. |
 | P0 | **BLOQUÉ — sauvegarde/hébergement** | Obtenir preuve d'une sauvegarde WooCommerce propre à Inntime, checksum, restauration isolée et retour arrière; confirmer l'application/branche/ressource Coolify. |

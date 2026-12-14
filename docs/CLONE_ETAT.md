@@ -15,9 +15,9 @@ Le chantier DroneAir a été laissé à son autre fil après détection de la PR
 Le 14 décembre, `https://inntime.ca/` renvoie au lecteur public une page intitulée INNTIME avec « Cakes 1hr Delivery 7 days a week », panier et produits de gâteaux (« Strawberry Shortcake », « White Chocolate Brownie », « Vanilla Crepe »). C'est toujours la boutique WooCommerce de gâteaux, pas Pizza Inntime. `/healthz` et `www.inntime.ca` n'ont pas été accessibles via le lecteur; aucun statut HTTP/DNS n'est inféré de ces erreurs d'outil.
 
 ### CI
-- CI générale sur `4261895aaf8b49af3605ae484cc78cf349af48fa` : run `49298330142` SUCCESS.
-- Clone pppmtl CI sur le même SHA : run `49298330210` encore en cours au moment de ce checkpoint; son résultat doit être relu avant toute conclusion sur le candidat.
-- Aucun de ces runs ne constitue une preuve LIVE.
+- Clone pppmtl CI sur le commit de code `f22bb75dfff092acdfc28f90be29f8088c02f43f` : run [49298989241](https://github.com/takatakca/INNTIME.CA/actions/runs/49298989241) SUCCESS (typecheck, lint, tests, build et PostgreSQL tenant-isolation).
+- CI générale : run [49298989072](https://github.com/takatakca/INNTIME.CA/actions/runs/49298989072) SUCCESS; push run [49298969418](https://github.com/takatakca/INNTIME.CA/actions/runs/49298969418) SUCCESS.
+- Ces runs certifient le code du candidat; ils ne constituent pas une preuve LIVE.
 
 ### Blocages de production — NO-GO
 1. Cible Coolify/Contabo de l'application Pizza Inntime non identifiée et non vérifiée en lecture seule.
