@@ -1,8 +1,8 @@
 import type { IntegrationProviderId } from "@/lib/integration/core/contracts";
 
 /**
- * A delivery marketplace as Pizza Inntime sees it: a storefront link plus the engine
- * that would synchronise menu and orders with it. Pizza Inntime itself never calls a
+ * A delivery marketplace as PPP sees it: a storefront link plus the engine
+ * that would synchronise menu and orders with it. PPP itself never calls a
  * marketplace API.
  */
 export interface MarketplaceChannel {

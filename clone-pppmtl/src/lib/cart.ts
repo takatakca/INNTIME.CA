@@ -1,5 +1,4 @@
-import { modePrice, type PriceMode } from "@/lib/mode-pricing";
-import type { MenuItem, OrderMode } from "@/data/menu";
+import type { MenuItem, OrderMode, Lang } from "@/data/menu";
 import {
   checkSelections,
   keepKnownSelections,
@@ -34,6 +33,11 @@ export interface CartTotals {
   itemCount: number;
 }
 
+/** A saved link can resolve to an item that is no longer sold at the current kitchen. */
+export function isItemAvailableAt(item: MenuItem, locationId?: string | null): boolean {
+  return item.isAvailable && (locationId == null || item.locationIds.includes(locationId));
+}
+
 /**
  * The customer cart shares Clover's real min/max modifier rules with server
  * checkout. Reject incomplete or stale lines before they reach the checkout
@@ -46,8 +50,7 @@ export function canAddCartLine(
   locationId?: string | null,
 ): boolean {
   return (
-    item.isAvailable &&
-    (locationId == null || item.locationIds.includes(locationId)) &&
+    isItemAvailableAt(item, locationId) &&
     Number.isSafeInteger(quantity) &&
     quantity >= 1 &&
     quantity <= 50 &&
@@ -72,7 +75,6 @@ export function reconcileSavedCart(
   saved: unknown,
   findItem: (itemId: string) => MenuItem | null,
   locationId: string | null,
-  mode: PriceMode = "pickup",
 ): ReconciledCart {
   const result: ReconciledCart = { lines: [], removed: 0, updated: 0 };
   if (!Array.isArray(saved)) return result;
@@ -102,7 +104,7 @@ export function reconcileSavedCart(
       result.removed++;
       continue;
     }
-    const unitPrice = unitPriceFor(item, selections, mode);
+    const unitPrice = unitPriceFor(item, selections);
     const lineId =
       typeof line.lineId === "string" && line.lineId.length > 0 && !seenLineIds.has(line.lineId)
         ? line.lineId
@@ -127,15 +129,9 @@ export function reconcileSavedCart(
 }
 
 /** One unit of the item with these options, in dollars (null without a published price). */
-export function unitPriceFor(
-  item: MenuItem,
-  selections: LineSelections,
-  mode: PriceMode = "pickup",
-): number | null {
+export function unitPriceFor(item: MenuItem, selections: LineSelections): number | null {
   if (item.price === null) return null;
-  const base =
-    item.affiche != null ? modePrice(item.affiche, mode, { name: item.nameEn }) : item.price;
-  return Math.round((base + optionsTotal(item.modifierGroups ?? [], selections)) * 100) / 100;
+  return Math.round((item.price + optionsTotal(item.modifierGroups ?? [], selections)) * 100) / 100;
 }
 
 export function newLine(
@@ -143,40 +139,21 @@ export function newLine(
   quantity: number,
   instructions: string,
   selections: LineSelections = {},
-  mode: PriceMode = "pickup",
 ): CartLine {
   return {
     lineId: `${item.id}:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 7)}`,
     itemId: item.id,
     quantity,
     instructions,
-    unitPrice: unitPriceFor(item, selections, mode),
+    unitPrice: unitPriceFor(item, selections),
     selections,
   };
 }
 
-/** Online price shown for an item in the chosen mode (the server charges the same rule). */
-export function itemPriceForMode(item: MenuItem, mode: PriceMode): number | null {
-  if (item.price === null) return null;
-  return item.affiche != null ? modePrice(item.affiche, mode, { name: item.nameEn }) : item.price;
-}
-
-/** Re-price every cart line for the chosen mode (pickup x1.15 / delivery x1.20) from the verified catalog. */
-export function repriceCart(
-  lines: CartLine[],
-  mode: PriceMode,
-  findItem: (itemId: string) => MenuItem | null,
-): CartLine[] {
-  return lines.map((line) => {
-    const item = findItem(line.itemId);
-    return item ? { ...line, unitPrice: unitPriceFor(item, line.selections, mode) } : line;
-  });
-}
-
 /** Human-readable summary of a line's chosen options, in the active language. */
-export function selectionLabels(item: MenuItem | null, selections: LineSelections, fr: boolean) {
+export function selectionLabels(item: MenuItem | null, selections: LineSelections, lang: Lang) {
   if (!item?.modifierGroups) return [];
-  return selectionSummary(item.modifierGroups, selections, fr);
+  return selectionSummary(item.modifierGroups, selections, lang);
 }
 
 /**

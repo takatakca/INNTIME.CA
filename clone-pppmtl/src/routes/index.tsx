@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DEFAULT_BRAND_ID } from "@/config/brands";
 import { PPPHeader } from "@/components/layout/ppp-header";
 import { PPPFooter } from "@/components/layout/ppp-footer";
 import { MobileOrderBar } from "@/components/layout/mobile-order-bar";
@@ -14,7 +13,7 @@ import { Rewards } from "@/components/home/rewards";
 import { DealBanner } from "@/components/marketing/deal-banner";
 import { StickyOrderCTA } from "@/components/layout/sticky-order-cta";
 import { AccountModule } from "@/components/home/account-module";
-import { AppPreview } from "@/components/home/app-preview";
+import { AppMenu } from "@/components/home/app-preview";
 import { GiftCardBlock } from "@/components/home/gift-card-block";
 import { OrderYourWay } from "@/components/home/order-your-way";
 import { FreshFromPPP } from "@/components/home/fresh-from-ppp";
@@ -22,7 +21,9 @@ import { WhatPeopleSay } from "@/components/home/what-people-say";
 import { NeedHelp } from "@/components/home/need-help";
 import { LocationsSection } from "@/components/home/locations-section";
 import { LocationStrip } from "@/components/home/location-strip";
+import { StoryBand } from "@/components/home/story-band";
 import { PromoTicker } from "@/components/marketing/promo-ticker";
+import { FranchiseCareers } from "@/components/home/franchise-careers";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { usePPP } from "@/context/ppp-store";
 import { businessJsonLd, pppBusiness } from "@/config/business";
@@ -57,7 +58,7 @@ function franchiseHomeHead(brand: Brand) {
 export const Route = createFileRoute("/")({
   head: () => {
     const brand = currentBrand();
-    return brand.id === DEFAULT_BRAND_ID ? pppHomeHead() : franchiseHomeHead(brand);
+    return brand.id === "ppp" ? pppHomeHead() : franchiseHomeHead(brand);
   },
   component: Index,
 });
@@ -65,17 +66,17 @@ export const Route = createFileRoute("/")({
 function pppHomeHead() {
   return {
     meta: [
-      { title: "Pizza Inntime | Pizza et poutine à Notre-Dame-de-Grâce" },
+      { title: "PPP Pizzeria Montreal | Pizza, Chicken & Poutine in NDG" },
       {
         name: "description",
         content:
-          "Consultez le menu de Pizza Inntime au 6280, avenue Somerled à Montréal. Pizzas, poutines et sous-marins pour le ramassage ou la livraison.",
+          "Order pickup or delivery from PPP Pizzeria Montreal in Notre-Dame-de-Grâce, 6280 Av. Somerled. Pizza, rotisserie chicken, poutine, shawarma and combo deals.",
       },
-      { property: "og:title", content: "Pizza Inntime NDG | Poulet · Pizza · Poutine" },
+      { property: "og:title", content: "PPP Pizzeria NDG | Poulet · Pizza · Poutine" },
       {
         property: "og:description",
         content:
-          "Pizzas, poutines et sous-marins au 6280, avenue Somerled, à Notre-Dame-de-Grâce. Consultez le menu et les prix.",
+          "Explore the PPP Pizzeria menu, prices and pickup or delivery options at 6280 Av. Somerled, Notre-Dame-de-Grâce.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -88,7 +89,7 @@ function pppHomeHead() {
 
 function Index() {
   const brand = useBrand();
-  if (brand.id !== DEFAULT_BRAND_ID) {
+  if (brand.id !== "ppp") {
     return (
       <FranchiseShell>
         <BrandStorePage brand={brand} origin={currentOrigin()} />
@@ -112,13 +113,15 @@ function PPPIndex() {
         <OrderYourWay />
         <Rewards />
         <AccountModule />
-        <AppPreview />
+        <AppMenu />
         <GiftCardBlock />
         <LocationsSection />
         <LocationStrip />
+        <StoryBand />
         <WhatPeopleSay />
         <FreshFromPPP />
         <NeedHelp />
+        <FranchiseCareers />
       </main>
       <PPPFooter />
       <MobileOrderBar />

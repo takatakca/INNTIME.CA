@@ -12,9 +12,13 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
+import { Route as AroundTheWebRouteImport } from './routes/around-the-web'
+import { Route as CareersRouteImport } from './routes/careers'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as FranchiseRouteImport } from './routes/franchise'
 import { Route as GiftCardsRouteImport } from './routes/gift-cards'
 import { Route as HealthzRouteImport } from './routes/healthz'
 import { Route as HelpRouteImport } from './routes/help'
@@ -24,7 +28,6 @@ import { Route as OffersRouteImport } from './routes/offers'
 import { Route as OrderRouteImport } from './routes/order'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as PhoneOrderRouteImport } from './routes/phone-order'
-import { Route as RewardsRouteImport } from './routes/rewards'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SupportRouteImport } from './routes/support'
@@ -38,8 +41,11 @@ import { Route as AdminInteracRouteImport } from './routes/admin.interac'
 import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
 import { Route as AdminSignInRouteImport } from './routes/admin.sign-in'
 import { Route as AuthSignoutRouteImport } from './routes/auth.signout'
+import { Route as DevMenuAuditRouteImport } from './routes/dev.menu-audit'
 import { Route as LocationsIndexRouteImport } from './routes/locations.index'
 import { Route as LocationsSlugRouteImport } from './routes/locations.$slug'
+import { Route as MarquesIndexRouteImport } from './routes/marques.index'
+import { Route as MarquesBrandIdRouteImport } from './routes/marques.$brandId'
 import { Route as OrdersIndexRouteImport } from './routes/orders.index'
 import { Route as OrdersOrderIdRouteImport } from './routes/orders.$orderId'
 import { Route as SupportIndexRouteImport } from './routes/support.index'
@@ -75,9 +81,24 @@ const AccountRoute = AccountRouteImport.update({
   path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AroundTheWebRoute = AroundTheWebRouteImport.update({
+  id: '/around-the-web',
+  path: '/around-the-web',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CareersRoute = CareersRouteImport.update({
+  id: '/careers',
+  path: '/careers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CheckoutRoute = CheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConnectRoute = ConnectRouteImport.update({
+  id: '/connect',
+  path: '/connect',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -88,6 +109,11 @@ const ContactRoute = ContactRouteImport.update({
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FranchiseRoute = FranchiseRouteImport.update({
+  id: '/franchise',
+  path: '/franchise',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GiftCardsRoute = GiftCardsRouteImport.update({
@@ -133,11 +159,6 @@ const OrdersRoute = OrdersRouteImport.update({
 const PhoneOrderRoute = PhoneOrderRouteImport.update({
   id: '/phone-order',
   path: '/phone-order',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RewardsRoute = RewardsRouteImport.update({
-  id: '/rewards',
-  path: '/rewards',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -205,6 +226,11 @@ const AuthSignoutRoute = AuthSignoutRouteImport.update({
   path: '/auth/signout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DevMenuAuditRoute = DevMenuAuditRouteImport.update({
+  id: '/dev/menu-audit',
+  path: '/dev/menu-audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LocationsIndexRoute = LocationsIndexRouteImport.update({
   id: '/locations/',
   path: '/locations/',
@@ -213,6 +239,16 @@ const LocationsIndexRoute = LocationsIndexRouteImport.update({
 const LocationsSlugRoute = LocationsSlugRouteImport.update({
   id: '/locations/$slug',
   path: '/locations/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarquesIndexRoute = MarquesIndexRouteImport.update({
+  id: '/marques/',
+  path: '/marques/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarquesBrandIdRoute = MarquesBrandIdRouteImport.update({
+  id: '/marques/$brandId',
+  path: '/marques/$brandId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrdersIndexRoute = OrdersIndexRouteImport.update({
@@ -317,9 +353,13 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
+  '/around-the-web': typeof AroundTheWebRoute
+  '/careers': typeof CareersRoute
   '/checkout': typeof CheckoutRoute
+  '/connect': typeof ConnectRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
+  '/franchise': typeof FranchiseRoute
   '/gift-cards': typeof GiftCardsRoute
   '/healthz': typeof HealthzRoute
   '/help': typeof HelpRoute
@@ -329,7 +369,6 @@ export interface FileRoutesByFullPath {
   '/order': typeof OrderRoute
   '/orders': typeof OrdersRouteWithChildren
   '/phone-order': typeof PhoneOrderRoute
-  '/rewards': typeof RewardsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/support': typeof SupportRouteWithChildren
@@ -343,10 +382,13 @@ export interface FileRoutesByFullPath {
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/sign-in': typeof AdminSignInRoute
   '/auth/signout': typeof AuthSignoutRoute
+  '/dev/menu-audit': typeof DevMenuAuditRoute
   '/locations/$slug': typeof LocationsSlugRoute
+  '/marques/$brandId': typeof MarquesBrandIdRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/support/order': typeof SupportOrderRoute
   '/locations/': typeof LocationsIndexRoute
+  '/marques/': typeof MarquesIndexRoute
   '/orders/': typeof OrdersIndexRoute
   '/support/': typeof SupportIndexRoute
   '/api/public/clover-menu': typeof ApiPublicCloverMenuRoute
@@ -369,9 +411,13 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
+  '/around-the-web': typeof AroundTheWebRoute
+  '/careers': typeof CareersRoute
   '/checkout': typeof CheckoutRoute
+  '/connect': typeof ConnectRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
+  '/franchise': typeof FranchiseRoute
   '/gift-cards': typeof GiftCardsRoute
   '/healthz': typeof HealthzRoute
   '/help': typeof HelpRoute
@@ -380,7 +426,6 @@ export interface FileRoutesByTo {
   '/offers': typeof OffersRoute
   '/order': typeof OrderRoute
   '/phone-order': typeof PhoneOrderRoute
-  '/rewards': typeof RewardsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/track': typeof TrackRoute
@@ -393,10 +438,13 @@ export interface FileRoutesByTo {
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/sign-in': typeof AdminSignInRoute
   '/auth/signout': typeof AuthSignoutRoute
+  '/dev/menu-audit': typeof DevMenuAuditRoute
   '/locations/$slug': typeof LocationsSlugRoute
+  '/marques/$brandId': typeof MarquesBrandIdRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/support/order': typeof SupportOrderRoute
   '/locations': typeof LocationsIndexRoute
+  '/marques': typeof MarquesIndexRoute
   '/orders': typeof OrdersIndexRoute
   '/support': typeof SupportIndexRoute
   '/api/public/clover-menu': typeof ApiPublicCloverMenuRoute
@@ -420,9 +468,13 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
+  '/around-the-web': typeof AroundTheWebRoute
+  '/careers': typeof CareersRoute
   '/checkout': typeof CheckoutRoute
+  '/connect': typeof ConnectRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
+  '/franchise': typeof FranchiseRoute
   '/gift-cards': typeof GiftCardsRoute
   '/healthz': typeof HealthzRoute
   '/help': typeof HelpRoute
@@ -432,7 +484,6 @@ export interface FileRoutesById {
   '/order': typeof OrderRoute
   '/orders': typeof OrdersRouteWithChildren
   '/phone-order': typeof PhoneOrderRoute
-  '/rewards': typeof RewardsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/support': typeof SupportRouteWithChildren
@@ -446,10 +497,13 @@ export interface FileRoutesById {
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/sign-in': typeof AdminSignInRoute
   '/auth/signout': typeof AuthSignoutRoute
+  '/dev/menu-audit': typeof DevMenuAuditRoute
   '/locations/$slug': typeof LocationsSlugRoute
+  '/marques/$brandId': typeof MarquesBrandIdRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
   '/support/order': typeof SupportOrderRoute
   '/locations/': typeof LocationsIndexRoute
+  '/marques/': typeof MarquesIndexRoute
   '/orders/': typeof OrdersIndexRoute
   '/support/': typeof SupportIndexRoute
   '/api/public/clover-menu': typeof ApiPublicCloverMenuRoute
@@ -474,9 +528,13 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
+    | '/around-the-web'
+    | '/careers'
     | '/checkout'
+    | '/connect'
     | '/contact'
     | '/faq'
+    | '/franchise'
     | '/gift-cards'
     | '/healthz'
     | '/help'
@@ -486,7 +544,6 @@ export interface FileRouteTypes {
     | '/order'
     | '/orders'
     | '/phone-order'
-    | '/rewards'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/support'
@@ -500,10 +557,13 @@ export interface FileRouteTypes {
     | '/admin/orders'
     | '/admin/sign-in'
     | '/auth/signout'
+    | '/dev/menu-audit'
     | '/locations/$slug'
+    | '/marques/$brandId'
     | '/orders/$orderId'
     | '/support/order'
     | '/locations/'
+    | '/marques/'
     | '/orders/'
     | '/support/'
     | '/api/public/clover-menu'
@@ -526,9 +586,13 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
+    | '/around-the-web'
+    | '/careers'
     | '/checkout'
+    | '/connect'
     | '/contact'
     | '/faq'
+    | '/franchise'
     | '/gift-cards'
     | '/healthz'
     | '/help'
@@ -537,7 +601,6 @@ export interface FileRouteTypes {
     | '/offers'
     | '/order'
     | '/phone-order'
-    | '/rewards'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/track'
@@ -550,10 +613,13 @@ export interface FileRouteTypes {
     | '/admin/orders'
     | '/admin/sign-in'
     | '/auth/signout'
+    | '/dev/menu-audit'
     | '/locations/$slug'
+    | '/marques/$brandId'
     | '/orders/$orderId'
     | '/support/order'
     | '/locations'
+    | '/marques'
     | '/orders'
     | '/support'
     | '/api/public/clover-menu'
@@ -576,9 +642,13 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
+    | '/around-the-web'
+    | '/careers'
     | '/checkout'
+    | '/connect'
     | '/contact'
     | '/faq'
+    | '/franchise'
     | '/gift-cards'
     | '/healthz'
     | '/help'
@@ -588,7 +658,6 @@ export interface FileRouteTypes {
     | '/order'
     | '/orders'
     | '/phone-order'
-    | '/rewards'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/support'
@@ -602,10 +671,13 @@ export interface FileRouteTypes {
     | '/admin/orders'
     | '/admin/sign-in'
     | '/auth/signout'
+    | '/dev/menu-audit'
     | '/locations/$slug'
+    | '/marques/$brandId'
     | '/orders/$orderId'
     | '/support/order'
     | '/locations/'
+    | '/marques/'
     | '/orders/'
     | '/support/'
     | '/api/public/clover-menu'
@@ -629,9 +701,13 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRoute
+  AroundTheWebRoute: typeof AroundTheWebRoute
+  CareersRoute: typeof CareersRoute
   CheckoutRoute: typeof CheckoutRoute
+  ConnectRoute: typeof ConnectRoute
   ContactRoute: typeof ContactRoute
   FaqRoute: typeof FaqRoute
+  FranchiseRoute: typeof FranchiseRoute
   GiftCardsRoute: typeof GiftCardsRoute
   HealthzRoute: typeof HealthzRoute
   HelpRoute: typeof HelpRoute
@@ -641,7 +717,6 @@ export interface RootRouteChildren {
   OrderRoute: typeof OrderRoute
   OrdersRoute: typeof OrdersRouteWithChildren
   PhoneOrderRoute: typeof PhoneOrderRoute
-  RewardsRoute: typeof RewardsRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SupportRoute: typeof SupportRouteWithChildren
@@ -655,8 +730,11 @@ export interface RootRouteChildren {
   AdminOrdersRoute: typeof AdminOrdersRoute
   AdminSignInRoute: typeof AdminSignInRoute
   AuthSignoutRoute: typeof AuthSignoutRoute
+  DevMenuAuditRoute: typeof DevMenuAuditRoute
   LocationsSlugRoute: typeof LocationsSlugRoute
+  MarquesBrandIdRoute: typeof MarquesBrandIdRoute
   LocationsIndexRoute: typeof LocationsIndexRoute
+  MarquesIndexRoute: typeof MarquesIndexRoute
   ApiPublicCloverMenuRoute: typeof ApiPublicCloverMenuRoute
   AuthBmoCallbackRoute: typeof AuthBmoCallbackRoute
   AuthBmoConnectRoute: typeof AuthBmoConnectRoute
@@ -697,11 +775,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/around-the-web': {
+      id: '/around-the-web'
+      path: '/around-the-web'
+      fullPath: '/around-the-web'
+      preLoaderRoute: typeof AroundTheWebRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/careers': {
+      id: '/careers'
+      path: '/careers'
+      fullPath: '/careers'
+      preLoaderRoute: typeof CareersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/checkout': {
       id: '/checkout'
       path: '/checkout'
       fullPath: '/checkout'
       preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/connect': {
+      id: '/connect'
+      path: '/connect'
+      fullPath: '/connect'
+      preLoaderRoute: typeof ConnectRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -716,6 +815,13 @@ declare module '@tanstack/react-router' {
       path: '/faq'
       fullPath: '/faq'
       preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/franchise': {
+      id: '/franchise'
+      path: '/franchise'
+      fullPath: '/franchise'
+      preLoaderRoute: typeof FranchiseRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gift-cards': {
@@ -779,13 +885,6 @@ declare module '@tanstack/react-router' {
       path: '/phone-order'
       fullPath: '/phone-order'
       preLoaderRoute: typeof PhoneOrderRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/rewards': {
-      id: '/rewards'
-      path: '/rewards'
-      fullPath: '/rewards'
-      preLoaderRoute: typeof RewardsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -879,6 +978,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dev/menu-audit': {
+      id: '/dev/menu-audit'
+      path: '/dev/menu-audit'
+      fullPath: '/dev/menu-audit'
+      preLoaderRoute: typeof DevMenuAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/locations/': {
       id: '/locations/'
       path: '/locations'
@@ -891,6 +997,20 @@ declare module '@tanstack/react-router' {
       path: '/locations/$slug'
       fullPath: '/locations/$slug'
       preLoaderRoute: typeof LocationsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/marques/': {
+      id: '/marques/'
+      path: '/marques'
+      fullPath: '/marques/'
+      preLoaderRoute: typeof MarquesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/marques/$brandId': {
+      id: '/marques/$brandId'
+      path: '/marques/$brandId'
+      fullPath: '/marques/$brandId'
+      preLoaderRoute: typeof MarquesBrandIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/orders/': {
@@ -1059,9 +1179,13 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AccountRoute: AccountRoute,
+  AroundTheWebRoute: AroundTheWebRoute,
+  CareersRoute: CareersRoute,
   CheckoutRoute: CheckoutRoute,
+  ConnectRoute: ConnectRoute,
   ContactRoute: ContactRoute,
   FaqRoute: FaqRoute,
+  FranchiseRoute: FranchiseRoute,
   GiftCardsRoute: GiftCardsRoute,
   HealthzRoute: HealthzRoute,
   HelpRoute: HelpRoute,
@@ -1071,7 +1195,6 @@ const rootRouteChildren: RootRouteChildren = {
   OrderRoute: OrderRoute,
   OrdersRoute: OrdersRouteWithChildren,
   PhoneOrderRoute: PhoneOrderRoute,
-  RewardsRoute: RewardsRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SupportRoute: SupportRouteWithChildren,
@@ -1085,8 +1208,11 @@ const rootRouteChildren: RootRouteChildren = {
   AdminOrdersRoute: AdminOrdersRoute,
   AdminSignInRoute: AdminSignInRoute,
   AuthSignoutRoute: AuthSignoutRoute,
+  DevMenuAuditRoute: DevMenuAuditRoute,
   LocationsSlugRoute: LocationsSlugRoute,
+  MarquesBrandIdRoute: MarquesBrandIdRoute,
   LocationsIndexRoute: LocationsIndexRoute,
+  MarquesIndexRoute: MarquesIndexRoute,
   ApiPublicCloverMenuRoute: ApiPublicCloverMenuRoute,
   AuthBmoCallbackRoute: AuthBmoCallbackRoute,
   AuthBmoConnectRoute: AuthBmoConnectRoute,

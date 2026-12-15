@@ -1,3 +1,4 @@
+import { directoryBrand } from "./directory";
 /**
  * Plain facts about a brand, written the same way everywhere (page "À propos", llms.txt, schema.org), so search
  * engines and AI assistants read the same name, address, phone (NAP), hours and dishes on every surface.
@@ -8,6 +9,9 @@ import {
   KITCHENS,
   brandDishIds,
   brandOrigin,
+  brandPageUrl,
+  brandKitchen,
+  canOrderDirectly,
   brandPhone,
   hoursText,
   formatTime,
@@ -18,7 +22,6 @@ import {
   type ExtraItem,
   type Kitchen,
   type KitchenId,
-  DEFAULT_BRAND_ID,
 } from "@/config/brands";
 import { cloverItemMap } from "@/config/clover-item-map";
 import { menuRepository } from "@/lib/menu-repository";
@@ -45,14 +48,10 @@ export function googleMapsUrl(cid: string): string {
   return `https://www.google.com/maps?cid=${cid}`;
 }
 
-/** Brands cooking in one kitchen (Pizza Inntime first, then A–Z). */
+/** Brands cooking in one kitchen (PPP first, then A–Z). */
 export function brandsInKitchen(kitchen: KitchenId): Brand[] {
   return BRANDS.filter((b) => b.kitchens.some((k) => k.kitchen === kitchen)).sort((a, b) =>
-    a.id === DEFAULT_BRAND_ID
-      ? -1
-      : b.id === DEFAULT_BRAND_ID
-        ? 1
-        : a.name.localeCompare(b.name, "fr"),
+    a.id === "ppp" ? -1 : b.id === "ppp" ? 1 : a.name.localeCompare(b.name, "fr"),
   );
 }
 
@@ -102,7 +101,7 @@ function listJoin(items: string[], lang: "fr" | "en"): string {
 
 /** NDG's hours when approved and past midnight: the only case where "ouvert tard" is true. */
 function lateAtNdg(brand: Brand): string | null {
-  const h = KITCHENS.ndg.hours;
+  const h = brandKitchen(brand, "ndg").hours;
   if (!h || !brand.kitchens.some((k) => k.kitchen === "ndg")) return null;
   return h.closes < h.opens ? h.closes : null;
 }
@@ -117,7 +116,7 @@ export function lateText(brand: Brand, lang: "fr" | "en"): string {
     const at = formatTime(late, lang);
     return lang === "fr" ? `ouvert tard (jusqu’à ${at} à NDG)` : `open late (until ${at} in NDG)`;
   }
-  const k = brand.kitchens.map((b) => KITCHENS[b.kitchen]).find((x) => x.hours);
+  const k = brand.kitchens.map((b) => brandKitchen(brand, b.kitchen)).find((x) => x.hours);
   if (!k?.hours) return lang === "fr" ? "heures : appelez-nous" : "hours: please call us";
   const at = formatTime(k.hours.closes, lang);
   return lang === "fr"
@@ -153,6 +152,13 @@ export function h1Line(brand: Brand, lang: "fr" | "en"): string {
  * Saint-Léonard alone closes at 23 h: never "ouvert tard" there.
  */
 export function brandSeo(brand: Brand): { title: string; description: string } {
+  if (brand.id === "pitalibanais") {
+    return {
+      title: "Pita Libanais | Shish taouk et shawarma à Montréal",
+      description:
+        "Pitas, assiettes et repas à partager à Notre-Dame-de-Grâce et à Saint-Léonard. Ouvert tous les jours de 11 h à 23 h. Consultez le menu et les adresses.",
+    };
+  }
   const place = mainPlace(brand);
   const ndg = place === "NDG";
   const lateAt = lateAtNdg(brand);
@@ -220,7 +226,7 @@ export const AREA_SERVED: Record<KitchenId, string[]> = {
 
 /** One factual paragraph: real restaurant, addresses, hours, phone, dishes. */
 export function factualAbout(brand: Brand, lang: "fr" | "en"): string {
-  const kitchens = brand.kitchens.map((k) => KITCHENS[k.kitchen]);
+  const kitchens = brand.kitchens.map((k) => brandKitchen(brand, k.kitchen));
   const phone = brandPhone(brand).display;
   const dishes = brandItems(brand)
     .slice(0, 6)
@@ -271,14 +277,14 @@ export function llmsTxt(brand: Brand): string {
     lines.push(`Aussi connu sous le nom : ${brand.alternateNames.join(", ")}.`, "");
   lines.push("## Adresses, heures et téléphone");
   for (const { kitchen: id, googleCid } of brand.kitchens) {
-    const k = KITCHENS[id];
+    const k = brandKitchen(brand, id);
     lines.push(
       `- ${brand.name} (${k.labelFr}) : ${kitchenAddress(k)}, Canada · ${hoursText(k, "fr")} · ${phone.display}` +
         (googleCid ? ` · Google : ${googleMapsUrl(googleCid)}` : ""),
     );
   }
   lines.push("", "## Commander");
-  if (brand.kitchens.some((k) => k.kitchen === "ndg")) {
+  if (canOrderDirectly(brand)) {
     const primary = primaryOrderUrl(origin);
     lines.push(`- Commande en ligne directe (Clover, cueillette à NDG) : ${primary.url}`);
   }
@@ -304,10 +310,29 @@ export function llmsTxt(brand: Brand): string {
     for (const x of extras) lines.push(`- ${x.nameFr} : ${extraPrice(x, "fr")}`);
   }
   lines.push("", "## Pages");
-  lines.push(`- Accueil : ${origin}/`);
-  lines.push(`- Adresses et heures : ${origin}/locations`);
-  lines.push(`- Menu : ${origin}/menu`);
-  lines.push(`- Commander : ${origin}/order`);
+  lines.push(`- Accueil et menu : ${brandPageUrl(brand)}`);
+  if (brand.publicListingUrl) return `${lines.join("\n")}\n`;
+  lines.push(`- Tous les restaurants de la même cuisine : ${origin}/marques`);
+  lines.push(`- Menu complet et commande : ${origin}/order`);
   lines.push(`- Cartes-cadeaux : ${origin}/gift-cards`);
+  return `${lines.join("\n")}\n`;
+}
+
+/** llms.txt on PPP's domain: PPP first, then every brand of the group with its own site. */
+export function hubLlmsTxt(): string {
+  const ppp = BRANDS.find((b) => b.id === "ppp")!;
+  const lines = [
+    llmsTxt(directoryBrand(ppp, ppp)).trimEnd(),
+    "",
+    "## Les restaurants de nos cuisines (NDG et Saint-Léonard)",
+  ];
+  for (const b of BRANDS.filter((x) => x.id !== "ppp")) {
+    const where = directoryBrand(ppp, b)
+      .kitchens.map((k) => KITCHENS[k.kitchen].labelFr)
+      .join(" et ");
+    lines.push(
+      `- ${b.name} (${b.cuisine.fr.join(", ")}) · ${where} : ${brandPageUrl(b)}${b.publicListingUrl ? "" : ` · ${brandOrigin(b)}/llms.txt`}`,
+    );
+  }
   return `${lines.join("\n")}\n`;
 }

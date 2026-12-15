@@ -13,17 +13,16 @@ import { canonicalUrl } from "@/config/site";
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
-      { title: "FAQ | Pizza Inntime" },
+      { title: "FAQ | PPP Pizzeria Montréal" },
       {
         name: "description",
         content:
-          "Answers about ordering, pickup, delivery, third-party apps, accounts, rewards, gift cards, locations and careers at Pizza Inntime.",
+          "Answers about ordering, pickup, delivery, third-party apps, accounts, rewards, gift cards, locations and careers at PPP Pizzeria.",
       },
-      { property: "og:title", content: "Pizza Inntime FAQ" },
+      { property: "og:title", content: "PPP FAQ" },
       {
         property: "og:description",
-        content:
-          "Searchable answers about ordering, delivery, accounts and Pizza Inntime locations.",
+        content: "Searchable answers about ordering, delivery, accounts and PPP locations.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

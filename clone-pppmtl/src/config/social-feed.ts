@@ -1,8 +1,8 @@
 /**
- * Social content model for the homepage "Fresh from Pizza Inntime" band.
+ * Social content model for the homepage "Fresh from PPP" band.
  *
  * Today every post is `curated`/`ppp` — content written and photographed by
- * Pizza Inntime itself, never presented as a real Instagram/Facebook/TikTok post. The
+ * PPP itself, never presented as a real Instagram/Facebook/TikTok post. The
  * `SocialFeedRepository` seam below is shaped so a real platform adapter
  * (Instagram/Facebook/TikTok) can be plugged in later without touching any
  * component. There is no network call here.
@@ -22,7 +22,7 @@ import { NDG_LOCATION_ID } from "@/config/locations";
 export type SocialSource = "curated" | "instagram" | "facebook" | "tiktok";
 
 /**
- * `ppp` = authored by Pizza Inntime for this site (must be labelled "From Pizza Inntime" and
+ * `ppp` = authored by PPP for this site (must be labelled "From PPP" and
  * never wear a platform badge). `platform` = a real post pulled from a
  * third-party platform (only valid once a live adapter is wired up).
  */
@@ -43,7 +43,7 @@ export interface SocialPost {
 }
 
 /**
- * Pizza Inntime-authored cards. Images reuse the existing menu catalog imagery.
+ * PPP-authored cards. Images reuse the existing menu catalog imagery.
  * `href: null` because there is no real per-post destination to link to —
  * the cards intentionally render as non-clickable.
  */
@@ -98,7 +98,7 @@ const curatedPosts: SocialPost[] = [
     provenance: "ppp",
     image: foodBurger,
     captionEn: "The trio lineup — burger, fries, drink, done right.",
-    captionFr: "La gamme de trios — burger, frites, breuvage, comme il faut.",
+    captionFr: "La gamme de trios — burger, frites, boisson, comme il faut.",
     href: null,
     locationId: NDG_LOCATION_ID,
     publishedAt: "2026-06-08",

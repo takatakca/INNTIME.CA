@@ -1,7 +1,7 @@
-import { modePrice } from "@/lib/mode-pricing";
 import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cloverItemMap } from "@/config/clover-item-map";
+import { generatedItems } from "@/data/catalog.generated";
 import { menuItems } from "@/data/menu";
 import { cloverSlotFor, cloverSnapshot } from "@/data/clover/overlay";
 import { cloverPhotoIds } from "@/data/clover/photos.generated";
@@ -162,6 +162,19 @@ describe("saved cart recovery is visible and does not alter valid Clover choices
     expect(result.lines[0]?.unitPrice).toBe(price);
   });
 
+  it("removes only unavailable lines from a saved mixed cart", () => {
+    const unavailable = menuItems.filter((item) => item.cloverItemId && !item.isAvailable);
+    expect(unavailable.length).toBeGreaterThan(0);
+    const selections = pitaCombo();
+    const keep = savedLine(selections, unitPriceFor(pita(), selections));
+    for (const item of unavailable) {
+      expect(canAddCartLine(item, 1, {}), item.id).toBe(false);
+      const stale = { ...savedLine({}, item.price), itemId: item.id, lineId: "stale" };
+      const result = reconcileSavedCart([stale, keep], findItem, null);
+      expect(result, item.id).toMatchObject({ removed: 1, updated: 0, lines: [keep] });
+    }
+  });
+
   it("notices outdated price and obsolete optional group while preserving required choices", () => {
     const selections = { ...pitaCombo(), oldSauce: "no-longer-offered" };
     const result = reconcileSavedCart([savedLine(selections, 0)], findItem, null);
@@ -202,21 +215,20 @@ describe("site slot -> Clover item map", () => {
     const clovers = cloverItemMap.map((s) => s.clover);
     expect(new Set(sites).size).toBe(sites.length);
     expect(new Set(clovers).size).toBe(clovers.length);
-    const unmapped = menuItems.filter((i) => !sites.includes(i.id)).map((i) => i.id);
+    const unmapped = generatedItems.filter((i) => !sites.includes(i.id)).map((i) => i.id);
     expect(unmapped).toEqual([]);
     const byId = new Map(cloverSnapshot.items.map((i) => [i.id, i]));
     for (const slot of cloverItemMap) {
       expect(byId.get(slot.clover)?.name, slot.site).toBe(slot.cloverName);
     }
-    expect(cloverItemMap).toHaveLength(menuItems.length);
+    expect(cloverItemMap).toHaveLength(generatedItems.length);
   });
 
   it("gives every site item its real Clover price, options and (when there is one) photo", () => {
     for (const item of menuItems) {
       const clover = cloverSnapshot.items.find((c) => c.id === cloverSlotFor(item.id))!;
       expect(item.cloverItemId).toBe(clover.id);
-      expect(item.affiche).toBe(clover.price / 100);
-      expect(item.price).toBe(modePrice(clover.price / 100, "pickup", { name: clover.name }));
+      expect(item.price).toBe(clover.price / 100);
       expect(item.compareAtPrice).toBeNull();
       expect(item.modifierGroups?.length).toBe(siteGroupsFor(cloverSnapshot, clover.id).length);
       if (cloverPhotoIds.includes(clover.id)) {
@@ -238,28 +250,51 @@ describe("site slot -> Clover item map", () => {
       "tacos-haricots-noir",
       "1-ail-de-poulet",
       "salade-de-choux",
-      "trio-2-cheeseburger-6-ailes-de-poulet-breuvage-gazeus",
-      "trio-5-burger-poulet-6-ailes-de-poulet-breuvage-gazeu",
-      "trio-3-cheeseburger-double-rondelles-d-oignon-boisso",
-      "trio-4-2-burgers-poulet-frite-breuvage-gazeuse",
-      "trio-1-2-hamburgers-frite-breuvage-gazeuse",
     ];
-    const drift = menuItems.filter((i) => !corrected.includes(i.id) && siteSlug(i.nameFr) !== i.id);
+    const drift = generatedItems.filter(
+      (i) => !corrected.includes(i.id) && siteSlug(i.nameFr) !== i.id,
+    );
     expect(drift.map((i) => i.id)).toEqual([]);
   });
 });
 
 describe("Clover inventory rules", () => {
+  it("only offers mapped items that pass Clover's public category rules", () => {
+    // A manually added entry can match the site, mobile app and stored prices while
+    // never reaching checkout. Check the recorded categories through the same filter.
+    // This offline check cannot establish the current state of the merchant account.
+    const { categories, items } = cloverSnapshot;
+    const byCategory = new Map(categories.map((c) => [c.id, c]));
+    const byId = new Map(items.map((item) => [item.id, item]));
+    const offered = cloverItemMap.filter((slot) => byId.get(slot.clover)?.available);
+    expect(offered.length).toBeGreaterThan(0);
+
+    const normalized = normalizeCloverInventory(
+      {
+        categories,
+        modifierGroups: [],
+        items: offered.map(({ clover }) => {
+          const item = byId.get(clover)!;
+          return {
+            id: item.id,
+            name: item.name,
+            price: item.price,
+            priceType: "FIXED",
+            categories: item.categoryIds.map((id) => byCategory.get(id) ?? { id }),
+          };
+        }),
+      },
+      { source: "offline-category-check" },
+    );
+    const accepted = new Set(normalized.items.map((item) => item.id));
+    const rejected = offered.filter((slot) => !accepted.has(slot.clover)).map((slot) => slot.site);
+    expect(rejected).toEqual([]);
+  });
+
   it("never lets a staff-only, in-store or archived category into the snapshot", () => {
     expect(cloverSnapshot.categories.some((c) => INTERNAL_CATEGORY.test(c.name))).toBe(false);
-    // The two discontinued mapped items stay unavailable for saved carts.
-    expect(cloverSnapshot.items.filter((i) => i.available)).toHaveLength(195);
-    expect(
-      cloverSnapshot.items
-        .filter((i) => !i.available)
-        .map((i) => i.name)
-        .sort(),
-    ).toEqual(["CLEAN WATER", "Cheesecake CHOCOLAT CHIPS"]);
+    // The snapshot retains unavailable items so links and saved carts can be reconciled.
+    expect(cloverSnapshot.items).toHaveLength(179);
     expect(cloverSnapshot.categories).toHaveLength(18);
   });
 
@@ -284,6 +319,8 @@ describe("Clover inventory rules", () => {
         items: [
           item("OK", [cat("C1", "Pizza")]),
           item("EIGHTY_SIXED", [cat("C1", "Pizza")], { available: false }),
+          item("NO_CATEGORY", []),
+          item("UNKNOWN_CATEGORY", [cat("NOT_LISTED", "Unknown")]),
           item("HIDDEN", [cat("C1", "Pizza")], { hidden: true }),
           item("STAFF", [cat("C1", "Pizza"), cat("C2", "Menu Employés")]),
           item("INSTORE", [cat("C3", "INSTORE PROMOTIONS")]),
@@ -352,7 +389,7 @@ describe("options (modifiers) nested in each item", () => {
     const full = pitaCombo();
     expect(checkSelections(groups, full).ok).toBe(true);
     expect(optionsTotal(groups, full)).toBe(5);
-    expect(unitPriceFor(pita(), full)).toBe(14.76);
+    expect(unitPriceFor(pita(), full)).toBe(13.49);
     expect(checkSelections(groups, { ...full, nope: "x" }).unknown).toEqual(["nope"]);
   });
 
@@ -397,11 +434,11 @@ describe("cart -> Clover Hosted Checkout", () => {
     if (!priced.ok) return;
     expect(priced.lines[0]).toMatchObject({
       cloverItemId: "MKHYNCFYDQXQY",
-      basePrice: 976, // 8.49 affiche x 1.15 (pickup)
-      unitPrice: 1476,
+      basePrice: 849,
+      unitPrice: 1349,
       quantity: 2,
     });
-    expect(priced.subtotal).toBe(2952);
+    expect(priced.subtotal).toBe(2698);
   });
 
   it("refuses a missing required option, an unknown item and an 86'd item", () => {
@@ -457,7 +494,7 @@ describe("cart -> Clover Hosted Checkout", () => {
     const line = body.shoppingCart.lineItems[0]!;
     expect(line).toMatchObject({
       name: "Pita / Wrap Mixte — Shish Taouk & Shawarma",
-      price: 1476,
+      price: 1349,
       unitQty: 1,
       taxRates: [
         { name: "TPS", rate: 500000 },
@@ -506,8 +543,8 @@ describe("Clover webhook", () => {
   });
 
   it("titles the order so the Food Hub kitchen tablet knows it is a website order", () => {
-    const title = websiteOrderTitle("INN-ABC12", "Marie");
-    expect(title).toBe("🌐 Site web · INN-ABC12 · Marie");
+    const title = websiteOrderTitle("PPP-ABC12", "Marie");
+    expect(title).toBe("🌐 Site web · PPP-ABC12 · Marie");
     expect(isWebsiteTitled(title)).toBe(true);
   });
 });
@@ -646,7 +683,7 @@ describe("order -> Clover Hosted Checkout -> webhook (fetch mocked)", () => {
     expect(headers["X-Clover-Merchant-Id"]).toBe("MTEST");
     expect(headers["Authorization"]).toBe("Bearer priv_test");
     const sent = JSON.parse(String(checkoutCall.init!.body));
-    expect(sent.shoppingCart.lineItems[0].price).toBe(1476);
+    expect(sent.shoppingCart.lineItems[0].price).toBe(1349);
     expect(sent.redirectUrls.success).toContain(`/orders/${created.data.id}?paid=1`);
 
     // Clover calls back: the order is paid; with a REST token the Clover order is titled and printed once.
@@ -672,7 +709,7 @@ describe("order -> Clover Hosted Checkout -> webhook (fetch mocked)", () => {
       );
     const first = await (await send()).json();
     expect(first).toMatchObject({ received: true, applied: true, titled: true, printed: true });
-    expect(title.startsWith("🌐 Site web · INN-")).toBe(true);
+    expect(title.startsWith("🌐 Site web · PPP-")).toBe(true);
     expect(await getOrderById(created.data.id)).toMatchObject({
       paymentStatus: "PAID",
       status: "ACCEPTED",
@@ -710,15 +747,15 @@ describe("order -> Clover Hosted Checkout -> webhook (fetch mocked)", () => {
     expect(submitted.ok).toBe(true);
     const sent = JSON.parse(String(calls.find((c) => c.url.includes("/checkouts"))!.init!.body));
     const [food, fee, tip] = sent.shoppingCart.lineItems;
-    expect(food).toMatchObject({ price: 1519, unitQty: 1 }); // 8.49 x 1.20 (delivery) + 5.00 TRIO
+    expect(food).toMatchObject({ price: 1349, unitQty: 1 });
     expect(fee).toMatchObject({ name: "Livraison / Delivery", price: 500, note: address });
     expect(fee.taxRates).toHaveLength(2);
     expect(tip).toEqual({ name: "Pourboire / Tip", price: 202, unitQty: 1 });
     expect(sent.customer.email).toBe("marie@example.com");
     // Taxes on food + delivery, never on the tip.
-    const taxes = taxesFor(1519 + 500, QUEBEC_TAX_RATES);
+    const taxes = taxesFor(1349 + 500, QUEBEC_TAX_RATES);
     if (submitted.ok) {
-      expect(submitted.data).toMatchObject({ tax: taxes, total: 1519 + 500 + taxes + 202 });
+      expect(submitted.data).toMatchObject({ tax: taxes, total: 1349 + 500 + taxes + 202 });
     }
 
     vi.stubEnv("CLOVER_API_TOKEN", "rest_test");
@@ -740,7 +777,7 @@ describe("order -> Clover Hosted Checkout -> webhook (fetch mocked)", () => {
         headers: { "clover-signature": sig },
       }),
     );
-    expect(title).toMatch(/^🌐 Site web · INN-[A-Z0-9]{5} · Marie · LIVRAISON$/);
+    expect(title).toMatch(/^🌐 Site web · PPP-[A-Z0-9]{5} · Marie · LIVRAISON$/);
     const titleCall = calls.find(
       (c) => c.url.includes("/orders/ORDER1") && c.init?.method === "POST",
     );

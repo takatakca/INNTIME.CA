@@ -14,7 +14,6 @@ export function WhatPeopleSay() {
   const location = useSelectedRestaurantLocation();
   const { rating, reviewCount, listingUrl, reviewsUrl } = location.google;
   const link = reviewsUrl ?? listingUrl;
-  if (!link && !(rating && reviewCount)) return null;
 
   return (
     <section className="mx-auto max-w-[110rem] px-3 py-10 sm:px-6 lg:py-14">

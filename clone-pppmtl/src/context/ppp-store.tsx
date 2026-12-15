@@ -7,7 +7,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { DEFAULT_BRAND_ID } from "@/config/brands";
 import { locations, type Lang, type OrderMode } from "@/data/menu";
 import { NDG_LOCATION_ID, locationById, restaurantLocations } from "@/config/locations";
 import { track } from "@/lib/analytics";
@@ -15,7 +14,6 @@ import {
   canAddCartLine,
   newLine,
   reconcileSavedCart,
-  repriceCart,
   unitPriceFor,
   type CartLine,
   type LineSelections,
@@ -116,7 +114,7 @@ interface Store extends Persisted {
 }
 
 const defaults: Persisted = {
-  lang: "fr",
+  lang: "en",
   locationId: locations[0]?.id ?? null,
   selectedLocationId: NDG_LOCATION_ID,
   mode: "pickup",
@@ -131,10 +129,10 @@ const defaults: Persisted = {
 const PPPContext = createContext<Store | null>(null);
 
 export function PPPProvider({ children }: { children: ReactNode }) {
-  // Franchise domains start in French (Québec); Pizza Inntime keeps English. A saved choice still wins.
+  // Franchise domains start in French (Québec); PPP keeps English. A saved choice still wins.
   const brand = useBrand();
   const [state, setState] = useState<Persisted>(() =>
-    brand.id === DEFAULT_BRAND_ID ? defaults : { ...defaults, lang: "fr" },
+    brand.id === "ppp" ? defaults : { ...defaults, lang: "fr" },
   );
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchSeed, setSearchSeed] = useState("");
@@ -173,7 +171,6 @@ export function PPPProvider({ children }: { children: ReactNode }) {
             savedCart,
             menuRepository.getItem,
             stored.locationId ?? defaults.locationId,
-            stored.mode === "delivery" ? "delivery" : "pickup",
           );
           stored.cart = recovery.lines;
           const removed = recovery.removed + (Array.isArray(savedCart) ? 0 : 1);
@@ -219,11 +216,7 @@ export function PPPProvider({ children }: { children: ReactNode }) {
       },
       setMode: (mode) => {
         track("order_mode_selected", { mode });
-        persist({
-          ...state,
-          mode,
-          cart: repriceCart(state.cart, mode, menuRepository.getItem),
-        });
+        persist({ ...state, mode });
       },
       setSupportContext: (channel, locId) => {
         persist({
@@ -248,10 +241,7 @@ export function PPPProvider({ children }: { children: ReactNode }) {
         track("cart_item_added", { itemId, quantity });
         persist({
           ...state,
-          cart: [
-            ...state.cart,
-            newLine(item, quantity, instructions, selections ?? {}, state.mode),
-          ],
+          cart: [...state.cart, newLine(item, quantity, instructions, selections ?? {})],
         });
         setCartOpen(true);
       },
@@ -323,7 +313,7 @@ export function PPPProvider({ children }: { children: ReactNode }) {
           if (!item) continue;
           const selections = keepKnownSelections(item.modifierGroups ?? [], line.selections ?? {});
           if (!canAddCartLine(item, line.quantity, selections, state.locationId)) continue;
-          cart.push(newLine(item, line.quantity, line.notes, selections, state.mode));
+          cart.push(newLine(item, line.quantity, line.notes, selections));
           added.push(item.id);
         }
         if (added.length > 0) {

@@ -15,10 +15,10 @@ export function GiftCardBlock() {
       >
         <div>
           <p className="font-display text-[0.6rem] uppercase tracking-[0.35em] text-accent">
-            {t("Pizza Inntime gift cards", "Cartes-cadeaux Pizza Inntime")}
+            {t("PPP gift cards", "Cartes-cadeaux PPP")}
           </p>
           <h2 className="mt-1 font-display text-4xl uppercase leading-[0.88] sm:text-6xl">
-            {t("Give Pizza Inntime.", "Offrez Pizza Inntime.")}
+            {t("Give PPP.", "Offrez PPP.")}
           </h2>
           <p className="mt-2 max-w-md text-sm text-muted-foreground">
             {t(
@@ -42,7 +42,7 @@ export function GiftCardBlock() {
                   {t("Gift card", "Carte-cadeau")}
                 </p>
                 <p className="text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">
-                  Pizza Inntime · NDG
+                  PPP Pizzeria · NDG
                 </p>
               </div>
             </div>

@@ -1,5 +1,5 @@
 /**
- * Single customer-facing registry of every external Pizza Inntime destination.
+ * Single customer-facing registry of every external PPP destination.
  *
  * Canonical business truth (address / phone / brand) lives in
  * `src/config/business.ts`. Nothing here may override it: marketplaces and
@@ -43,8 +43,9 @@ export const orderingChannels: OrderingChannelConfig[] = [
   {
     id: "uber_eats",
     name: "Uber Eats",
-    // Pizza Inntime's Uber Eats store is hidden today (brands.ts: live=false): no storefront link is published.
-    orderingUrl: "",
+    orderingUrl: clean(
+      "https://www.ubereats.com/ca/store/ppp-pizzeria-ndg/3Ek_uhIPUpylCMrvapJt6Q?srsltid=AfmBOoqNFJmEOTNhfhIsmjqGmN7LomjbmipFI7KLPdHpQRT-WlOUzqNN",
+    ),
     supportUrl: "https://help.uber.com/ubereats",
     trackingUrl: "https://www.ubereats.com/orders",
     logo: "/brands/uber-eats.svg",
@@ -54,9 +55,9 @@ export const orderingChannels: OrderingChannelConfig[] = [
   {
     id: "doordash",
     name: "DoorDash",
-    // Store 28519423 (6280 av. Somerled), public menu verified 2026-12-05.
-    orderingUrl:
-      "https://www.doordash.com/en-US/store/pizza-intime-24-7-montr%C3%A9al-nord-28519423/",
+    orderingUrl: clean(
+      "https://www.doordash.com/en-CA/store/ppp-pizzeria-montr%C3%A9al-28040070/112031546/?srsltid=AfmBOoqojNGmDjaRfibExpfxYCx1T7_LCVAKWw0zeN3oS9FAAFp9kIXm",
+    ),
     supportUrl: "https://help.doordash.com/en-ca/consumers",
     trackingUrl: "https://www.doordash.com/orders/",
     logo: "/brands/doordash.svg",
@@ -66,8 +67,7 @@ export const orderingChannels: OrderingChannelConfig[] = [
   {
     id: "skip",
     name: "SkipTheDishes",
-    // No SkipTheDishes storefront is recorded for Pizza Inntime.
-    orderingUrl: "",
+    orderingUrl: "https://www.skipthedishes.com/ppp-somerled",
     supportUrl: "https://www.skipthedishes.com/contact-us",
     trackingUrl: "https://www.skipthedishes.com/account/orders",
     logo: "/brands/skip.svg",
@@ -76,32 +76,48 @@ export const orderingChannels: OrderingChannelConfig[] = [
   },
 ];
 
-/** Channels that have a real storefront for this brand (never render a button without a link). */
-export const liveOrderingChannels = orderingChannels.filter((c) => c.orderingUrl);
-
 export const externalPresence = {
   ordering: {
     direct: null as string | null,
-    uberEats: null as string | null,
+    uberEats: orderingChannels[0]!.orderingUrl,
     doorDash: orderingChannels[1]!.orderingUrl,
-    skip: null as string | null,
-    clover: "https://www.clover.com/online-ordering/6280" as string | null,
+    skip: orderingChannels[2]!.orderingUrl,
   },
-  // Pizza Inntime social accounts are not confirmed in the repository: null = shown as "not available yet", never invented.
   social: {
-    facebook: null as string | null,
-    facebookNdg: null as string | null,
-    instagram: null as string | null,
-    tiktok: null as string | null,
-    x: null as string | null,
+    facebook: clean("https://www.facebook.com/pppmtl.com1?mibextid=ZbWKwL"),
+    facebookNdg: "https://www.facebook.com/pppmtlndg/",
+    instagram: "https://www.instagram.com/ppp_pizzeria/",
+    tiktok: clean("https://www.tiktok.com/@ppp.montralnord?_t=8k3XdsH9KxZ&_r=1"),
+    x: clean("https://x.com/pppmtlnord?t=0ECqmxBgyFs-cuqJ2NcEtg&s=09"),
   },
   discovery: {
-    google: null as string | null,
-    birdeye: null as string | null,
-    restoEnLigne: null as string | null,
+    google: "https://share.google/HFn24inA7Rv5e5KPP",
+    birdeye:
+      "https://reviews.birdeye.com/ppp-pizzeria-montreal-notre-dame-de-grace-178422350318628",
+    restoEnLigne:
+      "https://restoenligne.com/en/restaurants/home/ppp-pizzeria-montreal-notre-dame-de-grace",
   },
-  legacy: {} as Record<string, string>,
+  /**
+   * Owner-supplied URLs that describe older Montréal-Nord / Hochelaga
+   * identities. Retained on purpose, never shown as NDG ordering or NDG truth.
+   */
+  legacy: {
+    yelpMontrealNord: "https://www.yelp.ca/biz/ppp-mtl-montr%C3%A9al",
+    trustindexMontrealNord: "https://www.trustindex.io/reviews/pppmtl.com",
+    tripadvisorLegacy:
+      "https://www.tripadvisor.com/Restaurant_Review-g155032-d27418420-Reviews-PPP_PIZZERIA_Montreal-Montreal_Quebec.html",
+    tooGoodToGoMontrealNord:
+      "https://www.toogoodtogo.com/fr-ca/find/montreal/ppppizzeriamontrealnord/other/75sacsurprise-143507182468351041",
+    orderOnlineHochelaga: "https://order.online/store/ppp-pizzeria-hochelaga-33598081",
+    setmoreMontrealNord: "https://pppmtl.setmore.com/",
+  },
 } as const;
 
-/** Brand social profiles safe to publish in structured data (none confirmed yet). */
-export const currentBrandSameAs: string[] = [];
+/** Brand social profiles safe to publish in NDG structured data. */
+export const currentBrandSameAs = [
+  externalPresence.social.facebook,
+  externalPresence.social.facebookNdg,
+  externalPresence.social.instagram,
+  externalPresence.social.tiktok,
+  externalPresence.social.x,
+];

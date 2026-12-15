@@ -1,11 +1,11 @@
 import { currentOrigin } from "@/lib/brand/current";
 
-/** Pizza Inntime's own address (the default brand). Other brands: `src/config/brands.ts`. */
-export const SITE_URL = "https://inntime.ca";
+/** PPP's own address (the default brand). Other brands: `src/config/brands.ts`. */
+export const SITE_URL = "https://pppmtl.com";
 
 /**
  * Absolute URL on the site the visitor is on: the brand picked by the domain (`src/config/brands.ts`), e.g.
- * "/menu" -> "https://inntime.ca/menu" on inntime.ca, "https://ooeuf.ca/menu" on ooeuf.ca.
+ * "/menu" -> "https://pppmtl.com/menu" on pppmtl.com, "https://ooeuf.ca/menu" on ooeuf.ca.
  */
 export function canonicalUrl(path: string): string {
   const origin = currentOrigin();

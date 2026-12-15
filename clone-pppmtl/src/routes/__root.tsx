@@ -1,5 +1,4 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { DEFAULT_BRAND_ID } from "@/config/brands";
 import {
   Outlet,
   Link,
@@ -15,6 +14,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { PPPProvider, usePPP } from "../context/ppp-store";
 import { CustomerSessionProvider } from "../lib/customer/session";
 import { AcquisitionPopup } from "../components/acquisition/acquisition-popup";
+import { SupportBubble } from "../components/support/support-bubble";
 import { htmlLangFor } from "../i18n/types";
 import { BrandProvider } from "../context/brand";
 import { currentBrand, currentBrandId, currentIsPreview } from "../lib/brand/current";
@@ -82,7 +82,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
-/** Brand colours over the Pizza Inntime theme (styles.css): buttons, focus ring, gradient words. */
+/** Brand colours over the PPP theme (styles.css): buttons, focus ring, gradient words. */
 function brandCss(brand: Brand): string {
   return (
     `:root{--primary:${brand.primary};--ring:${brand.primary};--accent:${brand.accent};` +
@@ -91,7 +91,7 @@ function brandCss(brand: Brand): string {
   );
 }
 
-/** Head of a franchise brand (Pizza Inntime keeps its own head, pppHead below). */
+/** Head of a franchise brand (PPP keeps its own head, pppHead below). */
 function franchiseHead(brand: Brand, preview: boolean) {
   const { title, description } = brandSeo(brand);
   return {
@@ -134,7 +134,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; bran
   headers: () => (currentIsPreview() ? { "X-Robots-Tag": "noindex, nofollow" } : undefined),
   head: () => {
     const brand = currentBrand();
-    if (brand.id !== DEFAULT_BRAND_ID) return franchiseHead(brand, currentIsPreview());
+    if (brand.id !== "ppp") return franchiseHead(brand, currentIsPreview());
     return pppHead();
   },
   shellComponent: RootShell,
@@ -148,23 +148,24 @@ function pppHead() {
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Pizza Inntime NDG | Pizza, Poutine & Poulet" },
+      { title: "PPP Pizzeria Montreal NDG | Poulet, Pizza & Poutine" },
       {
         name: "description",
         content:
-          "Commandez Pizza Inntime (Notre-Dame-de-Grâce) en ramassage ou en livraison. Pizza, poutine, poulet, sous-marins et combos, 11 h à 23 h.",
+          "Order PPP Pizzeria Montreal (Notre-Dame-de-Grâce) for pickup or delivery. Rotisserie chicken, pizza, poutine, shawarma combos, PPP Rewards and gift cards.",
       },
-      { name: "author", content: "Pizza Inntime" },
-      { property: "og:title", content: "Pizza Inntime NDG | Pizza, Poutine & Poulet" },
+      { name: "author", content: "PPP Pizzeria Montreal" },
+      { property: "og:title", content: "PPP Pizzeria Montreal NDG | Poulet, Pizza & Poutine" },
       {
         property: "og:description",
-        content: "Ramassage ou livraison au 6280 av. Somerled, Notre-Dame-de-Grâce. 450-999-4999.",
+        content:
+          "Explore the PPP menu, pickup and delivery options at 6280 Av. Somerled in Notre-Dame-de-Grâce.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#0a0a0a" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-title", content: "Pizza Inntime" },
+      { name: "apple-mobile-web-app-title", content: "PPP NDG" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
     ],
     links: [
@@ -178,18 +179,18 @@ function pppHead() {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", type: "image/svg+xml", href: "/brand/inntime-mark.svg" },
-      { rel: "apple-touch-icon", href: "/icons/inntime-512.png" },
+      { rel: "icon", type: "image/png", href: "/favicon.png" },
+      { rel: "apple-touch-icon", href: "/icons/ppp-512.png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
     ],
   };
 }
 
 function RootShell({ children }: { children: ReactNode }) {
-  // French first on the franchise domains (Québec); Pizza Inntime's site keeps English first.
+  // French first on the franchise domains (Québec); PPP's site keeps English first.
   const { brandId } = Route.useRouteContext();
   return (
-    <html lang="fr-CA" suppressHydrationWarning>
+    <html lang={brandId && brandId !== "ppp" ? "fr-CA" : "en"} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
@@ -206,14 +207,15 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <BrandProvider brandId={brandId ?? DEFAULT_BRAND_ID}>
+      <BrandProvider brandId={brandId ?? "ppp"}>
         <PPPProvider>
           <CustomerSessionProvider>
             <HtmlLangSync />
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
-            {/* Pizza Inntime's own sign-up offer: only on Pizza Inntime's domain. */}
-            {(brandId ?? DEFAULT_BRAND_ID) === DEFAULT_BRAND_ID && <AcquisitionPopup />}
+            {(brandId ?? "ppp") === "ppp" && <SupportBubble />}
+            {/* PPP's own sign-up offer: only on PPP's domain. */}
+            {(brandId ?? "ppp") === "ppp" && <AcquisitionPopup />}
           </CustomerSessionProvider>
         </PPPProvider>
       </BrandProvider>

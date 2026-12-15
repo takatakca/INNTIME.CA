@@ -1,3 +1,4 @@
+import { itemCopy, categoryCopy } from "./menu-copy";
 import foodPizza from "@/assets/food-pizza.jpg";
 import foodChicken from "@/assets/food-chicken.jpg";
 import foodPoutine from "@/assets/food-poutine.jpg";
@@ -13,7 +14,7 @@ import { externalPresence } from "@/config/external-presence";
 import { generatedCategories, generatedItems } from "@/data/catalog.generated";
 import { mostOrderedItemIds } from "@/data/collections.generated";
 import { withClover } from "@/data/clover/overlay";
-import type { GeneratedItem, ModifierChoice, ModifierGroup } from "@/data/catalog-types";
+import type { ModifierChoice, ModifierGroup } from "@/data/catalog-types";
 
 export type { ModifierChoice, ModifierGroup };
 
@@ -57,8 +58,6 @@ export interface MenuItem {
   image: string;
   /** CAD. null when pricing is configured per location and not confirmed here. */
   price: number | null;
-  /** Poster (register) price in CAD; online prices derive from it with `modePrice`. */
-  affiche?: number | null;
   /** Struck-through reference price when a configured promo is active. */
   compareAtPrice?: number | null;
   isAvailable: boolean;
@@ -121,52 +120,21 @@ export interface Location {
 
 const NDG = "loc-ndg-somerled";
 
-export const categories: MenuCategory[] = generatedCategories.map((c) => ({ ...c }));
+export const categories: MenuCategory[] = generatedCategories.map(categoryCopy);
 
-// Single skewers confirmed in the shared register. Clover supplies pricing and availability.
-const singleSkewers: GeneratedItem[] = [
-  {
-    id: "brochette-de-poulet",
-    categoryId: "cat-pita-plates",
-    nameFr: "Brochette de Poulet",
-    nameEn: "Chicken skewer",
-    nameEs: "Brocheta de pollo",
-    descriptionFr: "Brochette de poulet grillée, vendue à l’unité.",
-    descriptionEn: "One grilled chicken skewer.",
-    descriptionEs: "Una brocheta de pollo a la parrilla.",
-    aliasesFr: [],
-    aliasesEn: [],
-    price: null,
-    compareAtPrice: null,
-    image: "",
-    modifierGroups: [],
-  },
-  {
-    id: "brochette-de-porc",
-    categoryId: "cat-pita-plates",
-    nameFr: "Brochette de Porc",
-    nameEn: "Pork skewer",
-    nameEs: "Brocheta de cerdo",
-    descriptionFr: "Brochette de porc grillée, vendue à l’unité.",
-    descriptionEn: "One grilled pork skewer.",
-    descriptionEs: "Una brocheta de cerdo a la parrilla.",
-    aliasesFr: [],
-    aliasesEn: [],
-    price: null,
-    compareAtPrice: null,
-    image: "",
-    modifierGroups: [],
-  },
-];
-
+/**
+ * NDG menu items across 17 categories, generated from the restaurant's
+ * live ordering menu. Facts (names, prices, promos, option groups) are real;
+ * customer-facing wording is PPP's own.
+ */
 const popularSet = new Set(mostOrderedItemIds);
 
 /**
  * Every site item carries its Clover item's real price, options, photo and availability (`withClover`); the
  * names, categories and placement stay the site's own.
  */
-export const menuItems: MenuItem[] = [...generatedItems, ...singleSkewers].map((generated) => {
-  const i = withClover(generated);
+export const menuItems: MenuItem[] = generatedItems.map((generated) => {
+  const i = itemCopy(withClover(generated));
   return {
     ...i,
     badges: [
@@ -229,7 +197,7 @@ export const locations: Location[] = [
   {
     id: NDG,
     slug: "notre-dame-de-grace",
-    name: `Pizza Inntime ${pppBusiness.shortLocationName}`,
+    name: `PPP ${pppBusiness.shortLocationName}`,
     address: pppBusiness.address.line1,
     city: pppBusiness.address.city,
     province: pppBusiness.address.province,
@@ -238,7 +206,7 @@ export const locations: Location[] = [
     hours: null,
     services: ["Pickup", "Delivery", "Live music", "Sports", "Wi-Fi"],
     channels: [
-      { id: "direct", label: "Inntime Direct", kind: "direct" },
+      { id: "direct", label: "PPP Direct", kind: "direct" },
       { id: "ubereats", label: "Uber Eats", kind: "marketplace" },
       { id: "doordash", label: "DoorDash", kind: "marketplace" },
       { id: "skip", label: "SkipTheDishes", kind: "marketplace" },
