@@ -29,7 +29,11 @@ export const Route = createFileRoute("/sitemap.xml")({
             const slug = kitchen === "st-leonard" ? "saint-leonard" : kitchen;
             const location = restaurantLocations.find((item) => item.slug === slug);
             if (location?.lifecycleStatus === "open") {
-              franchise.push({ path: `/locations/${location.slug}`, changefreq: "monthly", priority: "0.8" });
+              franchise.push({
+                path: `/locations/${location.slug}`,
+                changefreq: "monthly",
+                priority: "0.8",
+              });
             }
           }
         }

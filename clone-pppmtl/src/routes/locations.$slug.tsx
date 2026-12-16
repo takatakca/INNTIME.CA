@@ -19,9 +19,13 @@ export const Route = createFileRoute("/locations/$slug")({
     const loc = locationBySlug(params.slug);
     if (!loc) throw notFound();
     const brand = currentBrand();
-    if (brand.id === "inntime" && !brand.kitchens.some(({ kitchen }) =>
-      (kitchen === "st-leonard" ? "saint-leonard" : kitchen) === loc.slug
-    )) throw notFound();
+    if (
+      brand.id === "inntime" &&
+      !brand.kitchens.some(
+        ({ kitchen }) => (kitchen === "st-leonard" ? "saint-leonard" : kitchen) === loc.slug,
+      )
+    )
+      throw notFound();
     return loc;
   },
   head: ({ loaderData }) => {
@@ -80,11 +84,20 @@ function LocationDetailPage() {
   if (currentBrand().id === "inntime") {
     return (
       <main className="mx-auto max-w-3xl px-6 py-16">
-        <Link className="font-display text-xl uppercase underline" to="/">Pizza Inntime</Link>
+        <Link className="font-display text-xl uppercase underline" to="/">
+          Pizza Inntime
+        </Link>
         <h1 className="my-6 font-display text-5xl">{loc.neighborhood}</h1>
-        <address className="text-xl not-italic">{loc.address}, {loc.city}, {loc.province}</address>
-        <a className="my-5 block w-fit py-3 underline" href="tel:+14509994999">450 999-4999</a>
-        <Link className="inline-block bg-primary px-6 py-4 font-bold text-primary-foreground" to="/menu">
+        <address className="text-xl not-italic">
+          {loc.address}, {loc.city}, {loc.province}
+        </address>
+        <a className="my-5 block w-fit py-3 underline" href="tel:+14509994999">
+          450 999-4999
+        </a>
+        <Link
+          className="inline-block bg-primary px-6 py-4 font-bold text-primary-foreground"
+          to="/menu"
+        >
           {t("View menu", "Voir le menu", "Ver el menú")}
         </Link>
       </main>
