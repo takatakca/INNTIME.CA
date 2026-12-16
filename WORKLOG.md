@@ -1,5 +1,7 @@
 # WORKLOG — une ligne par travail, la plus récente en haut
 
+2026-12-16 | Codex | claude/build-inntime-site → PR #3 | en revue | Imports de photos absentes remplacés par les visuels culinaires du dépôt, tests de marque et plan du site Inntime | Vérifier les deux CI, puis confirmer le domaine avant toute publication.
+
 2026-12-14 | ChatGPT | claude/build-inntime-site → PR #3 | reprise indépendante après détection du travail concurrent DroneAir; code/docs corrigés, Clone CI 49298989241 et CI générale 49298989072 SUCCESS | Tenant PostgreSQL désormais explicite (commit 8f903737); tests absent/vide/trim ajoutés; identité de confidentialité Pizza Inntime corrigée FR/EN (4261895a); README et relève alignés; site public encore WooCommerce gâteaux | Clone CI 49298989241 SUCCESS sur le code SHA f22bb75d; le commit suivant ne modifie que les notes. Obtenir mapping tenant, cible Coolify, sauvegarde/restauration/rollback et preuves Clover; aucun merge/DNS/déploiement
 
 2026-12-10 17 h 13 HNE | Codex | claude/build-inntime-site → PR nº 3 | Code ff625eb5 et CI 48659619071/48659619130 vérifiés. Registre Clover 11/11, 175 fiches web/mobile, 32 audits locaux et 255 chemins internes. Production WooCommerce gâteaux. Relève et prochaine action dans docs/AGENT_HANDOFF.md. Avis TERMINÉ non envoyé.

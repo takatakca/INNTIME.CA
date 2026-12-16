@@ -39,6 +39,10 @@ try {
   for (const url of urls) {
     assert.equal(url.origin, "https://inntime.ca");
     const html = await read(url.pathname);
+    if (url.pathname.startsWith("/locations/")) {
+      assert.match(html, /<title>Pizza Inntime/);
+      assert.match(html, /tel:\+14509994999/);
+    }
     assert.match(html, /<main[\s>]/);
     assert.match(html, /<h1[\s>]/);
   }

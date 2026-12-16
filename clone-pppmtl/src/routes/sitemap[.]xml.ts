@@ -23,8 +23,18 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/order", changefreq: "daily", priority: "0.6" },
           { path: "/gift-cards", changefreq: "monthly", priority: "0.4" },
         ];
+        const brand = currentBrand();
+        if (brand.id === "inntime") {
+          for (const { kitchen } of brand.kitchens) {
+            const slug = kitchen === "st-leonard" ? "saint-leonard" : kitchen;
+            const location = restaurantLocations.find((item) => item.slug === slug);
+            if (location?.lifecycleStatus === "open") {
+              franchise.push({ path: `/locations/${location.slug}`, changefreq: "monthly", priority: "0.8" });
+            }
+          }
+        }
         const entries: SitemapEntry[] =
-          currentBrand().id !== "ppp"
+          brand.id !== "ppp"
             ? franchise
             : [
                 { path: "/marques", changefreq: "weekly", priority: "0.8" },

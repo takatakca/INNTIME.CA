@@ -8,8 +8,6 @@ import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { Reveal, usePointerDepth } from "@/components/motion/reveal";
 import { usePPP } from "@/context/ppp-store";
-import storefront from "@/assets/storefront-night.jpg";
-import crew from "@/assets/team-crew.jpg";
 import foodPizza from "@/assets/food-pizza.jpg";
 import foodChicken from "@/assets/food-chicken.jpg";
 import foodPoutine from "@/assets/food-poutine.jpg";
@@ -153,11 +151,8 @@ function AboutPage() {
             <Reveal delay={140} className="relative">
               <div className="clip-rise relative aspect-[4/3] overflow-hidden border border-border sm:aspect-[5/4]">
                 <img
-                  src={storefront}
-                  alt={t(
-                    "A PPP Pizzeria storefront lit up at night in Montréal",
-                    "Une devanture PPP Pizzeria éclairée le soir à Montréal",
-                  )}
+                  src={foodPizza}
+                  alt=""
                   loading="eager"
                   className="h-full w-full object-cover"
                   style={layer(1)}
@@ -177,7 +172,7 @@ function AboutPage() {
             <Reveal className="relative">
               <div className="clip-rise relative overflow-hidden">
                 <img
-                  src={crew}
+                  src={foodPoutine}
                   alt=""
                   loading="lazy"
                   className="ken-burns h-56 w-full object-cover sm:h-96"
@@ -444,14 +439,14 @@ function AboutPage() {
             title={t("Bring PPP to your city", "Amenez PPP dans votre ville")}
             cta={t("Explore franchising", "Explorer la franchise")}
             to="/franchise"
-            image={storefront}
+            image={foodPizza}
           />
           <CampaignPanel
             eyebrow={t("Careers", "Carrières")}
             title={t("Build the next PPP with us", "Bâtissez le prochain PPP avec nous")}
             cta={t("See open roles", "Voir les postes")}
             to="/careers"
-            image={crew}
+            image={foodPoutine}
             delay={90}
           />
         </section>

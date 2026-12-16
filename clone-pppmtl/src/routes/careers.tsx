@@ -8,7 +8,7 @@ import { LocationSheet } from "@/components/layout/location-sheet";
 import { OrderSheet } from "@/components/layout/order-sheet";
 import { Reveal } from "@/components/motion/reveal";
 import { usePPP } from "@/context/ppp-store";
-import crew from "@/assets/team-crew.jpg";
+import foodPoutine from "@/assets/food-poutine.jpg";
 import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/careers")({
@@ -77,7 +77,7 @@ function CareersPage() {
       <main className="pt-14 lg:pt-24">
         <section className="relative isolate overflow-hidden border-b border-border">
           <img
-            src={crew}
+            src={foodPoutine}
             alt=""
             loading="eager"
             className="absolute inset-0 h-full w-full object-cover opacity-25"

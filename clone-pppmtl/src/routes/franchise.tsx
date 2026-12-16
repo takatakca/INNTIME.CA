@@ -9,7 +9,7 @@ import { OrderSheet } from "@/components/layout/order-sheet";
 import { Reveal } from "@/components/motion/reveal";
 import { usePPP } from "@/context/ppp-store";
 import { openLocations, comingSoonLocations, pastLocations } from "@/config/locations";
-import storefront from "@/assets/storefront-night.jpg";
+import foodPizza from "@/assets/food-pizza.jpg";
 import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/franchise")({
@@ -131,7 +131,7 @@ function FranchisePage() {
       <main className="pt-14 lg:pt-24">
         <section className="relative isolate overflow-hidden border-b border-border">
           <img
-            src={storefront}
+            src={foodPizza}
             alt=""
             loading="eager"
             className="absolute inset-0 h-full w-full object-cover opacity-25"

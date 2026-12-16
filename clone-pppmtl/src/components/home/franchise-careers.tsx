@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import crew from "@/assets/team-crew.jpg";
-import storefront from "@/assets/storefront-night.jpg";
+import foodPoutine from "@/assets/food-poutine.jpg";
+import foodPizza from "@/assets/food-pizza.jpg";
 import { usePPP } from "@/context/ppp-store";
 import { Reveal } from "@/components/motion/reveal";
 
@@ -16,7 +16,7 @@ export function FranchiseCareers() {
     <>
       <section id="franchise" className="relative isolate overflow-hidden border-y border-border">
         <img
-          src={storefront}
+          src={foodPizza}
           alt=""
           loading="lazy"
           className="ken-burns absolute inset-0 h-full w-full object-cover opacity-30"
@@ -50,7 +50,7 @@ export function FranchiseCareers() {
       <section className="mx-auto max-w-[110rem] px-3 py-10 sm:px-6 lg:py-14">
         <Reveal clip className="relative overflow-hidden border border-border">
           <img
-            src={crew}
+            src={foodPoutine}
             alt=""
             loading="lazy"
             className="ken-burns h-64 w-full object-cover sm:h-80"

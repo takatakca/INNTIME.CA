@@ -10,7 +10,7 @@ import {
   Tv,
   Wifi,
 } from "lucide-react";
-import storefront from "@/assets/storefront-night.jpg";
+import foodPizza from "@/assets/food-pizza.jpg";
 import { usePPP, useSelectedRestaurantLocation } from "@/context/ppp-store";
 import { pppBusiness } from "@/config/business";
 import { externalPresence } from "@/config/external-presence";
@@ -51,11 +51,8 @@ export function LocationsSection() {
           <div className="relative h-56 overflow-hidden lg:h-[22rem]">
             {isNdg && (
               <img
-                src={storefront}
-                alt={t(
-                  "PPP Pizzeria on Avenue Somerled in Notre-Dame-de-Grâce at night",
-                  "PPP Pizzeria sur l'avenue Somerled à Notre-Dame-de-Grâce, le soir",
-                )}
+                src={foodPizza}
+                alt=""
                 loading="lazy"
                 className="ken-burns h-full w-full object-cover"
               />

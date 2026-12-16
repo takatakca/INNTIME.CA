@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, MapPin } from "lucide-react";
-import storefront from "@/assets/storefront-night.jpg";
+import foodPizza from "@/assets/food-pizza.jpg";
 import { usePPP } from "@/context/ppp-store";
 import { Reveal } from "@/components/motion/reveal";
 import { restaurantLocations } from "@/config/locations";
@@ -25,7 +25,7 @@ export function StoryBand() {
   return (
     <section className="relative isolate overflow-hidden border-y border-border">
       <img
-        src={storefront}
+        src={foodPizza}
         alt=""
         loading="lazy"
         className="absolute inset-0 h-full w-full object-cover opacity-[0.14]"

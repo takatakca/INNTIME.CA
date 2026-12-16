@@ -11,16 +11,28 @@ import { usePPP } from "@/context/ppp-store";
 import { canOrder, locationBySlug, locationSocial, restaurantLocations } from "@/config/locations";
 import { getBrand, orderLinkUrl } from "@/config/brands";
 import { orderingChannels } from "@/config/external-presence";
+import { currentBrand } from "@/lib/brand/current";
 import { canonicalUrl } from "@/config/site";
 
 export const Route = createFileRoute("/locations/$slug")({
   loader: ({ params }) => {
     const loc = locationBySlug(params.slug);
     if (!loc) throw notFound();
+    const brand = currentBrand();
+    if (brand.id === "inntime" && !brand.kitchens.some(({ kitchen }) =>
+      (kitchen === "st-leonard" ? "saint-leonard" : kitchen) === loc.slug
+    )) throw notFound();
     return loc;
   },
   head: ({ loaderData }) => {
     const loc = loaderData ?? restaurantLocations[0]!;
+    if (currentBrand().id === "inntime") {
+      const title = "Pizza Inntime — " + loc.neighborhood;
+      return {
+        meta: [{ title }, { property: "og:title", content: title }],
+        links: [{ rel: "canonical", href: canonicalUrl(`/locations/${loc.slug}`) }],
+      };
+    }
     return {
       meta: [
         { title: loc.seo.titleEn },
@@ -64,6 +76,20 @@ export const Route = createFileRoute("/locations/$slug")({
 function LocationDetailPage() {
   const loc = Route.useLoaderData();
   const { t, lang } = usePPP();
+  // Shared PPP records also contain PPP-specific reviews and ordering destinations.
+  if (currentBrand().id === "inntime") {
+    return (
+      <main className="mx-auto max-w-3xl px-6 py-16">
+        <Link className="font-display text-xl uppercase underline" to="/">Pizza Inntime</Link>
+        <h1 className="my-6 font-display text-5xl">{loc.neighborhood}</h1>
+        <address className="text-xl not-italic">{loc.address}, {loc.city}, {loc.province}</address>
+        <a className="my-5 block w-fit py-3 underline" href="tel:+14509994999">450 999-4999</a>
+        <Link className="inline-block bg-primary px-6 py-4 font-bold text-primary-foreground" to="/menu">
+          {t("View menu", "Voir le menu", "Ver el menú")}
+        </Link>
+      </main>
+    );
+  }
   const hours = locationHoursText(loc, lang);
   const social = locationSocial(loc);
   const orderable = canOrder(loc);

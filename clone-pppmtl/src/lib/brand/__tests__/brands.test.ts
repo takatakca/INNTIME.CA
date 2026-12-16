@@ -155,6 +155,8 @@ describe("fast food, late hours, dishes not in Clover yet", () => {
 
 describe("domain → brand", () => {
   it("reads the brand from the host", () => {
+    expect(resolveBrandId("inntime.ca")).toBe("inntime");
+    expect(resolveBrandId("www.inntime.ca")).toBe("inntime");
     expect(resolveBrandId("pppmtl.com")).toBe("ppp");
     expect(resolveBrandId("www.ooeuf.ca")).toBe("ooeuf");
     expect(resolveBrandId("dejeuner.ooeuf.ca")).toBe("dejeuner");
@@ -174,9 +176,9 @@ describe("domain → brand", () => {
   });
 
   it("falls back to the default brand (popoulet) for any other host", () => {
-    expect(resolveBrandId("")).toBe("popoulet");
-    expect(resolveBrandId("evil.example.com")).toBe("popoulet");
-    expect(resolveBrandId("ooeuf.ca.evil.example.com")).toBe("popoulet");
+    expect(resolveBrandId("")).toBe("inntime");
+    expect(resolveBrandId("evil.example.com")).toBe("inntime");
+    expect(resolveBrandId("ooeuf.ca.evil.example.com")).toBe("inntime");
   });
 });
 

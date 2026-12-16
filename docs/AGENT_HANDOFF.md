@@ -1,3 +1,7 @@
+## 16 décembre 2026 — PR #3
+
+Reprise du site statique de main e2787fd0 avec sa vérification Meta. Le clone utilise les images de plats disponibles à la place des photos absentes, vérifie le véritable défaut Inntime et ne propose au plan du site que ses cuisines ouvertes. Vérifier les deux CI. PR #6 reste séparée. La décision du propriétaire sur la boutique de gâteaux et le domaine reste nécessaire. Aucune publication.
+
 # Pizza Inntime — agent handoff (actualisé le 2026-12-14)
 
 ## 2026-12-14 — priorité de relève et statut actuel (à lire avant action)
