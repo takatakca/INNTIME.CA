@@ -13,7 +13,7 @@ describe("Poutine menu translations", () => {
     );
     for (const item of poutines) {
       const clover = cloverItemForSite(item.id)!;
-      expect(item.price).toBe(clover.price / 100);
+      expect(item.affiche).toBe(clover.price / 100);
       expect(localizedDescription(item, "fr")).toBe(clover.description);
       expect(localizedDescription(item, "en")).toMatch(/cheese curds/i);
       expect(localizedDescription(item, "en")).not.toMatch(/choose mini|built with/i);

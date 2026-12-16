@@ -1,3 +1,4 @@
+import { pppBusiness } from "@/config/business";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { takeoutPromos, takeoutPromosFor } from "@/data/takeout-promos";
@@ -22,7 +23,7 @@ describe("takeout promos are phone-only, pickup-display-only", () => {
     expect(pickup).toContain("Repas familial");
     expect(pickup).toContain("40.99");
     expect(pickup).toContain("tel:");
-    expect(pickup).toContain("450-999-4999");
+    expect(pickup).toContain(pppBusiness.phone.display);
     expect(renderToStaticMarkup(<TakeoutPromos mode="delivery" lang="fr" />)).toBe("");
     expect(renderToStaticMarkup(<TakeoutPromos mode="delivery" lang="en" />)).toBe("");
   });
