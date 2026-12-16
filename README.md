@@ -16,13 +16,21 @@
 
 > Information légale : Quadro Holdings Ltée, NEQ 1176760537.
 
-## Site web
+## Implémentation canonique
 
-Site statique (aucune dépendance, ni WordPress, ni MongoDB) : `npm test` construit `site/` et vérifie les données canoniques et les règles de prix ; `npm run serve` ouvre un aperçu local. Données : `data/site.json` (entreprise) et `data/menu.json` (catalogue maître v3). État, blocages et décisions en attente : [docs/ETAT.md](docs/ETAT.md). Déploiement : bloqué (Coolify, ticket Contabo 16240531435).
+La décision de Matt du 10 décembre 2026 désigne le clone situé dans `clone-pppmtl/` comme l'implémentation canonique de Pizza Inntime. Il est suivi dans la [PR #3](https://github.com/takatakca/INNTIME.CA/pull/3), branche `claude/build-inntime-site`, et utilise TanStack Start, Clover et PostgreSQL pour une seule marque.
 
+Le site statique historique généré dans `site/` à la racine du dépôt est conservé comme archive; ce n'est pas la cible de publication. Les commandes racine `npm test` et `npm run serve` valident/prévisualisent cette archive, pas l'application canonique. Pour l'application, consulter `clone-pppmtl/package.json` et les instructions du dossier.
 
-## Bilinguisme et préférences du menu (code vérifié, pas publié)
+## État de publication — 14 décembre 2026
 
-Le générateur crée FR et EN avec le même catalogue maître, des vues de prix ramassage/livraison, des favoris sur l'appareil et un menu imprimable. Les noms et descriptions des produits en anglais conservent le texte source tant que leur traduction officielle n'a pas été autorisée.
+**NON LIVE.** La vérification publique de `https://inntime.ca/` du 14 décembre affiche encore « Cakes 1hr Delivery 7 days a week », des produits de gâteau et un panier WooCommerce, pas le site Pizza Inntime. Matt a approuvé `inntime.ca` pour Pizza Inntime le 10 décembre, mais le dépôt séparé `takatakca/cake-concierge` revendique aussi ce domaine. Ne pas remplacer la boutique existante tant que la cible Coolify/Contabo, la sauvegarde WooCommerce restaurable, le retour arrière et la séparation opérationnelle du déploiement concurrent ne sont pas prouvés.
 
-Voir docs/COMPETITIVE_AUDIT_2026-12-06.md pour la comparaison d'un seul concurrent Pizza Pizza. Actions 47666086605 et 47666299019 ont réussi, mais le domaine public inntime.ca affiche toujours la boutique WooCommerce de gâteaux et ne doit pas être remplacé sans décision de Matt.
+## Garde-fou de base de données
+
+`PPP_TENANT_ID` est maintenant obligatoire dans le candidat PR #3. Aucun tenant par défaut n'est sélectionné. Le mapping restaurant/tenant et le rôle PostgreSQL limité doivent être vérifiés par un opérateur autorisé avant toute opération persistante en production. Ne jamais inscrire de secret dans GitHub ou Drive.
+
+## État et prochaines étapes
+
+Voir [docs/CLONE_ETAT.md](docs/CLONE_ETAT.md), [docs/AGENT_HANDOFF.md](docs/AGENT_HANDOFF.md), [docs/TASK_QUEUE.md](docs/TASK_QUEUE.md) et [docs/CLOVER_ECART_2026-12-10.md](docs/CLOVER_ECART_2026-12-10.md). Les validations CI et PostgreSQL isolées ne prouvent ni la connexion à la base de production, ni la disponibilité des articles Clover, ni la publication sur le domaine.
+
