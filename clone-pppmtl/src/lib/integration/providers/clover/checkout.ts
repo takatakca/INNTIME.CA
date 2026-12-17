@@ -11,6 +11,7 @@
  * line. No `itemRefUuid`: Clover refuses a line that has both an inventory item and its own name + price (HTTP 400
  * "Please provide either itemRefUuid or name, price.", seen live 2026-10-29), and the price must include options.
  */
+import { modePriceCents, type PriceMode } from "@/lib/mode-pricing";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { checkSelections, chosenOptions, type LineSelections } from "@/lib/modifiers";
 import type { CloverTaxRate } from "@/lib/pricing";
@@ -57,6 +58,7 @@ export function priceCloverCart(
   lines: CheckoutLineInput[],
   inventory: CloverInventory,
   slotFor: (siteItemId: string) => string | undefined,
+  mode: PriceMode = "pickup",
 ): CloverPriceResult {
   if (!lines.length) return { ok: false, code: "empty_cart", detail: "no lines" };
   const items = new Map(inventory.items.map((i) => [i.id, i]));
@@ -88,13 +90,14 @@ export function priceCloverCart(
         return { groupId: group.id, slug: c.id, name: m?.name ?? c.labelFr, price: m?.price ?? 0 };
       }),
     );
-    const unitPrice = item.price + options.reduce((s, o) => s + o.price, 0);
+    const basePrice = modePriceCents(item.price, mode, { name: item.name });
+    const unitPrice = basePrice + options.reduce((s, o) => s + o.price, 0);
     priced.push({
       siteItemId: line.siteItemId,
       cloverItemId: item.id,
       name: item.name,
       quantity,
-      basePrice: item.price,
+      basePrice,
       unitPrice,
       options,
       notes: (line.notes ?? "").trim().slice(0, 200),

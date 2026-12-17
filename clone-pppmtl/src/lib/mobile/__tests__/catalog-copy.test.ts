@@ -10,7 +10,7 @@ describe("PPP mobile catalogue and website parity", () => {
     const row = cloverItemForSite(id)!;
     const item = menuRepository.getItem(id)!;
     expect(item.cloverItemId).toBe(row.id);
-    expect(item.price).toBe(row.price / 100);
+    expect(item.affiche).toBe(row.price / 100);
     // Live Clover exposes no sellable category for this retained holiday listing.
     // Pin both source facts so a future snapshot cannot silently re-enable mobile Add.
     expect(row.available).toBe(false);
@@ -43,7 +43,8 @@ describe("PPP mobile catalogue and website parity", () => {
       expect(dish.name.es).toBe(item.nameEs);
       expect(dish.description.es).toBe(item.descriptionEs);
       expect(dish.search).toContain(item.nameEs!.toLowerCase());
-      expect(dish.price).toEqual(clover.price / 100);
+      expect(dish.price).toEqual(item.price); // online pickup price (affiche x 1.15)
+      expect(item.affiche).toBe(clover.price / 100);
       expect(dish.orderable).toBe(clover.available);
       expect(dish.modifierGroups).toEqual(item.modifierGroups);
     }
