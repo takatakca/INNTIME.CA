@@ -17,7 +17,7 @@ export function englishPages(S,M){
     const nav=links.map(([label,href])=>'<a href="'+href+'"'+(href===enPath?' aria-current="page"':'')+'>'+label+'</a>').join("");
     const alt=options.noindex?'<meta name="robots" content="noindex">':
       '<link rel="canonical" href="'+esc(canonical)+'"><link rel="alternate" hreflang="fr-CA" href="'+esc(host+fr)+'"><link rel="alternate" hreflang="en-CA" href="'+esc(canonical)+'">';
-    return '<!doctype html>\n<html lang="en-CA">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+    return '<!doctype html>\n<html lang="en-CA">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="facebook-domain-verification" content="o6b8rquprc0oaleeb53op1fwovdcbz">'+
       '<title>'+esc(title)+'</title><meta name="description" content="'+esc(desc)+'">'+alt+
       '<meta property="og:type" content="website"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+esc(canonical)+'"><meta property="og:locale" content="en_CA">'+
       '<meta name="theme-color" content="#b3141b"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css"></head>\n'+

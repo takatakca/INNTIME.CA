@@ -89,6 +89,7 @@ const page = ({ file, title, desc, body, cur, ld = false }) => {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="facebook-domain-verification" content="o6b8rquprc0oaleeb53op1fwovdcbz">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(url)}">
