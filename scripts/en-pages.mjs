@@ -8,7 +8,7 @@ export function englishPages(S,M){
   const links=[
     ["Home","/en/"],["Menu","/en/menu.html"],["Locations","/en/adresses.html"]
   ];
-  const order='<p>'+S.orderLinks.map(x=>'<a class="btn" href="'+esc(x.url)+'" rel="noopener noreferrer" target="_blank">'+esc(x.label)+'</a>').join("")+
+  const order='<p>'+S.orderLinks.map(x=>'<a class="btn" href="'+esc(x.url)+'" rel="noopener noreferrer" target="_blank">'+esc(x.url.includes('doordash.com')?'Order on DoorDash':'Order online')+'</a>').join("")+
     '<a class="btn btn-alt" href="'+phone+'">Call '+esc(S.phone)+'</a></p>';
   const cards=S.locations.map(x=>'<div class="card"><h2>'+esc(x.name)+'</h2><address>'+esc(x.street)+'<br>'+esc(x.city)+' '+esc(x.region)+' '+esc(x.postal)+'</address><p><a href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(adr(x))+'" rel="noopener noreferrer" target="_blank">Get directions</a></p></div>').join("");
   function page(file,fr,title,desc,body,options={}){
@@ -41,18 +41,18 @@ export function englishPages(S,M){
     cat.items.map((i,index)=>
       '<article class="item" data-item-key="'+slug(cat.name)+'-'+(index+1)+'">'+
       '<div class="item-info"><h3>'+esc(i.name)+'</h3>'+(i.description?'<p>'+esc(i.description)+'</p>':"")+
-      (i.formats?'<p class="fmt">Formats (pickup → delivery): '+esc(i.formats)+'</p>':"")+'</div>'+
+      (i.formats?'<p class="fmt">Formats (base / DoorDash pickup / delivery): '+esc(i.formats)+'</p>':"")+'</div>'+
       '<div class="item-actions"><button type="button" class="favorite-toggle" aria-pressed="false" aria-label="Save '+esc(i.name)+' as a favorite" title="Add to favorites">☆</button>'+
       '<div class="price">'+(i.formats?'<span>from</span>':"")+
       '<b class="price-pickup">'+cash(i.pickup)+'</b><b class="price-delivery" hidden>'+cash(i.delivery)+'</b>'+
-      '<span class="price-pickup-caption">pickup</span><span class="price-delivery-caption" hidden>delivery — before fees</span></div></div></article>'
+      '<span class="price-pickup-caption">DoorDash pickup</span><span class="price-delivery-caption" hidden>delivery — before fees</span></div></div></article>'
     ).join("")+'</section>'
   ).join("\n");
   const menuNav=M.categories.map(cat=>'<a href="#'+slug(cat.name)+'">'+esc(cat.name)+'</a>').join("");
   const menuBody='<section class="wrap"><h1>Menu</h1>'+
     '<p class="note">Official catalogue prices in CAD before taxes and fees. Choose pickup or delivery to compare. Final prices and availability are confirmed by each ordering provider and may differ by location. Product names and descriptions remain as supplied in the approved master catalogue.</p>'+
     order+'<div class="menu-tools" aria-label="Menu preferences">'+
-    '<fieldset class="mode-selector"><legend>View prices</legend><label><input type="radio" name="price-mode" value="pickup" checked> Pickup</label>'+
+    '<fieldset class="mode-selector"><legend>View prices</legend><label><input type="radio" name="price-mode" value="pickup" checked> DoorDash pickup</label>'+
     '<label><input type="radio" name="price-mode" value="delivery"> Delivery</label></fieldset>'+
     '<button id="favorites-only" type="button" class="menu-tool" aria-pressed="false">☆ My favorites (<span id="favorites-count">0</span>)</button>'+
     '<button id="print-menu" type="button" class="menu-tool">Print menu</button></div>'+

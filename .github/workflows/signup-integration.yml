@@ -1,0 +1,160 @@
+name: Signup integration
+on:
+  push:
+    branches: [taktak/pricing-language-20261207]
+    paths: ['.github/workflows/signup-integration.yml','scripts/signup-*.mjs','scripts/signup-*.sql','scripts/privacy-*']
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: isolated_test_only
+          POSTGRES_DB: inntime_test
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=high
+      - run: |
+          node --input-type=module <<'JS'
+          import pg from 'pg';
+          import {randomBytes,createHash} from 'node:crypto';
+          import {emailCorrection} from './scripts/privacy-email.mjs';
+          import {resolvePrivacyRequest} from './scripts/privacy-resolution.mjs';
+          import {requestMailboxRecovery,approveMailboxRecovery} from './scripts/privacy-recovery.mjs';
+          import {privacyService} from './scripts/privacy-service.mjs';
+          import {signupHttp} from './scripts/signup-http.mjs';
+          import {createSiteServer} from './scripts/serve.mjs';
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          import {signupService} from './scripts/signup-service.mjs';
+          import {customerSessions} from './scripts/signup-session.mjs';
+          const pool=new pg.Pool({connectionString:'postgres://postgres:isolated_test_only@127.0.0.1:5432/inntime_test'});
+          try {
+            for(const file of ['signup-schema.sql','signup-session.sql','privacy-schema.sql','privacy-operator.sql','privacy-email.sql','privacy-recovery.sql']) await pool.query(readFileSync('scripts/'+file,'utf8'));
+            let token;
+            const signup=signupService(pool,async m=>{token=m.token;});
+            const sessions=customerSessions(pool,'isolated-test-secret-not-for-production-123');
+            await signup.register('test@example.invalid','fr');
+            assert.ok(token);
+            const id=await signup.verify(token);
+            assert.ok(id);
+            assert.equal(await signup.verify(token),null);
+            const cookie=await sessions.issue(id);
+            const session=cookie.split(';')[0].split('=')[1];
+            assert.equal((await sessions.identify(session)).id,id);
+            const privacy=privacyService(pool);
+            const api=signupHttp({signup,sessions,privacy,origin:'http://127.0.0.1:8766'});
+            const server=createSiteServer({api});
+            await new Promise(r=>server.listen(8766,'127.0.0.1',r));
+            try {
+              const base='http://127.0.0.1:8766';
+              assert.equal((await fetch(base+'/api/privacy/export')).status,401);
+              const headers={cookie:cookie.split(';')[0],origin:base,'content-type':'application/json'};
+              for(const kind of ['access','rectification','deletion','withdrawal']){
+                const response=await fetch(base+'/api/privacy/request',{method:'POST',headers,body:JSON.stringify({kind})});
+                assert.equal(response.status,201);
+                assert.equal((await response.json()).kind,kind);
+              }
+              const exported=await fetch(base+'/api/privacy/export',{headers});
+              assert.equal(exported.status,200);
+              const data=await exported.json();
+              assert.equal(data.profile.email,'test@example.invalid');
+              assert.equal(data.requests.length,4);
+              assert.equal((await fetch(base+'/api/privacy/request',{method:'POST',headers:{...headers,origin:'https://invalid.example'},body:JSON.stringify({kind:'access'})})).status,403);
+              console.log('PASS PostgreSQL privacy migration, authenticated export, four request kinds, unauthorized and cross-origin rejection');
+            } finally {await new Promise(r=>server.close(r));}
+            await sessions.revoke(session);
+            assert.equal(await sessions.identify(session),null);
+            for(let i=0;i<5;i++) assert.equal(await sessions.allow('test'),true);
+            assert.equal(await sessions.allow('test'),false);
+            const operatorToken=randomBytes(32).toString('base64url');
+            await pool.query("INSERT INTO inntime_privacy_operators(credential_hash) VALUES ($1)",[createHash('sha256').update(operatorToken).digest()]);
+            const secondOperatorToken=randomBytes(32).toString('base64url');
+            await pool.query("INSERT INTO inntime_privacy_operators(credential_hash) VALUES ($1)",[createHash('sha256').update(secondOperatorToken).digest()]);
+            const {rows:requests}=await pool.query("SELECT id,kind FROM inntime_privacy_requests WHERE customer_id=$1",[id]);
+            const req=kind=>requests.find(r=>r.kind===kind).id;
+            const opts={operatorToken,identityVerified:true,decision:'complete'};
+            await assert.rejects(resolvePrivacyRequest(pool,{...opts,operatorToken:randomBytes(32).toString('base64url'),requestId:req('rectification'),locale:'fr'}),/authentication/);
+            await resolvePrivacyRequest(pool,{...opts,requestId:req('rectification'),locale:'es'});
+            assert.equal((await privacy.export(id)).profile.locale,'es');
+            await assert.rejects(resolvePrivacyRequest(pool,{...opts,requestId:req('rectification'),locale:'en'}),/pending/);
+            await assert.rejects(resolvePrivacyRequest(pool,{...opts,requestId:req('deletion')}),/retention/);
+            const newCookie=await sessions.issue(id);
+            await resolvePrivacyRequest(pool,{...opts,requestId:req('withdrawal')});
+            assert.equal(await sessions.identify(newCookie.split(';')[0].split('=')[1]),null);
+            const correction=await privacy.request(id,'rectification');
+            const challenges=[];
+            const email=emailCorrection(pool,async m=>challenges.push(m));
+            await email.start(id,correction.id,'new@example.invalid');
+            assert.equal(challenges.length,2);
+            assert.deepEqual(challenges.map(m=>m.side),['old','new']);
+            assert.deepEqual(challenges.map(m=>m.locale),['es','es']);
+            const expiredTokens=challenges.map(m=>m.token);
+            await pool.query("UPDATE inntime_email_corrections SET expires_at=now()-interval '1 second' WHERE request_id=$1",[correction.id]);
+            assert.equal(await email.confirm(expiredTokens[0]),false);
+            await email.start(id,correction.id,'new@example.invalid');
+            assert.equal(challenges.length,4);
+            assert.equal(await email.confirm(expiredTokens[1]),false);
+            const retryTokens=challenges.slice(-2).map(m=>m.token);
+            const change={...opts,requestId:correction.id,correctEmail:true,retentionCleared:true};
+            await assert.rejects(resolvePrivacyRequest(pool,change),/dual mailbox/);
+            assert.equal(await email.confirm(retryTokens[0]),true);
+            assert.equal(await email.confirm(retryTokens[0]),false);
+            await assert.rejects(resolvePrivacyRequest(pool,change),/dual mailbox/);
+            assert.equal(await email.confirm(retryTokens[1]),true);
+            await assert.rejects(resolvePrivacyRequest(pool,{...change,retentionCleared:false}),/retention/);
+            const preCorrectionSession=await sessions.issue(id);
+            await resolvePrivacyRequest(pool,change);
+            assert.equal((await privacy.export(id)).profile.email,'new@example.invalid');
+            assert.equal(await sessions.identify(preCorrectionSession.split(';')[0].split('=')[1]),null);
+            console.log('PASS expired challenge rejected, reissue creates fresh tokens, post-correction old session revoked');
+            const reconnectMessages=[];
+            const reconnect=signupService(pool,async m=>reconnectMessages.push(m));
+            await reconnect.requestLogin('new@example.invalid','fr');
+            assert.equal(reconnectMessages.length,1);
+            assert.equal(reconnectMessages[0].login,true);
+            const reconnectId=await reconnect.verifyLogin(reconnectMessages[0].token);
+            assert.equal(reconnectId,id);
+            assert.equal(await reconnect.verifyLogin(reconnectMessages[0].token),null);
+            const reconnectCookie=await sessions.issue(reconnectId);
+            assert.equal((await sessions.identify(reconnectCookie.split(';')[0].split('=')[1])).id,id);
+            console.log('PASS passwordless reconnect after email correction and single-use login token');
+            await assert.rejects(resolvePrivacyRequest(pool,change),/pending/);
+            console.log('PASS dual mailbox email correction, token replay rejection, retention guard and single resolution; SMTP callback simulated');
+            const recoveryRequest=await privacy.request(id,'rectification');
+            const recovery=await requestMailboxRecovery(pool,{requestId:recoveryRequest.id,newEmail:'recovered@example.invalid',evidenceRef:'CASE-IDENTITY-VERIFIED-2026-001'});
+            const oldSession=await sessions.issue(id);
+            const firstApproval=await approveMailboxRecovery(pool,{recoveryId:recovery.id,operatorToken});
+            assert.deepEqual(firstApproval,{approved:1,completed:false});
+            await assert.rejects(approveMailboxRecovery(pool,{recoveryId:recovery.id,operatorToken}),/duplicate key/);
+            const secondApproval=await approveMailboxRecovery(pool,{recoveryId:recovery.id,operatorToken:secondOperatorToken,retentionCleared:true});
+            assert.equal(secondApproval.approved,2);
+            assert.equal(secondApproval.completed,true);
+            assert.equal((await privacy.export(id)).profile.email,'recovered@example.invalid');
+            assert.equal(await sessions.identify(oldSession.split(';')[0].split('=')[1]),null);
+            console.log('PASS old-mailbox recovery requires two distinct operators, evidence reference, retention review and revokes old sessions');
+            const recoveryLoginMessages=[];
+            const recoveryLogin=signupService(pool,async m=>recoveryLoginMessages.push(m));
+            await recoveryLogin.requestLogin('recovered@example.invalid','fr');
+            assert.equal(recoveryLoginMessages.length,1);
+            const recoveredCustomer=await recoveryLogin.verifyLogin(recoveryLoginMessages[0].token);
+            assert.equal(recoveredCustomer,id);
+            const recoveredCookie=await sessions.issue(recoveredCustomer);
+            assert.equal((await sessions.identify(recoveredCookie.split(';')[0].split('=')[1])).id,id);
+            console.log('PASS passwordless reconnect to recovered mailbox after two-operator recovery; SMTP callback simulated');
+            await resolvePrivacyRequest(pool,{...opts,requestId:req('deletion'),retentionCleared:true});
+            assert.equal((await privacy.export(id)).profile,undefined);
+            assert.equal((await pool.query("SELECT count(*)::int AS n FROM inntime_privacy_decisions")).rows[0].n,5);
+            console.log('PASS operator authentication, rectification, replay rejection, retention guard, session revocation, deletion and independent audit');
+            console.log('PASS real PostgreSQL registration, single-use verification, session, revoke, throttle; SMTP callback simulated');
+          } finally {await pool.end();}
+          JS

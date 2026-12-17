@@ -1,0 +1,166 @@
+name: Signup SMTP and browser
+on:
+  push:
+    branches: [taktak/pricing-language-20261207]
+    paths: ['.github/workflows/signup-smtp-browser.yml']
+permissions:
+  contents: read
+jobs:
+  journey:
+    timeout-minutes: 12
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: isolated_test_only
+          POSTGRES_DB: inntime_test
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm install --no-save --package-lock=false playwright smtp-server
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: sudo sysctl -w net.ipv4.ip_unprivileged_port_start=0
+      - name: Generate localhost HTTPS certificate
+        run: |
+          set -euxo pipefail
+          cat >/tmp/localhost.cnf <<'EOF'
+          [req]
+          distinguished_name=dn
+          x509_extensions=v3_req
+          prompt=no
+          [dn]
+          CN=localhost
+          [v3_req]
+          subjectAltName=@alt_names
+          [alt_names]
+          DNS.1=localhost
+          EOF
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -config /tmp/localhost.cnf -keyout /tmp/test-key.pem -out /tmp/test-cert.pem
+      - name: Run HTTPS signup and privacy browser journey
+        run: |
+          set -euxo pipefail
+          NODE_EXTRA_CA_CERTS=/tmp/test-cert.pem node --input-type=module <<'JS'
+          import pg from 'pg';
+          import {randomBytes,createHash} from 'node:crypto';
+          import {resolvePrivacyRequest} from './scripts/privacy-resolution.mjs';
+          import {createServer as createHttpsServer} from 'node:https';
+          import nodemailer from 'nodemailer';
+          import {SMTPServer} from 'smtp-server';
+          import {chromium} from 'playwright';
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          import {createSiteServer} from './scripts/serve.mjs';
+          import {signupService} from './scripts/signup-service.mjs';
+          import {smtpVerification} from './scripts/signup-smtp.mjs';
+          import {customerSessions} from './scripts/signup-session.mjs';
+          import {signupHttp} from './scripts/signup-http.mjs';
+          import {emailCorrection} from './scripts/privacy-email.mjs';
+          import {privacyService} from './scripts/privacy-service.mjs';
+          const pool=new pg.Pool({connectionString:'postgres://postgres:isolated_test_only@127.0.0.1:5432/inntime_test'});
+          const messages=[];
+          const smtp=new SMTPServer({secure:false,key:readFileSync('/tmp/test-key.pem'),cert:readFileSync('/tmp/test-cert.pem'),onAuth(auth,session,cb){if(!session.secure||auth.username!=='test'||auth.password!=='isolated')return cb(Error('auth'));cb(null,{user:'test'});},onData(stream,session,cb){let data='';stream.on('data',c=>data+=c);stream.on('end',()=>{messages.push(data);cb();});}});
+          await new Promise(r=>smtp.listen(587,'127.0.0.1',r));
+          let server,browser;
+          try{
+            for(const f of ['signup-schema.sql','signup-session.sql','privacy-schema.sql','privacy-email.sql','privacy-operator.sql'])await pool.query(readFileSync('scripts/'+f,'utf8'));
+            const operatorToken=randomBytes(32).toString('base64url');
+            await pool.query('INSERT INTO inntime_privacy_operators(credential_hash) VALUES ($1)',[createHash('sha256').update(operatorToken).digest()]);
+            const origin='https://localhost:8765';
+            const send=smtpVerification(nodemailer,{host:'localhost',port:587,user:'test',password:'isolated',from:'test@example.invalid',origin});
+            const sessions=customerSessions(pool,'isolated-test-secret-not-for-production-123');
+            const api=signupHttp({signup:signupService(pool,send),sessions,privacy:privacyService(pool),emailCorrection:emailCorrection(pool,send),origin});
+            const http=createSiteServer({api});
+            server=createHttpsServer({key:readFileSync('/tmp/test-key.pem'),cert:readFileSync('/tmp/test-cert.pem')},http.listeners('request')[0]);await new Promise(r=>server.listen(8765,'127.0.0.1',r));
+            browser=await chromium.launch();
+            for(const [lang,mobile] of [['fr',false],['en',true],['es',true]]){
+              const context=await browser.newContext({locale:lang,ignoreHTTPSErrors:true,viewport:mobile?{width:390,height:844}:{width:1440,height:900}});
+              await context.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname!=='localhost')return route.abort();await route.continue();});
+              const page=await context.newPage();
+              page.setDefaultTimeout(10000);page.setDefaultNavigationTimeout(15000);
+              await page.goto('https://localhost:8765/'+(lang==='fr'?'':lang+'/'));
+              await page.locator('dialog[open]').waitFor();
+              const beforeSignup=messages.length;
+              await page.locator('dialog input').fill(lang+'@example.invalid');
+              await page.locator('dialog button[type=submit], dialog button:not([type])').first().click();
+              await page.waitForFunction(()=>document.querySelector('dialog [role=status]').textContent.length>0);
+              assert.equal(messages.length,beforeSignup+1,'one signup email must be sent per language');
+              const decoded=messages.at(-1).replace(/=\r?\n/g,'').replace(/=([0-9A-F]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16)));
+              const token=decoded.match(/token=([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/)?.[1];
+              assert.ok(token);
+              const {rows:[proof]}=await pool.query("SELECT count(*)::int AS n FROM inntime_signup_tokens WHERE token_hash=decode($1,'hex') AND consumed_at IS NULL",[(await import('node:crypto')).createHash('sha256').update(token).digest('hex')]);
+              assert.equal(proof.n,1,'received token must match stored hash');
+              await page.goto('https://localhost:8765/verify?token='+token);
+              console.log('PASS SMTP TLS received '+lang);
+              const [verified]=await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/verify')&&r.request().method()==='POST',{timeout:10000}),page.locator('#confirm').click({timeout:10000})]);
+              console.log('Confirmation HTTP '+verified.status()+' '+lang);
+              assert.equal(verified.status(),200);
+              console.log('Confirmation response received '+lang);
+              await page.waitForFunction(()=>document.querySelector('#result').textContent.includes('Confirmed'),null,{timeout:10000});
+              console.log('PASS confirmation UI '+lang);
+              await page.goto('https://localhost:8765/'+(lang==='fr'?'':lang+'/'));
+              assert.equal(await page.evaluate(async()=> (await (await fetch('/api/session')).json()).registered),true);
+              await page.waitForFunction(()=>!document.querySelector('dialog[open]'));
+              console.log('PASS authenticated session and popup suppression '+lang);
+              const correctionLabel={fr:'Rectification',en:'Correction',es:'Rectificación'}[lang];
+              await page.getByRole('button',{name:correctionLabel,exact:true}).click();
+              const correctionForm=page.locator('form.privacy-email-correction');
+              await correctionForm.waitFor();
+              await correctionForm.locator('input[type=email]').fill('new-'+lang+'@example.invalid');
+              const beforeCorrection=messages.length;
+              await correctionForm.locator('button[type=submit]').click();
+              const correctionStatus={fr:'Consultez les deux boîtes courriel pour confirmer.',en:'Check both email inboxes to confirm.',es:'Revisa ambas bandejas de correo para confirmar.'}[lang];
+              await page.waitForFunction(expected=>document.querySelector('main section.wrap [role=status]')?.textContent===expected && !document.querySelector('form.privacy-email-correction'),correctionStatus);
+              assert.equal(messages.length,beforeCorrection+2,'both old and new mailboxes must receive a challenge');
+              const decodeMail=raw=>raw.replace(/=\r?\n/g,'').replace(/=([0-9A-F]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16)));
+              const correctionTokens=messages.slice(-2).map(raw=>decodeMail(raw).match(/token=([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/ )?.[1]);
+              assert.ok(correctionTokens.every(Boolean),'both correction tokens must be present');
+              for(const correctionToken of correctionTokens){
+                await page.goto('https://localhost:8765/verify-email?token='+correctionToken);
+                const [confirmation]=await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/privacy/email/confirm')&&r.request().method()==='POST',{timeout:10000}),page.locator('#confirm').click()]);
+                assert.equal(confirmation.status(),200);
+              }
+              const {rows:[challenge]}=await pool.query("SELECT r.id AS request_id,old_confirmed,new_confirmed FROM inntime_email_corrections c JOIN inntime_privacy_requests r ON r.id=c.request_id JOIN inntime_customers u ON u.id=r.customer_id WHERE u.email=$1 AND c.new_email=$2", [lang+'@example.invalid','new-'+lang+'@example.invalid']);
+              assert.equal(challenge.old_confirmed,true);
+              assert.equal(challenge.new_confirmed,true);
+              console.log('PASS localized dual-mailbox correction UI and confirmation '+lang);
+              await resolvePrivacyRequest(pool,{requestId:challenge.request_id,decision:'complete',operatorToken,identityVerified:true,retentionCleared:true,correctEmail:true});
+              assert.equal(await page.evaluate(async()=> (await (await fetch('/api/session')).json()).registered),false);
+              const beforeLogin=messages.length;
+              const loginResponse=await page.evaluate(async lang=>{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'new-'+lang+'@example.invalid',locale:lang})});return r.status;},lang);
+              assert.equal(loginResponse,202);
+              assert.equal(messages.length,beforeLogin+1);
+              const loginMail=decodeMail(messages.at(-1));
+              assert.ok(loginMail.includes('/login/verify'));
+              const loginToken=loginMail.match(/token=([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/)?.[1];
+              assert.ok(loginToken);
+              await page.goto(origin+'/login/verify?token='+loginToken);
+              const [loginConfirmation]=await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/login/verify')&&r.request().method()==='POST',{timeout:10000}),page.locator('#confirm').click()]);
+              assert.equal(loginConfirmation.status(),200);
+              assert.equal(await page.evaluate(async()=> (await (await fetch('/api/session')).json()).registered),true);
+              const replay=await page.evaluate(async token=>(await fetch('/api/login/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})})).status,loginToken);
+              assert.equal(replay,400);
+              console.log('PASS real SMTP TLS reconnect after correction and replay rejection '+lang);
+              await page.goto('https://localhost:8765/'+(lang==='fr'?'':lang+'/'));
+              await page.locator('.customer-help button').click({timeout:10000});
+              assert.equal(await page.locator('.customer-help button').getAttribute('aria-expanded'),'true');
+              await page.locator('.customer-help button').click();
+              const overlap=await page.evaluate(()=>{const h=document.querySelector('.customer-help').getBoundingClientRect();return [...document.querySelectorAll('main a.btn,main button')].some(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top<h.bottom&&r.bottom>h.top&&r.left<h.right&&r.right>h.left;});});
+              assert.equal(overlap,false,'help overlaps action');
+              console.log('PASS SMTP TLS received and signup browser '+lang);
+              await context.close();
+            }
+          }catch(error){console.error('Journey failed:',error.message);process.exitCode=1;}finally{
+            const bounded=async(label,fn)=>{let timer;try{await Promise.race([Promise.resolve().then(fn),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label+' cleanup timeout')),5000);})]);}catch(e){console.error(e.message);process.exitCode=1;}finally{clearTimeout(timer);}};
+            await bounded('browser',()=>browser?.close());
+            server?.closeAllConnections();await bounded('https',()=>server?new Promise(r=>server.close(r)):undefined);
+            await bounded('smtp',()=>new Promise(r=>smtp.close(r)));await bounded('pool',()=>pool.end());
+            process.exit(process.exitCode||0);
+          }
+          JS

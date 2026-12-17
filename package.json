@@ -2,16 +2,20 @@
   "name": "inntime-ca",
   "private": true,
   "type": "module",
-  "description": "Site officiel Pizza Inntime (INN TIME) — Groupe TAKATAK. Statique, sans dépendance.",
+  "description": "Pizza Inntime — Groupe TAKATAK",
   "scripts": {
     "extract": "python3 -I scripts/extract-menu.py <chemin-du-catalogue-v3.md>",
     "build": "node scripts/build.mjs",
     "check": "node scripts/check.mjs",
-    "test": "npm run build && npm run check && npm run smoke",
+    "test": "node --test scripts/privacy-email.test.mjs && npm run build && npm run check && npm run smoke",
     "serve": "node scripts/serve.mjs",
     "smoke": "node scripts/smoke.mjs"
   },
   "engines": {
     "node": ">=20"
+  },
+  "dependencies": {
+    "pg": "^8.16.3",
+    "nodemailer": "10.6.4"
   }
 }

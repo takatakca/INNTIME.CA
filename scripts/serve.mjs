@@ -20,8 +20,9 @@ function send404(res) {
   res.end(readFileSync(join(siteDir, "404.html")));
 }
 
-export function createSiteServer() {
-  return createServer((req, res) => {
+export function createSiteServer({api} = {}) {
+  return createServer(async (req, res) => {
+    if (api && await api(req,res)) return;
     // Decode once; reject malformed escapes rather than crashing the server.
     let pathname;
     try {
